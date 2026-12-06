@@ -23,8 +23,8 @@ npm run preview
 
 ## 作品を追加・編集・削除
 
-1. 画像や動画を `public/media/apps/`、`public/media/art/`、`public/media/movies/` の該当フォルダに保存します。フォルダは初回追加時に作成します。
-2. `src/data/apps.ts`、`src/data/art.ts`、`src/data/movies.ts` の該当配列に作品を追加します。編集は該当オブジェクトを修正し、削除は配列から取り除きます。素材を共有している場合は参照を確認してから素材ファイルを削除します。
+1. 画像や動画を `public/media/<カテゴリーID>/` に保存します。フォルダは初回追加時に作成します。
+2. `src/data/` 内の該当配列に作品を追加します。編集は該当オブジェクトを修正し、削除は配列から取り除きます。素材を共有している場合は参照を確認してから素材ファイルを削除します。
 3. 全カテゴリーで重複しない ID を付けます。詳細 URL を維持するため、公開後は ID を固定してください。制作日は `YYYY-MM-DD`、画像の幅と高さは実ピクセル数で指定します。パスは `public/` からの相対パスで、先頭にスラッシュを付けません。
 4. ローカルで一覧と詳細を確認し、`npm run build` を実行します。
 
@@ -48,9 +48,22 @@ npm run preview
 
 | カテゴリー | 作品データの追加項目 |
 | --- | --- |
-| Apps | `screenshots` に画像オブジェクトの配列、`purpose` に制作目的、`features` に機能の配列、`url` に公開 URL を指定できます。 |
+| Apps | `src/data/apps.ts` に登録します。 |
 | Art | `cover` が作品画像です。`prompt` に使用したプロンプトを指定できます。 |
-| Movies | `duration`（例 `'1:30'`）と `video` を指定します。`purpose` は任意です。 |
+| Movies | `duration`（例 `'1:30'`）と本編の `video` を指定します。 |
+| Software | PC 向けソフトウェアを `src/data/software.ts` の `software` に `category: 'software'` で登録します。素材は `public/media/software/` に保存します。 |
+| Works | 業務効率化・自動化・その他の制作実績を `src/data/works.ts` の `portfolioWorks` に `category: 'works'` で登録します。素材は `public/media/works/` に保存します。 |
+
+Codex に追加を依頼する際は、登録先のカテゴリー、作品名、制作日、作品説明、サムネイルのファイルを渡してください。詳細に掲載する追加情報があれば、以下の項目も伝えてください。
+
+| 任意項目 | 登録する情報 |
+| --- | --- |
+| `updatedAt` | 最終更新日（`YYYY-MM-DD`） |
+| `screenshots` | `cover` と同じ形式の画像オブジェクトの配列 |
+| `purpose`、`highlights` | 制作目的、工夫した点（それぞれ文字列） |
+| `features`、`tools` | 主な機能、使用したAI・開発ツール（それぞれ文字列の配列） |
+| `url` | 公開ページの URL。非公開の作品はこの項目を省略できます。 |
+| `introVideo` | 紹介動画。下記の動画形式で指定します。 |
 
 動画の指定例は `{ kind: 'youtube', id: '動画ID' }` または `{ kind: 'mp4', src: 'media/movies/clip.mp4' }` です。YouTube は埋め込みが許可された動画を使用します。ローカル動画には Safari が再生できる H.264 の MP4 を推奨します。
 

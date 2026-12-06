@@ -5,22 +5,35 @@ export interface WorkImage {
   height: number
 }
 
+export type WorkVideo = { kind: 'youtube'; id: string } | { kind: 'mp4'; src: string }
+
 export interface WorkBase {
   id: string
   title: string
   date: string
   cover: WorkImage
   description: string
+  updatedAt?: string
+  screenshots?: WorkImage[]
+  purpose?: string
+  features?: string[]
+  highlights?: string
   tools?: string[]
+  url?: string
+  introVideo?: WorkVideo
   sample?: boolean
 }
 
 export interface AppWork extends WorkBase {
   category: 'apps'
-  screenshots?: WorkImage[]
-  purpose?: string
-  features?: string[]
-  url?: string
+}
+
+export interface SoftwareWork extends WorkBase {
+  category: 'software'
+}
+
+export interface PortfolioWork extends WorkBase {
+  category: 'works'
 }
 
 export interface ArtWork extends WorkBase {
@@ -31,10 +44,9 @@ export interface ArtWork extends WorkBase {
 export interface MovieWork extends WorkBase {
   category: 'movies'
   duration: string
-  purpose?: string
-  video: { kind: 'youtube'; id: string } | { kind: 'mp4'; src: string }
+  video: WorkVideo
 }
 
-export type Work = AppWork | ArtWork | MovieWork
+export type Work = AppWork | ArtWork | MovieWork | SoftwareWork | PortfolioWork
 export type Category = Work['category']
 export type IconName = Category | 'about' | 'spark' | 'chevron' | 'play' | 'close'

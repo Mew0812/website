@@ -5,6 +5,8 @@ const paths: Record<IconName, string> = {
   apps: 'M3 5h18v12H3zM8 21h8m-4-4v4M8 9h2m4 0h2m-8 4h2m4 0h2',
   art: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01',
   movies: 'M3 5h18v14H3zM10 9l5 3-5 3z',
+  software: 'M3 5h18v12H3zM3 8h18M8 21h8m-4-4v4',
+  works: 'M3 8h18v12H3zM8 8V5h8v3M3 13h18m-10 0v2h2v-2',
   about: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
   chevron: 'm9 6 6 6-6 6',
   play: 'm8 5 12 7-12 7z',

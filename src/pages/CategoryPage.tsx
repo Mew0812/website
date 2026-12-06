@@ -12,7 +12,7 @@ export function CategoryPage({ id }: { id: string }) {
       <div><p className="eyebrow">{section.label}</p><h1>{section.name}</h1><p>{section.description}</p></div>
     </div>
     {items.length
-      ? <div className={section.layout === 'masonry' ? 'masonry' : 'work-grid'}>
+      ? <div className={section.layout === 'masonry' ? 'masonry' : 'work-grid'} data-theme={section.id}>
           {items.map((work) => <WorkCard key={work.id} work={work} />)}
         </div>
       : <div className="empty"><p>公開中の作品はありません。</p><a className="button primary" href="#/">ホームへ戻る</a></div>}
