@@ -3,6 +3,10 @@ export interface WorkImage {
   alt: string
   width: number
   height: number
+  fit?: 'cover' | 'contain'
+  position?: string
+  src2x?: string
+  presentation?: 'icon'
 }
 
 export type WorkVideo = { kind: 'youtube'; id: string } | { kind: 'mp4'; src: string }

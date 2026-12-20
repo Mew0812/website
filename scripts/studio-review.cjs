@@ -1,3 +1,4 @@
+const { record } = require('./review-video.cjs')
 const { chromium } = require('playwright-core')
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs/promises')
@@ -24,15 +25,27 @@ function reviewCatalog() {
         if (empty) works.length = 0
         for (const section of sections) {
           if (empty || section.id === 'about' || works.some(item => item.category === section.id)) continue
-          const example = samples.find(item => item.category === section.id)
-          works.push(example ?? {
+          const examples = samples.filter(item => item.category === section.id)
+          if (examples.length) {
+            works.push(...examples)
+            continue
+          }
+          works.push({
             id: 'review-' + section.id, category: section.id, sample: true,
             title: section.name + ' 表示確認用サンプル', date: '2000-01-01',
             description: '作品未登録のため、レイアウト確認用の画像を表示しています。',
-            cover: { src: 'media/studio/' + section.id + '.webp', alt: section.label, width: 300, height: 300 },
+            cover: { src: 'media/studio/' + section.id + '.webp', alt: section.label, width: 300, height: 300, presentation: 'icon' },
           })
         }
         works.sort((a,b) => b.date.localeCompare(a.date))
+        if (location.search === '?gallery') {
+          const demo = samples.find(item => item.category === 'apps' && item.screenshots?.length > 1)
+          if (demo) {
+            const existing = works.findIndex(item => item.id === demo.id)
+            if (existing >= 0) works.splice(existing, 1)
+            works.unshift(demo)
+          }
+        }
         ${marker}`)
     },
   }
@@ -83,6 +96,8 @@ async function capture(browser, url, viewport, folder) {
     const sections = await page.locator('.category-card').evaluateAll(cards =>
       cards.map(card => card.dataset.theme).filter(id => id !== 'about'))
     assert(sections.length && sections.every(id => /^[a-z0-9-]+$/.test(id)))
+    // Flush offscreen raster tiles before saving the full-length capture.
+    await page.screenshot({ fullPage: true, animations: 'disabled' })
     await save(width + '-home')
     await save('asset-hero-' + width, page.locator('.hero'))
     if (width === 1440) {
@@ -106,8 +121,9 @@ async function capture(browser, url, viewport, folder) {
     await page.locator('.menu-switch').click()
     await page.locator('[data-expanded="true"] .site-nav').waitFor()
     await save(width + '-menu')
+    await page.reload({ waitUntil: 'domcontentloaded' })
     for (const id of sections) {
-      await visit('#/' + id, '.page-banner')
+      await visit('#/' + id, '.page-banner[data-theme="' + id + '"]')
       const cards = page.locator('.work-card')
       await cards.first().waitFor()
       await save(width + '-' + id + '-list')
@@ -115,7 +131,7 @@ async function capture(browser, url, viewport, folder) {
       if (await card.locator('.sample').count()) samples.push(id)
       const href = await card.locator('a').getAttribute('href')
       assert(href.startsWith('#/' + id + '/'))
-      await visit(href, '.detail-heading')
+      await visit(href, '.detail[data-theme="' + id + '"] .detail-heading')
       assert.equal(await page.locator('iframe').count(), 0)
       assert(await page.locator('video').evaluateAll(videos => videos.every(video => video.paused)))
       await save(width + '-' + id + '-detail')
@@ -164,12 +180,28 @@ async function run() {
     plugins: [reviewCatalog()],
   })
   const results = []
+  const videos = []
+  const failures = []
   try {
     await server.listen()
     const browser = await openBrowser()
     try {
       for (const viewport of viewports) {
         results.push(await capture(browser, server.resolvedUrls.local[0], viewport, folder))
+      }
+      for (const viewport of viewports) {
+        for (const scene of ['home', 'detail']) {
+          const label = viewport.width + 'px ' + scene
+          try {
+            const file = await record(browser, server.resolvedUrls.local[0], viewport, scene, folder)
+            assert((await fs.stat(path.join(folder, file))).size > 0)
+            videos.push(file)
+            console.log('Recorded', file)
+          } catch (error) {
+            console.warn(label, error.message)
+            failures.push(label + ' の録画に失敗。ブラウザーと録画環境、対象操作を確認してください。')
+          }
+        }
       }
     } finally {
       await browser.close()
@@ -184,6 +216,8 @@ async function run() {
     await fs.copyFile(path.join(root, 'public/media/studio', id + '.webp'), path.join(folder, file))
     files.push(file)
   }
+  const assets = files.length - pages
+  files.push(...videos)
   const summary = await fs.readFile(path.join(root, 'scripts/review-summary.txt'), 'utf8')
   const report = [
     '# Playful Studio Review', '', date + ' JST', '',
@@ -192,18 +226,24 @@ async function run() {
     '## 検証結果', '',
     '- 型チェックと本番ビルド成功。',
     '- 1440px、390pxの全ページ撮影、表示画像の読み込み、横幅、空カテゴリー非表示、動画の初期停止を確認。',
-    '- 全ページ画像 ' + pages + ' 枚、素材 ' + (files.length - pages) + ' 点。',
+    '- 全ページ画像 ' + pages + ' 枚、素材 ' + assets + ' 点。',
     '- 作品未登録でサンプルを使用したカテゴリー ' + (results[0].samples.join('、') || 'なし') + '。',
     '- 1440pxのメニュー画像のみ、モバイル用ヘッダーのスタイルを適用。通常のPC表示は home を参照。',
     '- empty は作品0件を再現。表示確認用サンプルは公開作品に含まれません。', '',
+    '## 操作動画', '',
+    '生成結果 ' + videos.length + ' / 4 本。Chrome または Edge のページのみを無音で収録。390px はスマートフォン相当のエミュレーションです。',
+    '詳細の操作はギャラリー付きのサンプルを先頭に表示して確認。', '',
+    ...videos.map(file => '- ' + file), '',
+    '## 未解決事項', '',
+    '実機での確認は含みません。', ...(failures.length ? failures : ['録画エラーなし。']), '',
     '## 保存一覧', '', ...files.map(file => '- ' + file), '',
   ].join('\n')
   await fs.writeFile(path.join(folder, 'review.md'), report, { flag: 'wx' })
   files.push('review.md')
   for (const file of files) assert((await fs.stat(path.join(folder, file))).size > 0)
-  await fs.writeFile(path.join(folder, 'READY.txt'), name + '\n' + commit + '\n' + files.length + ' files + READY.txt\n', { flag: 'wx' })
+  await fs.writeFile(path.join(folder, 'READY.txt'), name + '\n' + commit + '\n' + files.length + ' files + READY.txt\n' + (failures.join('\n') || 'OK') + '\n', { flag: 'wx' })
   files.push('READY.txt')
-  console.log({ folder, pages, total: files.length })
+  console.log({ folder, pages, videos: videos.length, failures, total: files.length })
   const target = await publish(folder, name, files)
   console.log(target === folder ? 'Drive 連携での転送待ち' : '同期フォルダに保存済み ' + target)
 }

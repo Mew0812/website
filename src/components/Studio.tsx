@@ -73,16 +73,40 @@ export function Hero({ motion, video }: { motion: boolean; video?: string }) {
     const desktop = matchMedia('(min-width: 801px)')
     if (!motion) return
     let frame = 0
+    let visible = true
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      element.classList.toggle('offscreen', !visible)
+      if (visible) schedule()
+    })
+    const point = (event?: PointerEvent) => {
+      if (event && (event.pointerType !== 'mouse' || !desktop.matches)) return
+      const x = event ? event.clientX / innerWidth - .5 : 0
+      const y = event ? event.clientY / innerHeight - .5 : 0
+      element.style.setProperty('--pan-x', x * 10 + 'px')
+      element.style.setProperty('--pan-y', y * 7 + 'px')
+    }
+    const reset = () => point()
     const update = () => {
       frame = 0
       const offset = desktop.matches ? Math.min(scrollY * .09, 54) : 0
       element.style.setProperty('--shift', offset + 'px')
     }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const schedule = () => {
+      if (visible && !frame) frame = requestAnimationFrame(update)
+    }
+    observer.observe(element)
+    element.addEventListener('pointermove', point)
+    element.addEventListener('pointerleave', reset)
     update()
     window.addEventListener('scroll', schedule, { passive: true })
     desktop.addEventListener('change', schedule)
     return () => {
+      observer.disconnect()
+      element.classList.remove('offscreen')
+      element.removeEventListener('pointermove', point)
+      element.removeEventListener('pointerleave', reset)
+      reset()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
       desktop.removeEventListener('change', schedule)

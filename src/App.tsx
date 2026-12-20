@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Brand, useMotion } from './components/Studio'
 import { sections, visibleSections, works } from './data/catalog'
 import { About } from './pages/About'
@@ -48,22 +48,42 @@ export default function App() {
   const isHome = !page || page === 'home'
   const work = id ? works.find((item) => item.category === page && item.id === id) : undefined
   const main = useRef<HTMLElement>(null)
+  const origin = useRef<{ href: string; y: number } | null>(null)
   const previousRoute = useRef(route)
   const navigation = [
     { id: 'home', name: 'Home', href: '#/' },
     ...visibleSections.map((section) => ({ ...section, href: '#/' + section.id })),
   ]
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const remember = (event: MouseEvent) => {
+      if (work || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const link = event.target instanceof Element && event.target.closest('.work-card a')
+      if (link) {
+        origin.current = { href: location.hash || '#/', y: scrollY }
+        history.replaceState({ listY: scrollY }, '')
+      }
+    }
+    document.addEventListener('click', remember, true)
+    return () => document.removeEventListener('click', remember, true)
+  }, [work])
+
+  useLayoutEffect(() => {
     setMenuOpen(false)
     const title = work?.title ?? sections.find((section) => section.id === page)?.name
     document.title = title ? title + ' | Playful Studio' : 'Playful Studio'
-    if (isHome && id === 'categories') {
+    const returning = !work && origin.current?.href === route
+    if (returning && origin.current) {
+      window.scrollTo(0, origin.current.y)
+    } else if (!work && typeof history.state?.listY === 'number') {
+      window.scrollTo(0, history.state.listY)
+    } else if (isHome && id === 'categories') {
       document.getElementById('categories')?.scrollIntoView()
     } else if (previousRoute.current !== route) {
       main.current?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     }
+    if (!work) origin.current = null
     previousRoute.current = route
   }, [route, isHome, id, work, page])
 
@@ -97,11 +117,19 @@ export default function App() {
       {parts.length > 2 ? <MissingPage />
         : isHome && (!id || id === 'categories') ? <Home motion={motion.enabled} />
         : page === 'about' && !id ? <About />
-        : id ? (work ? <WorkPage key={work.id} work={work} /> : <MissingPage />)
+        : id ? (work ? <WorkPage key={work.id} work={work} returnTo={origin.current?.href} /> : <MissingPage />)
         : <CategoryPage id={page} />}
     </main>
     <footer className="site-footer">
-      <div className="shell footer-inner"><Brand /><small>© Playful Studio</small></div>
+      <div className="shell footer-inner">
+        <div><Brand /><small>© Playful Studio</small></div>
+        <nav aria-label="フッター">{visibleSections.map(section =>
+          <a key={section.id} href={'#/' + section.id}>{section.name}</a>)}</nav>
+        <button className="back-top" type="button" onClick={() => {
+          main.current?.focus({ preventScroll: true })
+          window.scrollTo({ top: 0, behavior: motion.enabled ? 'smooth' : 'instant' })
+        }}>トップへ戻る <span aria-hidden="true">↑</span></button>
+      </div>
     </footer>
   </div>
 }
