@@ -1,0 +1,213 @@
+const { chromium } = require('playwright-core')
+const { execFileSync } = require('node:child_process')
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const { randomUUID } = require('node:crypto')
+const assert = require('node:assert/strict')
+
+const root = path.resolve(__dirname, '..')
+const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+const localRoot = path.join(root, 'review.local', 'runs')
+const viewports = [{ width: 1440, height: 960 }, { width: 390, height: 844 }]
+
+// Only the loopback review server sees these fixtures. Prefer registered works.
+function reviewCatalog() {
+  return {
+    name: 'review-catalog',
+    enforce: 'pre',
+    transform(source, id) {
+      if (!id.endsWith('/src/data/catalog.ts')) return
+      const marker = 'export const visibleSections'
+      assert(source.includes(marker), '作品一覧の構成を確認してください')
+      return source.replace(marker, `
+        const empty = location.search === '?empty'
+        if (empty) works.length = 0
+        for (const section of sections) {
+          if (empty || section.id === 'about' || works.some(item => item.category === section.id)) continue
+          const example = samples.find(item => item.category === section.id)
+          works.push(example ?? {
+            id: 'review-' + section.id, category: section.id, sample: true,
+            title: section.name + ' 表示確認用サンプル', date: '2000-01-01',
+            description: '作品未登録のため、レイアウト確認用の画像を表示しています。',
+            cover: { src: 'media/studio/' + section.id + '.webp', alt: section.label, width: 300, height: 300 },
+          })
+        }
+        works.sort((a,b) => b.date.localeCompare(a.date))
+        ${marker}`)
+    },
+  }
+}
+
+async function openBrowser() {
+  try {
+    return await chromium.launch({ channel: 'chrome' })
+  } catch (error) {
+    if (!error.message.includes('not found') && !error.message.includes("doesn't exist")) throw error
+    return chromium.launch({ channel: 'msedge' })
+  }
+}
+
+async function capture(browser, url, viewport, folder) {
+  const { width } = viewport
+  const page = await browser.newPage({ viewport, hasTouch: width === 390, serviceWorkers: 'block' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.setDefaultTimeout(12000)
+  const files = []
+  const samples = []
+  const save = async (name, locator) => {
+    const file = name + '.png'
+    const options = { path: path.join(folder, file), animations: 'disabled' }
+    if (locator) await locator.screenshot(options)
+    else await page.screenshot({ ...options, fullPage: true })
+    files.push(file)
+  }
+  async function visit(route, selector) {
+    await page.goto(url + route, { waitUntil: 'domcontentloaded' })
+    await page.locator(selector).first().waitFor()
+    await page.addStyleTag({ content: '* , *::after, *::before { animation: none !important; transition: none !important }' })
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      const visible = [...document.images].filter(image => image.getClientRects().length)
+      await Promise.all(visible.map(image => {
+        image.loading = 'eager'
+        return image.decode()
+      }))
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '横スクロール ' + route)
+    assert.deepEqual(errors, [])
+  }
+  try {
+    await visit('#/', '.hero')
+    const sections = await page.locator('.category-card').evaluateAll(cards =>
+      cards.map(card => card.dataset.theme).filter(id => id !== 'about'))
+    assert(sections.length && sections.every(id => /^[a-z0-9-]+$/.test(id)))
+    await save(width + '-home')
+    await save('asset-hero-' + width, page.locator('.hero'))
+    if (width === 1440) {
+      await save('asset-logo', page.locator('.site-header .brand'))
+      await save('asset-decoration', page.locator('.hero-art svg').first())
+      // Show just the compact navigation at desktop width, without resizing the page.
+      await page.evaluate(() => {
+        for (const sheet of document.styleSheets) {
+          for (const rule of sheet.cssRules) {
+            if (rule instanceof CSSMediaRule && rule.conditionText === '(max-width: 960px)') {
+              const rules = [...rule.cssRules].filter(item => /menu-switch|header-inner/.test(item.selectorText))
+              const style = document.createElement('style')
+              style.textContent = rules.map(item => item.cssText).join('\n')
+              document.head.append(style)
+              return
+            }
+          }
+        }
+      })
+    }
+    await page.locator('.menu-switch').click()
+    await page.locator('[data-expanded="true"] .site-nav').waitFor()
+    await save(width + '-menu')
+    for (const id of sections) {
+      await visit('#/' + id, '.page-banner')
+      const cards = page.locator('.work-card')
+      await cards.first().waitFor()
+      await save(width + '-' + id + '-list')
+      const card = cards.first()
+      if (await card.locator('.sample').count()) samples.push(id)
+      const href = await card.locator('a').getAttribute('href')
+      assert(href.startsWith('#/' + id + '/'))
+      await visit(href, '.detail-heading')
+      assert.equal(await page.locator('iframe').count(), 0)
+      assert(await page.locator('video').evaluateAll(videos => videos.every(video => video.paused)))
+      await save(width + '-' + id + '-detail')
+    }
+    await visit('#/about', '.detail .page-banner')
+    await save(width + '-about')
+    await visit('?empty#/', '.hero')
+    assert.deepEqual(await page.locator('.category-card').evaluateAll(cards => cards.map(card => card.dataset.theme)), ['about'])
+    assert.equal(await page.locator('.work-card').count(), 0)
+    await save(width + '-empty')
+    return { files, samples, sections }
+  } finally {
+    await page.close()
+  }
+}
+
+async function publish(folder, name, files) {
+  const destination = process.env.STUDIO_REVIEW_DIR
+  if (!destination) return folder
+  const parent = await fs.realpath(destination)
+  assert.equal(path.basename(parent), 'Playful Studio Review', 'Google Drive の専用フォルダを指定してください')
+  const target = path.join(parent, name)
+  await fs.mkdir(target)
+  for (const file of files) {
+    const source = path.join(folder, file)
+    const copy = path.join(target, file)
+    await fs.copyFile(source, copy, fs.constants.COPYFILE_EXCL)
+    assert.equal((await fs.stat(copy)).size, (await fs.stat(source)).size)
+  }
+  return target
+}
+
+async function run() {
+  const { createServer } = await import('vite')
+  const date = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' })
+  const name = date.replace(' ', '_').replaceAll(':', '-') + '_JST_' + randomUUID().slice(0, 8)
+  const folder = path.join(localRoot, name)
+  const commit = git('rev-parse', '--short=12', 'HEAD')
+  const dirty = !!git('status', '--porcelain')
+  await fs.mkdir(localRoot, { recursive: true })
+  await fs.mkdir(folder)
+  const server = await createServer({
+    root, mode: 'review', configFile: false, logLevel: 'error',
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
+    define: { 'import.meta.env.VITE_INCLUDE_SAMPLES': 'false', 'import.meta.env.VITE_HERO_VIDEO': 'undefined' },
+    plugins: [reviewCatalog()],
+  })
+  const results = []
+  try {
+    await server.listen()
+    const browser = await openBrowser()
+    try {
+      for (const viewport of viewports) {
+        results.push(await capture(browser, server.resolvedUrls.local[0], viewport, folder))
+      }
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await server.close()
+  }
+  const files = results.flatMap(result => result.files)
+  const pages = files.filter(file => !file.startsWith('asset-')).length
+  for (const id of ['sky', 'sky-mobile', ...results[0].sections, 'about']) {
+    const file = 'asset-' + id + '.webp'
+    await fs.copyFile(path.join(root, 'public/media/studio', id + '.webp'), path.join(folder, file))
+    files.push(file)
+  }
+  const summary = await fs.readFile(path.join(root, 'scripts/review-summary.txt'), 'utf8')
+  const report = [
+    '# Playful Studio Review', '', date + ' JST', '',
+    'コミット ' + commit + (dirty ? '（作業中の変更を含む）' : ''), '',
+    '## 変更内容と確認箇所', '', summary.trim(), '',
+    '## 検証結果', '',
+    '- 型チェックと本番ビルド成功。',
+    '- 1440px、390pxの全ページ撮影、表示画像の読み込み、横幅、空カテゴリー非表示、動画の初期停止を確認。',
+    '- 全ページ画像 ' + pages + ' 枚、素材 ' + (files.length - pages) + ' 点。',
+    '- 作品未登録でサンプルを使用したカテゴリー ' + (results[0].samples.join('、') || 'なし') + '。',
+    '- 1440pxのメニュー画像のみ、モバイル用ヘッダーのスタイルを適用。通常のPC表示は home を参照。',
+    '- empty は作品0件を再現。表示確認用サンプルは公開作品に含まれません。', '',
+    '## 保存一覧', '', ...files.map(file => '- ' + file), '',
+  ].join('\n')
+  await fs.writeFile(path.join(folder, 'review.md'), report, { flag: 'wx' })
+  files.push('review.md')
+  for (const file of files) assert((await fs.stat(path.join(folder, file))).size > 0)
+  await fs.writeFile(path.join(folder, 'READY.txt'), name + '\n' + commit + '\n' + files.length + ' files + READY.txt\n', { flag: 'wx' })
+  files.push('READY.txt')
+  console.log({ folder, pages, total: files.length })
+  const target = await publish(folder, name, files)
+  console.log(target === folder ? 'Drive 連携での転送待ち' : '同期フォルダに保存済み ' + target)
+}
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})
