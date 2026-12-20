@@ -1,4 +1,4 @@
-import { Icon } from '../components/Icon'
+import { StudioIcon } from '../components/Studio'
 import { WorkCard } from '../components/WorkCard'
 import { sections, works } from '../data/catalog'
 
@@ -8,7 +8,7 @@ export function CategoryPage({ id }: { id: string }) {
   const items = works.filter((work) => work.category === id)
   return <>
     <div className="page-banner" data-theme={section.id}>
-      <span className="category-icon"><Icon name={section.icon} /></span>
+      <StudioIcon id={section.id} />
       <div><p className="eyebrow">{section.label}</p><h1>{section.name}</h1><p>{section.description}</p></div>
     </div>
     {items.length

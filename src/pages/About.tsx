@@ -1,11 +1,9 @@
-import { Icon } from '../components/Icon'
+import { StudioIcon } from '../components/Studio'
 
 export function About() {
   return <article className="detail" data-theme="about">
     <div className="page-banner">
-      <span className="profile-icon" role="img" aria-label="星をモチーフにしたプロフィールアイコン">
-        <Icon name="spark" />
-      </span>
+      <StudioIcon id="about" />
       <div><p className="eyebrow">ABOUT</p><h1>Playful Studio</h1><p>匿名クリエイター</p></div>
     </div>
     <p>AIを活用しながら、日常を便利にするアプリや、イラスト、映像作品を制作しています。楽しみながら新しいことに挑戦し、少しずつできることを増やしています。</p>
