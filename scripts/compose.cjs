@@ -22,7 +22,7 @@ module.exports=async function compose(dir,out){
       fs.writeFileSync(path.join(out,name+'.webp'),Buffer.from(url.split(',')[1],'base64'),{flag:'wx'})
     }
     for(const f of fs.readdirSync(out).filter(f=>f.endsWith('.png')))await webp(read(path.join(out,f)),path.parse(f).name)
-    await webp(screen('entry'),'poster',585)
+    require('./poster.cjs')(path.join(out,'entry.png'),path.join(out,'poster.webp'))
     for(const [key,angle,secondary] of [['A',-9,'select'],['B',6,'chart'],['C',-5,'recent']]){
       const bg=read(path.join(dir,'backdrops',key+'.webp'),'webp')
       await p.setContent(`<style>

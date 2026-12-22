@@ -109,4 +109,8 @@ PC版 Google ドライブを使う場合は、同期済みの「Playful Studio R
 
 ## 作品の自動掲載
 
-[登録・更新・再撮影・公開設定・復元手順](WORKS.md)を参照。Fitness の下書きは `npm run work:preview -- fitness`、検証は `npm run test:work`、画像・動画の確認資料は `npm run review` で作成します。
+[登録・更新・再撮影・公開設定・復元手順](WORKS.md)を参照。My Fitness の下書きは `npm run work:preview -- fitness`、検証は `npm run test:work`、画像・動画の確認資料は `npm run review` で作成します。
+
+正式名称は work.json の title だけで管理し、本文中では {title} を使います。紹介用MP4はポスターの再生ボタンを押してから読み込みます。既存のハッシュURLを維持し、ページタイトルとOGPはブラウザーで更新します。JavaScriptを実行しないSNSではサイト共通の情報が表示されます。
+
+作品の登録時は npm run work:validate -- fitness で表示・素材を検査します。公開対象の検査は npm run build に含まれ、異常時はその後のPages転送に進みません。公開作品の検査にはChromeが必要です。npm run test:release は一時コピーで公開条件を検証し、デプロイは行いません。

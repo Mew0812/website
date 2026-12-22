@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Brand, useMotion } from './components/Studio'
-import { sections, visibleSections, works } from './data/catalog'
+import { media, sections, visibleSections, works } from './data/catalog'
 import { About } from './pages/About'
 import { CategoryPage, MissingPage } from './pages/CategoryPage'
 import { Home } from './pages/Home'
@@ -72,6 +72,16 @@ export default function App() {
     setMenuOpen(false)
     const title = work?.title ?? sections.find((section) => section.id === page)?.name
     document.title = title ? title + ' | Playful Studio' : 'Playful Studio'
+    const description = work?.description ?? 'AIと一緒に、さまざまな創作に挑戦する場所。Playful Studioの個人ポートフォリオ。'
+    const meta = (property: string, content: string) => {
+      const tag = document.querySelector<HTMLMetaElement>('meta[property="' + property + '"]')
+      if (tag) tag.content = content
+    }
+    document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = description
+    meta('og:title', document.title)
+    meta('og:description', description)
+    meta('og:image', new URL(media(work?.cover.src ?? 'media/studio/sky.webp'), location.href).href)
+    meta('og:image:alt', work?.cover.alt ?? 'Playful Studio')
     const returning = !work && origin.current?.href === route
     if (returning && origin.current) {
       window.scrollTo(0, origin.current.y)

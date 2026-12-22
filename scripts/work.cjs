@@ -24,11 +24,21 @@ async function main(){
   if(action==='add'){
     if(fs.existsSync(config))return console.log('既存作品を保持',id)
     fs.mkdirSync(dir,{recursive:true})
-    write(config,{id,title:id,category:'apps',publication:'draft',access:{kind:'showcase'},status:'開発中',edition:'v1',date:'',description:'',cover:{src:'cover.webp',width:1600,height:1000,alt:id}})
+    write(config,{id,title:id,category:'apps',publication:'draft',access:{kind:'showcase'},status:'開発中',edition:'v1',date:'',description:'',cover:{src:'cover.webp',width:1600,height:1000,alt:'{title}の紹介画像'}})
     return
   }
   const work=read(id)
-  if(action==='validate')return validate()
+  if(action==='validate'){
+    validate()
+    return require('./inspect.cjs')(id)
+  }
+  if(action==='poster'){
+    assert(work.introVideo?.kind==='mp4')
+    const out=path.resolve('review.local',id,'poster-'+Date.now()+'.webp')
+    fs.mkdirSync(path.dirname(out),{recursive:true})
+    require('./poster.cjs')(path.join(dir,work.edition,work.introVideo.src),out,Number(edition||1))
+    return console.log(out)
+  }
   if(action==='preview'){
     validate()
     const server=await (await import('vite')).createServer({mode:'draft-'+id,base:'/website/',server:{host:'127.0.0.1',port:4188,strictPort:true}})

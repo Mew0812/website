@@ -61,6 +61,42 @@ async function openBrowser() {
   }
 }
 
+// Build a side-by-side proof only when a local baseline is available.
+async function comparePlayer(page, folder, width, files) {
+  if (!focus.baseline || !/^[0-9a-z_-]+$/i.test(focus.baseline)) return
+  const prefix = width + '-' + focus.id
+  const previous = path.join(localRoot, focus.baseline, prefix + '-player.png')
+  const old = await fs.readFile(previous).catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (!old) return
+  const current = await fs.readFile(path.join(folder, prefix + '-poster.png'))
+  const png = await page.evaluate(async sources => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 760
+    canvas.height = 752
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#eff6ff'
+    ctx.fillRect(0,0,760,752)
+    ctx.font = 'bold 24px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#19365b'
+    for (const [i,src] of sources.entries()) {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + src
+      await img.decode()
+      const x = 190 + i * 380
+      ctx.fillText(i ? '変更後' : '変更前', x, 49)
+      const scale = Math.min(336/img.width, 646/img.height)
+      ctx.drawImage(img,x-img.width*scale/2,398-img.height*scale/2,img.width*scale,img.height*scale)
+    }
+    return canvas.toDataURL().split(',')[1]
+  },[old.toString('base64'),current.toString('base64')])
+  const file = prefix + '-comparison.png'
+  await fs.writeFile(path.join(folder,file), Buffer.from(png,'base64'), { flag:'wx' })
+  files.push(file)
+}
+
 async function capture(browser, url, viewport, folder) {
   const { width } = viewport
   const page = await browser.newPage({ viewport, hasTouch: width === 390, serviceWorkers: 'block' })
@@ -147,13 +183,16 @@ async function capture(browser, url, viewport, folder) {
         await page.screenshot({ path: path.join(folder, zoom) })
         files.push(zoom)
         await page.locator('dialog[open] .lightbox-close').click()
-        const player = page.locator('video').first()
+        const player = page.locator('.intro-player').first()
         if (await player.count()) {
-          await player.evaluate(video => video.play())
-          await page.waitForFunction(() => document.querySelector('video').currentTime > 0.5)
-          await player.evaluate(video => video.pause())
+          await player.locator('img').evaluate(i => i.decode())
+          await save(width + '-' + focus.id + '-poster', player)
+          await comparePlayer(page, folder, width, files)
+          await player.locator('button').click()
+          await page.waitForFunction(() => document.querySelector('.intro-player video').currentTime > 0.5)
+          await player.locator('video').evaluate(v => { v.currentTime = 10 })
           await page.waitForTimeout(450)
-          await save(width + '-' + focus.id + '-player', player)
+          await save(width + '-' + focus.id + '-playing', player)
         }
       }
     }

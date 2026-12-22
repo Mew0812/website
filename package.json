@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && node scripts/inspect.cjs",
     "preview": "vite preview",
     "review": "npm run build && node scripts/studio-review.cjs",
+    "test:release": "node scripts/test-release.cjs",
     "test:work": "npm run build && node scripts/test-work.cjs",
+    "work:poster": "node scripts/work.cjs poster",
     "work:add": "node scripts/work.cjs add",
     "work:capture": "node scripts/work.cjs capture",
     "work:preview": "node scripts/work.cjs preview",

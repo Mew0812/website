@@ -100,10 +100,10 @@ async function detail(page, mobile, focus) {
   await dialog.getByRole('button', { name: '前の画像' }).click()
   await wait(1100)
   await dialog.getByRole('button', { name: '閉じる' }).click()
-  const player = page.locator('video')
+  const player = page.locator('.intro-player video')
   if (await player.count()) {
     await center(page, player, 1400)
-    await player.evaluate(video => video.play())
+    await page.locator('.intro-start').click()
     await wait(4300)
     assert(await player.evaluate(video => video.currentTime > 1))
   }

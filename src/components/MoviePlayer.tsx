@@ -1,3 +1,4 @@
+import { IntroPlayer } from './IntroPlayer'
 import { useState } from 'react'
 import { media } from '../data/catalog'
 import type { WorkImage, WorkVideo } from '../types'
@@ -5,14 +6,16 @@ import { Icon } from './Icon'
 import { Picture } from './WorkCard'
 
 interface MoviePlayerProps {
+  intro?: boolean
   title: string
   cover: WorkImage
   video: WorkVideo
 }
 
-export function MoviePlayer({ title, cover, video }: MoviePlayerProps) {
+export function MoviePlayer({ title, cover, video, intro }: MoviePlayerProps) {
   const [showYouTube, setShowYouTube] = useState(false)
   if (video.kind === 'mp4') {
+    if (intro) return <IntroPlayer title={title} video={video} poster={video.poster ?? cover.src} />
     return <video className="player" controls playsInline preload="none" data-portrait={video.portrait} poster={media(video.poster ?? cover.src)}
       src={media(video.src)} aria-label={title} />
   }

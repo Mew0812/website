@@ -63,7 +63,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </section>}
     {work.introVideo && <section className="detail-section">
       <h2>紹介動画</h2>
-      <MoviePlayer title={work.title + 'の紹介動画'} cover={work.cover} video={work.introVideo} />
+      <MoviePlayer intro title={work.title + 'の紹介動画'} cover={work.cover} video={work.introVideo} />
     </section>}
     {work.highlights && <section className="detail-section"><h2>工夫した点</h2><p>{work.highlights}</p></section>}
     {!!work.tools?.length && <section className="detail-section">

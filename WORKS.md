@@ -15,11 +15,20 @@ Node.js 22.13以降、npm ci、Chrome、録画にはFFmpeg（libx264）とPlaywr
 - access は当面 `{"kind":"showcase"}`。無料なら `{"kind":"free","links":[{"label":"アプリを開く","url":"https://example.org/"}]}`。販売は kind を paid にして price に「980円」などを設定。購入・販売サイト・ダウンロードなど複数のHTTPSリンクを指定できる。決済処理なし。
 - 本番ビルド時は公開設定のデータと参照素材だけをViteに渡す。下書き、未採用の画像、元データはコピーしない。確認時は dist/works と dist/assets を検査する。
 
-## Fitness の更新
+## My Fitness の更新
 
 - 隣の MyFitness を読み取り、`npm run work:update -- fitness` で capture.json の基準リビジョンとの差、依存、Git初回日・最終日・未コミット状態を確認する。結果は review.local のローカル用。新しい機能や文言はREADME、変更履歴と実装で確認してから work.json の説明、機能、日付、履歴を手で更新。確認後に capture.json の revision を更新する。初回日はGitの初回記録。packageの0.0.0はリリース版数として表示しない。
 - `npm run work:capture -- fitness` は新規の review.local/fitness/v日時番号 に候補を生成する。既存環境の.env、実ブラウザー、実記録、サービスワーカーを使わず、ソースからメモリー内で構築。通信を遮断し、仮想オリジンに架空のIndexedDBを作る。実データと接続しての確認は行わない。PNGは1170×2532。WebP、無音MP4、ポスター、3案、candidate.json を確認。生のWebMや候補JSONは共有しない。
-- `npm run work:adopt -- fitness v日時番号` で別版にコピーし、確認後に work.json の edition だけを切り替える。紹介文や採用済み画像は上書きしない。サムネイル変更は cover.src を A.webp、B.webp、C.webp から選び、altも確認。背景は backdrops 配下。再撮影で記録方式や画面が変わったら scripts/fitness.cjs のデータ形式と操作を点検。通信制限は解除しない。
+- `npm run work:adopt -- fitness v日時番号` で別版にコピーし、確認後に work.json の edition だけを切り替える。紹介文や採用済み画像は上書きしない。正式採用は A.webp。B.webp、C.webp は比較用で公開不可。変更時は再承認後に cover.src と review.json を更新する。背景は backdrops 配下。再撮影で記録方式や画面が変わったら scripts/fitness.cjs のデータ形式と操作を点検。通信制限は解除しない。
 - 他作品の撮影は capture.json と専用アダプターを用意して scripts/work.cjs に登録。画面操作と架空データはアダプター、合成は scripts/compose.cjs、掲載は scripts/catalog.mjs が担当。PCソフトやゲームの自動操作は未実装。
-- `npm run test:work` は本番ビルド、Fitnessの下書き除外、ブラウザー試験。レビュー対象は scripts/review-target.json で指定（ギャラリー・MP4付きの作品、filesは安全確認済みの画像・動画のみ、selected.webp は採用画像）。従来のサンプル確認だけに戻す場合は空オブジェクトにする。変更要約を更新してコミット後 `npm run review`。失敗時は画像と報告を確認し、修正後に別日時で再実行。全件成功後のみ READY.txt を作成し、Drive上の照合後に最後に送る。
+- `npm run test:work` は本番ビルド、My Fitnessの下書き除外、ブラウザー試験。レビュー対象は scripts/review-target.json で指定（ギャラリー・MP4付きの作品、filesは安全確認済みの画像・動画のみ、selected.webp は採用画像）。従来のサンプル確認だけに戻す場合は空オブジェクトにする。変更要約を更新してコミット後 `npm run review`。失敗時は画像と報告を確認し、修正後に別日時で再実行。全件成功後のみ READY.txt を作成し、Drive上の照合後に最後に送る。
 - 復元時は旧 edition に戻すか、git show で過去の work.json を確認し必要な変更だけ復元する。初回の基準は backup/pre-fitness-375b69c。未コミットの作業を破棄しない。
+
+## 正式名称と公開前の検査
+
+- work.json の title を正式名称とし、紹介文・見出し・画像説明など作品名の挿入箇所には {title} を使う。画像のaltには名前を自動で補う。旧称は作品フォルダーの review.json の aliases 配列に追加する。タイトルや旧称の直接記入は検査エラー。URL・IDは変更しない。
+- 紹介動画は introVideo.poster が必須。撮影時は記録入力画面から自動生成する。任意の作品では npm run work:poster -- fitness 10 のIDと秒数を置き換える。FFmpegが指定位置から review.local にWebP候補を生成する。採用後は新しい版にコピーし、ファイル名をposterに指定する。
+- review.json の reviewOnly は公開禁止のファイル名配列。確認済みの名称と配信素材のハッシュを checkedMedia に記録する。下書きで npm run work:validate -- fitness を実行し、警告に表示されたハッシュを、全画像と動画に実記録、個人情報、認証情報、名称違いがないことを目視確認してから記入する。ハッシュは変更検知用で、写っている情報の意味までは自動判別できない。
+- 公開用に指定した作品はビルドで名称・機密情報らしい文字列・素材と承認の一致を検査する。出力ファイル、一覧から詳細へのリンク、画像読み込み、文字のはみ出し、MP4再生、利用リンクのHTTPS応答も検査する。HEADが拒否された場合はリンク先を確認する。失敗した生成物は配信しない。
+- npm run test:release は review.local に作る隔離コピーで公開時の除外と異常系を確認する。npm run test:work は実ブラウザーエンジンで8幅、390・1440pxでHTTP 503、遅延、再生、一時停止、末尾へのシーク後の再生終了、再試行・再再生・再読み込みを確認する。
+- scripts/review-target.json の baseline は旧プレーヤー画像がある過去のローカル実行名。対象が存在するときだけ比較画像を生成する。再生前は poster、再生中は playing、比較は comparison。日時とコミットで版を識別する。再生前の専用UIは紹介動画のみ。Moviesの従来プレーヤーは維持する。
