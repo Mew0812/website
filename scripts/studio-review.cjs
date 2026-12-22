@@ -147,7 +147,14 @@ async function capture(browser, url, viewport, folder) {
         await page.screenshot({ path: path.join(folder, zoom) })
         files.push(zoom)
         await page.locator('dialog[open] .lightbox-close').click()
-        await save(width + '-' + focus.id + '-player', page.locator('video'))
+        const player = page.locator('video').first()
+        if (await player.count()) {
+          await player.evaluate(video => video.play())
+          await page.waitForFunction(() => document.querySelector('video').currentTime > 0.5)
+          await player.evaluate(video => video.pause())
+          await page.waitForTimeout(450)
+          await save(width + '-' + focus.id + '-player', player)
+        }
       }
     }
     await visit('#/about', '.detail .page-banner')
