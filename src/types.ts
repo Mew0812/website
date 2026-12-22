@@ -9,9 +9,20 @@ export interface WorkImage {
   presentation?: 'icon'
 }
 
-export type WorkVideo = { kind: 'youtube'; id: string } | { kind: 'mp4'; src: string }
+export type WorkVideo = { kind: 'youtube'; id: string } | { kind: 'mp4'; src: string; poster?: string; portrait?: boolean }
+
+type WorkLink = { label: string; url: string }
+export type Access = { kind: 'showcase' }
+  | { kind: 'free'; links: WorkLink[] }
+  | { kind: 'paid'; price: string; links: WorkLink[] }
 
 export interface WorkBase {
+  access?: Access
+  publication?: 'draft' | 'published'
+  status?: '開発中' | '完成' | '更新継続中' | '公開終了'
+  devices?: string
+  tagline?: string
+  history?: { date: string; text: string }[]
   id: string
   title: string
   date: string

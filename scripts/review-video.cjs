@@ -78,8 +78,8 @@ async function home(page, mobile) {
   }
 }
 
-async function detail(page, mobile) {
-  const card = page.locator('.work-card[data-theme="apps"] a').first()
+async function detail(page, mobile, focus) {
+  const card = page.locator(focus.id ? '.work-card a[href="#/' + focus.category + '/' + focus.id + '"]' : '.work-card[data-theme="apps"] a').first()
   await center(page, card, 2100)
   await wait(900)
   const offset = await page.evaluate(() => scrollY)
@@ -100,6 +100,13 @@ async function detail(page, mobile) {
   await dialog.getByRole('button', { name: '前の画像' }).click()
   await wait(1100)
   await dialog.getByRole('button', { name: '閉じる' }).click()
+  const player = page.locator('video')
+  if (await player.count()) {
+    await center(page, player, 1400)
+    await player.evaluate(video => video.play())
+    await wait(4300)
+    assert(await player.evaluate(video => video.currentTime > 1))
+  }
   await scroll(page, 0, 1800)
   await wait(800)
   await page.locator('.back-list').click()
@@ -108,7 +115,7 @@ async function detail(page, mobile) {
   assert(Math.abs(await page.evaluate(() => scrollY) - offset) < 8, 'scroll restoration')
 }
 
-async function record(browser, url, viewport, scene, folder) {
+async function record(browser, url, viewport, scene, folder, focus) {
   const mobile = viewport.width === 390
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'studio-video-'))
   const name = 'video-' + viewport.width + '-' + scene
@@ -131,7 +138,7 @@ async function record(browser, url, viewport, scene, folder) {
     await page.locator('[data-motion="true"] .hero').waitFor()
     await page.evaluate(() => document.fonts.ready)
     if (scene === 'home') await home(page, mobile)
-    else await detail(page, mobile)
+    else await detail(page, mobile, focus)
     assert.deepEqual(errors, [])
     await context.close()
     context = null

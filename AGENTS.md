@@ -6,3 +6,5 @@
 - 保存先は Google Drive の [Playful Studio Review](https://drive.google.com/drive/folders/1FDFGwYkN-FOrkzj69Njazuv9OGKSH-ue)。`STUDIO_REVIEW_DIR` が設定済みなら同期後に連携ツールで内容を確認する。PC同期の保存先が未設定なら、Google Drive 連携で今回の日時名の子フォルダを作成し、生成された画像・無音の操作動画と review.md だけを送る。Drive 上の一覧とローカルのファイル名・サイズを照合してから最後に READY.txt を送る。
 - 過去のフォルダを上書きしない。同じ実行の転送を再開するときは既存のファイルを確認して不足分だけを送る。Drive で確認できない場合はローカル保存と同期の状況を分けて報告する。
 - 作業ブランチへの保存後も、ユーザーの承認までは main への反映と GitHub Pages の本番デプロイを保留する。
+
+- 作品追加・更新は WORKS.md を参照。下書きは works 配下で管理し public に置かない。実データや本番接続を使わず、再撮影候補と採用版を分ける。レビュー対象と共有ファイルを確認し、失敗時は READY.txt を作らず再実行する。

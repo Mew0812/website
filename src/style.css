@@ -428,3 +428,12 @@ body:has(.lightbox[open]) { overflow: hidden; }
   .breadcrumbs { font-size: .88rem; gap: 8px; }
   .home-section + .home-section { margin-top: 44px; }
 }
+
+.tagline { display:block; margin-block: 10px; color:var(--category-ink); font-size:1.12rem; }
+.work-meta:empty { display:none; }
+.shot-caption { text-align:center; margin:12px auto 0; line-height:1.65; font-weight:600; }
+.screenshots[data-portrait="true"] .zoom-image, .player[data-portrait="true"] {
+  aspect-ratio:390 / 844; width:min(100%, 310px, 31svh); margin-inline:auto;
+}
+.screenshots[data-portrait="true"] .zoom-image span { right:5px; bottom:5px; font-size:.73rem; }
+.screenshots[data-portrait="true"] .viewer { padding:18px 10px; border-radius:var(--radius); background:linear-gradient(130deg,var(--tint),#fcfcff); }

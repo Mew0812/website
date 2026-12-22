@@ -106,3 +106,7 @@ PC版 Google ドライブを使う場合は、同期済みの「Playful Studio R
 `npm run review` は静止画とともに1440px・390pxのトップと詳細を計4本録画します。390pxはブラウザー上のスマートフォン相当表示です。録画は通常の動きで対象ページだけを収録し、外部通信を遮断します。詳細動画はギャラリーのあるサンプルを先頭に表示し、拡大・画像切り替え・一覧復帰を確認します。
 
 初回は必要に応じて `npx playwright-core install ffmpeg` でPlaywrightの録画用バイナリを用意します。システムのFFmpegで無音H.264 MP4に変換し、変換できなければWebMを保存します。動画ごとに失敗を記録し、ほかの撮影を継続します。最後に review.md と READY.txt の結果を確認し、Drive連携時も画像・動画・記録の照合後に READY.txt を転送します。
+
+## 作品の自動掲載
+
+[登録・更新・再撮影・公開設定・復元手順](WORKS.md)を参照。Fitness の下書きは `npm run work:preview -- fitness`、検証は `npm run test:work`、画像・動画の確認資料は `npm run review` で作成します。

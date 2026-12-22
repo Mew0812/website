@@ -24,10 +24,14 @@ export const sections: Section[] = [
   { id: 'about', name: 'About', label: 'プロフィール', description: 'Playful Studioについて。', icon: 'about' },
 ]
 
+declare const __PORTFOLIO__: Work[]
+
 export const works: Work[] = [
-  ...apps, ...art, ...movies, ...software, ...portfolioWorks,
+  ...__PORTFOLIO__, ...apps, ...art, ...movies, ...software, ...portfolioWorks,
   ...(import.meta.env.VITE_INCLUDE_SAMPLES === 'true' ? samples : []),
 ].sort((first, second) => second.date.localeCompare(first.date) || first.id.localeCompare(second.id))
+
+if (new Set(works.map(w => w.id)).size !== works.length) throw new Error("作品IDが重複しています")
 
 export const visibleSections = sections.filter(
   (section) => section.id === 'about' || works.some((work) => work.category === section.id),

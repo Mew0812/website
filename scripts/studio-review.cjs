@@ -6,6 +6,7 @@ const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const assert = require('node:assert/strict')
 
+const focus = require('./review-target.json')
 const root = path.resolve(__dirname, '..')
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
 const localRoot = path.join(root, 'review.local', 'runs')
@@ -38,7 +39,7 @@ function reviewCatalog() {
           })
         }
         works.sort((a,b) => b.date.localeCompare(a.date))
-        if (location.search === '?gallery') {
+        if (location.search === '?gallery' && !works.some(w => w.id === '${focus.id}')) {
           const demo = samples.find(item => item.category === 'apps' && item.screenshots?.length > 1)
           if (demo) {
             const existing = works.findIndex(item => item.id === demo.id)
@@ -135,6 +136,19 @@ async function capture(browser, url, viewport, folder) {
       assert.equal(await page.locator('iframe').count(), 0)
       assert(await page.locator('video').evaluateAll(videos => videos.every(video => video.paused)))
       await save(width + '-' + id + '-detail')
+      if (focus.id && id === focus.category) {
+        await visit('#/' + id + '/' + focus.id, '.screenshots')
+        const shots = page.locator('.screenshots')
+        await save(width + '-' + focus.id + '-detail')
+        await save(width + '-' + focus.id + '-gallery', shots)
+        await shots.locator('.zoom-image').click()
+        await page.locator('dialog[open] img').evaluate(el => el.decode())
+        const zoom = width + '-' + focus.id + '-zoom.png'
+        await page.screenshot({ path: path.join(folder, zoom) })
+        files.push(zoom)
+        await page.locator('dialog[open] .lightbox-close').click()
+        await save(width + '-' + focus.id + '-player', page.locator('video'))
+      }
     }
     await visit('#/about', '.detail .page-banner')
     await save(width + '-about')
@@ -177,7 +191,7 @@ async function run() {
     root, mode: 'review', configFile: false, logLevel: 'error',
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
     define: { 'import.meta.env.VITE_INCLUDE_SAMPLES': 'false', 'import.meta.env.VITE_HERO_VIDEO': 'undefined' },
-    plugins: [reviewCatalog()],
+    plugins: [require('./catalog.mjs').portfolio(focus.id), reviewCatalog()],
   })
   const results = []
   const videos = []
@@ -193,7 +207,7 @@ async function run() {
         for (const scene of ['home', 'detail']) {
           const label = viewport.width + 'px ' + scene
           try {
-            const file = await record(browser, server.resolvedUrls.local[0], viewport, scene, folder)
+            const file = await record(browser, server.resolvedUrls.local[0], viewport, scene, folder, focus)
             assert((await fs.stat(path.join(folder, file))).size > 0)
             videos.push(file)
             console.log('Recorded', file)
@@ -216,6 +230,17 @@ async function run() {
     await fs.copyFile(path.join(root, 'public/media/studio', id + '.webp'), path.join(folder, file))
     files.push(file)
   }
+  if (focus.id) {
+    const work = require('./catalog.mjs').read(focus.id)
+    const source = path.join(root,'works',focus.id,work.edition)
+    for (const name of focus.files) {
+      assert(/^[a-zA-Z0-9_-]+\.(webp|png|mp4)$/.test(name))
+      const file = focus.id + '-' + name
+      const original = name === 'selected.webp' ? work.cover.src : name
+      await fs.copyFile(path.join(source,original),path.join(folder,file))
+      files.push(file)
+    }
+  }
   const assets = files.length - pages
   files.push(...videos)
   const summary = await fs.readFile(path.join(root, 'scripts/review-summary.txt'), 'utf8')
@@ -226,13 +251,13 @@ async function run() {
     '## 検証結果', '',
     '- 型チェックと本番ビルド成功。',
     '- 1440px、390pxの全ページ撮影、表示画像の読み込み、横幅、空カテゴリー非表示、動画の初期停止を確認。',
-    '- 全ページ画像 ' + pages + ' 枚、素材 ' + assets + ' 点。',
+    '- 画面画像 ' + pages + ' 枚、素材 ' + assets + ' 点。',
     '- 作品未登録でサンプルを使用したカテゴリー ' + (results[0].samples.join('、') || 'なし') + '。',
     '- 1440pxのメニュー画像のみ、モバイル用ヘッダーのスタイルを適用。通常のPC表示は home を参照。',
     '- empty は作品0件を再現。表示確認用サンプルは公開作品に含まれません。', '',
     '## 操作動画', '',
     '生成結果 ' + videos.length + ' / 4 本。Chrome または Edge のページのみを無音で収録。390px はスマートフォン相当のエミュレーションです。',
-    '詳細の操作はギャラリー付きのサンプルを先頭に表示して確認。', '',
+    focus.id ? '詳細の操作対象 ' + focus.id : '詳細の操作対象はサンプルです。', '',
     ...videos.map(file => '- ' + file), '',
     '## 未解決事項', '',
     '実機での確認は含みません。', ...(failures.length ? failures : ['録画エラーなし。']), '',
@@ -241,6 +266,7 @@ async function run() {
   await fs.writeFile(path.join(folder, 'review.md'), report, { flag: 'wx' })
   files.push('review.md')
   for (const file of files) assert((await fs.stat(path.join(folder, file))).size > 0)
+  if (failures.length) throw Error('録画未完了。画像と報告は保存済み。READY は保留')
   await fs.writeFile(path.join(folder, 'READY.txt'), name + '\n' + commit + '\n' + files.length + ' files + READY.txt\n' + (failures.join('\n') || 'OK') + '\n', { flag: 'wx' })
   files.push('READY.txt')
   console.log({ folder, pages, videos: videos.length, failures, total: files.length })

@@ -13,7 +13,7 @@ interface MoviePlayerProps {
 export function MoviePlayer({ title, cover, video }: MoviePlayerProps) {
   const [showYouTube, setShowYouTube] = useState(false)
   if (video.kind === 'mp4') {
-    return <video className="player" controls playsInline preload="none" poster={media(cover.src)}
+    return <video className="player" controls playsInline preload="none" data-portrait={video.portrait} poster={media(video.poster ?? cover.src)}
       src={media(video.src)} aria-label={title} />
   }
 

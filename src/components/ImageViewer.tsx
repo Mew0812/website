@@ -44,6 +44,7 @@ export function ImageViewer({ images }: { images: WorkImage[] }) {
       <Picture image={image} />
       <span>画像を拡大</span>
     </button>
+    {multiple && <p className="shot-caption">{image.alt}</p>}
     {controls}
     <dialog ref={dialog} className="lightbox" aria-label="拡大画像"
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>

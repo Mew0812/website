@@ -1,0 +1,19 @@
+{
+  "id": "fitness",
+  "category": "apps",
+  "files": [
+    "home.webp",
+    "select.webp",
+    "entry.webp",
+    "chart.webp",
+    "recent.webp",
+    "history.webp",
+    "manage.webp",
+    "A.webp",
+    "B.webp",
+    "C.webp",
+    "poster.webp",
+    "selected.webp",
+    "intro.mp4"
+  ]
+}

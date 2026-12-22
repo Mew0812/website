@@ -1,0 +1,14 @@
+{
+  "source": "MyFitness",
+  "adapter": "fitness",
+  "revision": "0d04b43",
+  "screens": [
+    "home",
+    "select",
+    "entry",
+    "chart",
+    "recent",
+    "history",
+    "manage"
+  ]
+}
