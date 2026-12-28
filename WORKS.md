@@ -44,3 +44,10 @@ Macro Studio の例では ID が macro-studio、category が software、publicat
 5. scripts/windows.cjs がエンコード、実画面のモニター合成、比較画像を担当。別のWindowsソフトを追加するときは安全な専用ドライバーを登録し、製品固有の起動・保存先・入力先・版数取得を確認する。Tk以外のソフトは描画方法も個別対応する。
 6. 候補の全画面と動画を確認。実記録、ユーザー名、パス、通知などがないことを確認し、npm run work:adopt -- macro-studio v日時番号 で確認用素材だけをコピーする。edition、cover、reviewOnly を手で選び、確認済みハッシュを更新する。ソフト本体や開発側のファイル、一時プロファイル、AVIをコミットしない。
 7. npm run work:validate -- macro-studio と npm run work:preview -- macro-studio で検査。npm run test:desktop はMacro StudioとMy Fitnessの併載確認。npm run test:release は一時コピーで両方の掲載可否を試験する。scripts/review-target.json に共有してよいファイル名を指定し、変更要約とコミット後に npm run review を行う。
+
+### Windows作品の表示設定と再撮影
+
+- work.json の theme は lavender（Macro Studio、既定）、blue または navy（Video Studio候補）、mint（Block Studio候補）。機能は「見出し｜短い説明｜展開文」。従来の2項目も利用可能。purpose・highlights は改行で区切った「小見出し｜本文」、tools は「技術名｜用途」の配列。
+- history の date は YYYY-MM-DD、text は版数・空白・本文の順。同日は新版を先に置く。work:update の releases はバージョンを含むコミット件名の候補。内容を確認して採用分だけ反映する。
+- capture.json の plate は16対10のモニター背景、monitor は専用ドライバーが書く画面PNGの拡張子なしの名前。1600×1000の左296・上124から幅1008で合成。ポスターには poster 指定の画面と result.png を使用。movie.py の render に正式名、画像・字幕・秒数・注目位置の列を渡す。位置ゼロは入力表、end は終了カード。記録は模擬イベント、入力は実際の再生結果を使う。生成後の旧版は削除しない。
+- scripts/review-target.json の baseline に前回のローカルレビュー日時フォルダー名を指定。比較対象の詳細画像、B案と動画を保持してから再撮影する。旧資料がない環境では比較を省略する。共有前に新旧の内容を確認する。

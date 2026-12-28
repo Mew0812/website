@@ -7,13 +7,22 @@ const {entries} = collect(focus.id)
 const work = entries.find(w=>w.id===focus.id)
 
 async function run(){
+  let fail=false
+  const network={name:'desktop-media',configureServer(vite){
+    vite.middlewares.use((req,res,next)=>{
+      if(fail && req.url.split('?')[0].endsWith('/intro.mp4')){
+        res.writeHead(503,{'Cache-Control':'no-store'})
+        res.end()
+      }else next()
+    })
+  }}
   const server=await (await import('vite')).createServer({
-    base:'/website/',mode:'draft-'+focus.id,server:{host:'127.0.0.1',port:0,hmr:false}
+    plugins:[network],base:'/website/',mode:'draft-'+focus.id,server:{host:'127.0.0.1',port:0,hmr:false}
   })
   await server.listen()
   const url=server.resolvedUrls.local[0]
   try {
-    for(const engine of [chromium,webkit]){
+    for(const engine of [webkit,chromium]){
       const fallback=process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'
       const browser=await engine.launch(engine===chromium?{channel:'chrome'}:
         fs.existsSync(engine.executablePath())?{}:{executablePath:fallback})
@@ -39,12 +48,28 @@ async function run(){
           await layout('.screenshots')
           assert.equal(await p.locator('h1').textContent(),work.title)
           assert.equal(await p.locator('.detail-heading a').count(),0)
+          assert.equal(await p.locator('.release:visible').count(),3)
+          await p.locator('summary').last().tap()
+          assert.equal(await p.locator('.release:visible').count(),work.history.length)
+          await p.locator('.software-features summary').first().tap()
+          await layout('.software-features details[open] p')
+          assert(await p.evaluate(()=>Array.from(document.querySelectorAll('summary, .release, h1')).every(e=>e.scrollWidth<=e.clientWidth+1)))
+          assert(await p.locator('.intro-player video').evaluate(v=>!v.currentSrc))
+          if(width>820)await p.locator('.shot-strip button').first().tap()
           const gallery=p.locator('.screenshots')
           await gallery.locator('.viewer > .gallery-controls button:last-child').tap()
           await gallery.locator('.zoom-image').tap()
+          await p.locator('dialog[open] .size-toggle').press('ArrowRight')
+          assert.match(await p.locator('dialog[open] .gallery-controls span').textContent(),/^3 /)
           await p.locator('dialog[open] .size-toggle').tap()
           assert(await p.locator('.actual-size').evaluate(el=>el.scrollWidth>=el.clientWidth))
           await p.locator('dialog[open] .lightbox-close').tap()
+          if(width===390){
+            fail=true
+            await p.locator('.intro-start').tap()
+            await p.locator('.intro-start').filter({hasText:'再試行'}).waitFor()
+            fail=false
+          }
           await p.locator('.intro-start').tap()
           await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
           if(width===390){

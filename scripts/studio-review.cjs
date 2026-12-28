@@ -65,19 +65,19 @@ async function openBrowser() {
 async function comparePlayer(page, folder, width, files) {
   if (!focus.baseline || !/^[0-9a-z_-]+$/i.test(focus.baseline)) return
   const prefix = width + '-' + focus.id
-  const previous = path.join(localRoot, focus.baseline, prefix + '-player.png')
+  const previous = path.join(localRoot, focus.baseline, prefix + '-detail.png')
   const old = await fs.readFile(previous).catch(error => {
     if (error.code !== 'ENOENT') throw error
   })
   if (!old) return
-  const current = await fs.readFile(path.join(folder, prefix + '-poster.png'))
+  const current = await fs.readFile(path.join(folder, prefix + '-detail.png'))
   const png = await page.evaluate(async sources => {
     const canvas = document.createElement('canvas')
-    canvas.width = 760
-    canvas.height = 752
+    canvas.width = 1680
+    canvas.height = 10000
     const ctx = canvas.getContext('2d')
     ctx.fillStyle = '#eff6ff'
-    ctx.fillRect(0,0,760,752)
+    ctx.fillRect(0,0,1680,10000)
     ctx.font = 'bold 24px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillStyle = '#19365b'
@@ -85,12 +85,17 @@ async function comparePlayer(page, folder, width, files) {
       const img = new Image()
       img.src = 'data:image/png;base64,' + src
       await img.decode()
-      const x = 190 + i * 380
+      const x = 420 + i * 840
       ctx.fillText(i ? '変更後' : '変更前', x, 49)
-      const scale = Math.min(336/img.width, 646/img.height)
-      ctx.drawImage(img,x-img.width*scale/2,398-img.height*scale/2,img.width*scale,img.height*scale)
+      const scale = Math.min(816/img.width, 9900/img.height,1)
+      canvas.used = Math.max(canvas.used||0,img.height*scale)
+      ctx.drawImage(img,x-img.width*scale/2,80,img.width*scale,img.height*scale)
     }
-    return canvas.toDataURL().split(',')[1]
+    const trimmed = document.createElement('canvas')
+    trimmed.width = canvas.width
+    trimmed.height = 100 + Math.ceil(canvas.used)
+    trimmed.getContext('2d').drawImage(canvas,0,0)
+    return trimmed.toDataURL().split(',')[1]
   },[old.toString('base64'),current.toString('base64')])
   const file = prefix + '-comparison.png'
   await fs.writeFile(path.join(folder,file), Buffer.from(png,'base64'), { flag:'wx' })
@@ -282,6 +287,16 @@ async function run() {
   if (focus.id) {
     const work = require('./catalog.mjs').read(focus.id)
     const source = path.join(root,'works',focus.id,work.edition)
+    if (/^[0-9a-z_-]+$/i.test(focus.baseline || '') && focus.category==='software') {
+      for (const suffix of ['B.webp','intro.mp4']) {
+        const file=focus.id+'-before-'+suffix
+        const previous=path.join(localRoot,focus.baseline,focus.id+'-'+suffix)
+        if (require('node:fs').existsSync(previous)) {
+          await fs.copyFile(previous,path.join(folder,file))
+          files.push(file)
+        }
+      }
+    }
     for (const name of focus.files) {
       assert(/^[a-zA-Z0-9_-]+\.(webp|png|mp4)$/.test(name))
       const file = focus.id + '-' + name

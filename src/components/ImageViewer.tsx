@@ -3,7 +3,7 @@ import type { WorkImage } from '../types'
 import { Icon } from './Icon'
 import { Picture } from './WorkCard'
 
-export function ImageViewer({ images }: { images: WorkImage[] }) {
+export function ImageViewer({ images, thumbnails }: { images: WorkImage[]; thumbnails?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(0)
   const start = useRef<{ x: number; y: number } | null>(null)
@@ -47,8 +47,12 @@ export function ImageViewer({ images }: { images: WorkImage[] }) {
       <Picture image={image} />
       <span>画像を拡大</span>
     </button>
-    {multiple && <p className="shot-caption">{image.alt}</p>}
+    {multiple && <p className="shot-caption">{thumbnails ? image.alt.replace(/^[^｜]+｜/, "") : image.alt}</p>}
     {controls}
+    {thumbnails && multiple && <div className="shot-strip">{images.map((item,i) =>
+      <button key={item.src} type="button" aria-current={i === index} onClick={() => step(i-index)}>
+        <Picture image={item}/>
+      </button>)}</div>}
     <dialog ref={dialog} className="lightbox" onClose={() => setActual(false)} aria-label="拡大画像"
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
       <button className="lightbox-close" type="button" aria-label="閉じる"

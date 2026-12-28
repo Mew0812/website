@@ -19,6 +19,24 @@ const paths: Record<IconName, string> = {
   close: 'm6 6 12 12M18 6 6 18',
 }
 
+const featurePaths: Partial<Record<IconName,string>> = {
+  play:'M4 3h24a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M13 10l9 6-9 5z',
+  folder:'M2 24V6h10l4 4h12v4H6z M2 26l4-12h25l-4 12z',
+  edit:'M16 4H4v24h24V16H16z M12 21l1-6L25 3l5 5-12 12z',
+  branch:'M16 1l7 6-7 6-7-6z M16 13v4M7 22v-5h18v5M2 22h10v8H2z M20 22h10v8H20z',
+  debug:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M19 19l11 11M10 7l7 5-7 5z',
+  film:'M2 5h28v22H2z M2 11h28M7 5l3 6m6-6 3 6m5-6 3 6M13 15l7 4-7 4z',
+  shield:'M16 2L3 7v7q0 11 13 16 13-5 13-16V7z M10 15l4 4 8-8',
+}
+
+export function FeatureIcon({ name }: { name: IconName }) {
+  if (!featurePaths[name]) return <Icon name={name}/>
+  return <svg viewBox="-1 -1 34 34" aria-hidden="true">
+    <path d={featurePaths[name]} fill="var(--chip)" fillRule="evenodd" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+}
+
 export function Icon({ name }: { name: IconName }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
     fill={name === 'spark' || name === 'play' ? 'currentColor' : 'none'}
