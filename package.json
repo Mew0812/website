@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "review": "npm run build && node scripts/studio-review.cjs",
     "test:release": "node scripts/test-release.cjs",
+    "test:desktop": "node scripts/test-desktop.cjs",
     "test:work": "npm run build && node scripts/test-work.cjs",
     "work:poster": "node scripts/work.cjs poster",
     "work:add": "node scripts/work.cjs add",

@@ -8,6 +8,17 @@ type Props = { title: string; video: Extract<WorkVideo, { kind: 'mp4' }>; poster
 export function IntroPlayer({ title, video, poster }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'active' | 'ended' | 'failed'>('idle')
+  const [expanded, setExpanded] = useState(false)
+  function expand() {
+    const el = ref.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+    if (expanded) return setExpanded(false)
+    try {
+      if (document.fullscreenEnabled && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => setExpanded(true))
+      } else if (el.webkitEnterFullscreen) el.webkitEnterFullscreen()
+      else setExpanded(true)
+    } catch { setExpanded(true) }
+  }
   const active = state === 'active'
   const label = state === 'failed' ? '再試行' : state === 'ended' ? 'もう一度再生' : '再生'
 
@@ -20,10 +31,13 @@ export function IntroPlayer({ title, video, poster }: Props) {
     player.play().catch(() => setState('failed'))
   }
 
-  return <div className="player intro-player" data-portrait={video.portrait}>
+  return <div className="player intro-player" data-expanded={expanded} data-portrait={video.portrait}>
     <video ref={ref} aria-label={title} controls={active} playsInline preload="none"
-      onPlaying={() => setState('active')} onEnded={() => setState('ended')}
-      onError={() => setState('failed')} />
+      onPlaying={() => setState('active')} onEnded={() => { setExpanded(false); setState('ended') }}
+      onError={() => { setExpanded(false); setState('failed') }} />
+    {active && !video.portrait && <button type="button" className="expand-video" onClick={expand}>
+      {expanded ? '元に戻す' : '全画面'}
+    </button>}
     {!active && <button type="button" className="intro-start" onClick={start}
       aria-label={title + 'を' + label} disabled={state === 'loading'}>
       <img src={media(poster)} alt={title + 'のプレビュー'} loading="lazy" />

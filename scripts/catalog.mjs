@@ -13,12 +13,19 @@ function read(id){
 }
 
 function collect(draftId){
+  const preview=new Set()
+  if(draftId){
+    assert(/^[a-z0-9-]+$/.test(draftId))
+    preview.add(draftId)
+    const config=path.join(root,draftId,'review.json')
+    if(fs.existsSync(config))for(const id of JSON.parse(fs.readFileSync(config,'utf8')).companions||[])preview.add(id)
+  }
   const assets=new Map()
   const entries=[]
   for(const id of fs.readdirSync(root)){
     if(!fs.existsSync(path.join(root,id,'work.json')))continue
     const w=read(id)
-    if(w.publication!=='published' && id!==draftId)continue
+    if(w.publication!=='published' && !preview.has(id))continue
     assert(w.title && w.description && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && w.cover && w.access)
     assert(['showcase','free','paid'].includes(w.access.kind))
     if(w.access.kind!=='showcase')assert(w.access.links?.length)

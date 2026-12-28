@@ -290,10 +290,15 @@ async function run() {
   const assets = files.length - pages
   files.push(...videos)
   const summary = await fs.readFile(path.join(root, 'scripts/review-summary.txt'), 'utf8')
+  const featured = require('./catalog.mjs').collect(focus.id).entries.find(w => w.id === focus.id)
+  const copy = featured ? [featured.title, featured.version, featured.tagline, featured.description,
+    ...featured.features || [], featured.purpose, featured.highlights, featured.devices,
+    featured.tools?.join('、'), ...featured.history?.map(h => h.date+' '+h.text) || []].filter(Boolean) : []
   const report = [
     '# Playful Studio Review', '', date + ' JST', '',
     'コミット ' + commit + (dirty ? '（作業中の変更を含む）' : ''), '',
     '## 変更内容と確認箇所', '', summary.trim(), '',
+    '## 掲載文章', '', ...copy, '',
     '## 検証結果', '',
     '- 型チェックと本番ビルド成功。',
     '- 1440px、390pxの全ページ撮影、表示画像の読み込み、横幅、空カテゴリー非表示、動画の初期停止を確認。',

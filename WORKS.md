@@ -20,7 +20,7 @@ Node.js 22.13以降、npm ci、Chrome、録画にはFFmpeg（libx264）とPlaywr
 - 隣の MyFitness を読み取り、`npm run work:update -- fitness` で capture.json の基準リビジョンとの差、依存、Git初回日・最終日・未コミット状態を確認する。結果は review.local のローカル用。新しい機能や文言はREADME、変更履歴と実装で確認してから work.json の説明、機能、日付、履歴を手で更新。確認後に capture.json の revision を更新する。初回日はGitの初回記録。packageの0.0.0はリリース版数として表示しない。
 - `npm run work:capture -- fitness` は新規の review.local/fitness/v日時番号 に候補を生成する。既存環境の.env、実ブラウザー、実記録、サービスワーカーを使わず、ソースからメモリー内で構築。通信を遮断し、仮想オリジンに架空のIndexedDBを作る。実データと接続しての確認は行わない。PNGは1170×2532。WebP、無音MP4、ポスター、3案、candidate.json を確認。生のWebMや候補JSONは共有しない。
 - `npm run work:adopt -- fitness v日時番号` で別版にコピーし、確認後に work.json の edition だけを切り替える。紹介文や採用済み画像は上書きしない。正式採用は A.webp。B.webp、C.webp は比較用で公開不可。変更時は再承認後に cover.src と review.json を更新する。背景は backdrops 配下。再撮影で記録方式や画面が変わったら scripts/fitness.cjs のデータ形式と操作を点検。通信制限は解除しない。
-- 他作品の撮影は capture.json と専用アダプターを用意して scripts/work.cjs に登録。画面操作と架空データはアダプター、合成は scripts/compose.cjs、掲載は scripts/catalog.mjs が担当。PCソフトやゲームの自動操作は未実装。
+- 他作品の撮影は capture.json と専用アダプターを用意して scripts/work.cjs に登録。画面操作と架空データはアダプター、合成は scripts/compose.cjs、掲載は scripts/catalog.mjs が担当。Windowsソフトは以下を参照。ゲーム専用の撮影処理は未実装。
 - `npm run test:work` は本番ビルド、My Fitnessの下書き除外、ブラウザー試験。レビュー対象は scripts/review-target.json で指定（ギャラリー・MP4付きの作品、filesは安全確認済みの画像・動画のみ、selected.webp は採用画像）。従来のサンプル確認だけに戻す場合は空オブジェクトにする。変更要約を更新してコミット後 `npm run review`。失敗時は画像と報告を確認し、修正後に別日時で再実行。全件成功後のみ READY.txt を作成し、Drive上の照合後に最後に送る。
 - 復元時は旧 edition に戻すか、git show で過去の work.json を確認し必要な変更だけ復元する。初回の基準は backup/pre-fitness-375b69c。未コミットの作業を破棄しない。
 
@@ -32,3 +32,15 @@ Node.js 22.13以降、npm ci、Chrome、録画にはFFmpeg（libx264）とPlaywr
 - 公開用に指定した作品はビルドで名称・機密情報らしい文字列・素材と承認の一致を検査する。出力ファイル、一覧から詳細へのリンク、画像読み込み、文字のはみ出し、MP4再生、利用リンクのHTTPS応答も検査する。HEADが拒否された場合はリンク先を確認する。失敗した生成物は配信しない。
 - npm run test:release は review.local に作る隔離コピーで公開時の除外と異常系を確認する。npm run test:work は実ブラウザーエンジンで8幅、390・1440pxでHTTP 503、遅延、再生、一時停止、末尾へのシーク後の再生終了、再試行・再再生・再読み込みを確認する。
 - scripts/review-target.json の baseline は旧プレーヤー画像がある過去のローカル実行名。対象が存在するときだけ比較画像を生成する。再生前は poster、再生中は playing、比較は comparison。日時とコミットで版を識別する。再生前の専用UIは紹介動画のみ。Moviesの従来プレーヤーは維持する。
+
+## Windowsソフトの登録
+
+Macro Studio の例では ID が macro-studio、category が software、publication が draft、access.kind が showcase。version は確認した製品版数、devices は確認環境。features は「見出し｜説明」、featureIcons は対応するアイコン名。review.json の companions は確認用サーバーで併載する下書きのID。通常の本番ビルドでは読み込まない。
+
+1. npm run work:add -- 新規ID を実行。work.json の文章・OS・技術・版数・更新履歴、capture.json の source（隣の開発フォルダー名）、revision、versionFile、adapter、driver、screens、poster、monitors、review.json の確認専用素材を設定する。backdrops に16対10の背景3枚を用意する。
+2. npm run work:update -- macro-studio でGit差分とソース版数を取得する。インストール済みの版数、実装、更新履歴も確認し、紹介文や版数は人が確定する。バージョンが設定と違う場合は撮影を停止する。
+3. npm run work:capture -- macro-studio で review.local/macro-studio/v日時番号 に生成する。既存版は保持する。Windows 11、開発環境のPython・Tk・OpenCV・NumPy、Chrome、FFmpegが必要。仮想環境の再インストールは行わない。
+4. scripts/windows/session.py が非表示の専用デスクトップと一時保存領域を作成。同一プロセスのウィンドウだけを描画。macro.py が架空の入荷表と操作を用意し、グローバルフック、トレイ、実デスクトップの録画を使わずに開発版の画面と再生エンジンを動かす。movie.py は画面と実行イベントを時系列で合成してカーソルと字幕を付ける。操作紹介は連続した画面録画ではない。実キーの収集やOSへの入力送信は禁止。
+5. scripts/windows.cjs がエンコード、実画面のモニター合成、比較画像を担当。別のWindowsソフトを追加するときは安全な専用ドライバーを登録し、製品固有の起動・保存先・入力先・版数取得を確認する。Tk以外のソフトは描画方法も個別対応する。
+6. 候補の全画面と動画を確認。実記録、ユーザー名、パス、通知などがないことを確認し、npm run work:adopt -- macro-studio v日時番号 で確認用素材だけをコピーする。edition、cover、reviewOnly を手で選び、確認済みハッシュを更新する。ソフト本体や開発側のファイル、一時プロファイル、AVIをコミットしない。
+7. npm run work:validate -- macro-studio と npm run work:preview -- macro-studio で検査。npm run test:desktop はMacro StudioとMy Fitnessの併載確認。npm run test:release は一時コピーで両方の掲載可否を試験する。scripts/review-target.json に共有してよいファイル名を指定し、変更要約とコミット後に npm run review を行う。

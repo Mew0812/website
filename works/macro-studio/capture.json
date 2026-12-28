@@ -1,0 +1,23 @@
+{
+  "adapter": "windows",
+  "driver": "macro",
+  "source": "MyMacro",
+  "revision": "c640cc0",
+  "versionFile": "macro_studio/version.py",
+  "screens": [
+    "table",
+    "blocks",
+    "edit",
+    "branch",
+    "condition",
+    "recognition",
+    "debug",
+    "shortcuts"
+  ],
+  "poster": "branch",
+  "monitors": [
+    "table",
+    "branch",
+    "blocks"
+  ]
+}

@@ -46,12 +46,13 @@ async function main(){
     return console.log(server.resolvedUrls.local[0]+'#/'+work.category+'/'+id)
   }
   const settings=JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'))
+  const desktop=settings.adapter==='windows' ? require('./windows.cjs') : null
   const source=path.resolve('..',settings.source)
   const git=(...args)=>execFileSync('git',['-C',source,...args],{encoding:'utf8'}).trim()
-  const revision=git('rev-parse','--short','HEAD')
+  const revision=action==='adopt'?undefined:git('rev-parse','--short','HEAD')
   if(action==='update'){
-    const pkg=JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8'))
-    const info={revision,first:git('log','--reverse','--format=%as').split('\n')[0],last:git('log','-1','--format=%as'),
+    const pkg=desktop?{name:work.title,dependencies:{}}:JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8'))
+    const info={revision,version:desktop?.version(source,settings),first:git('log','--reverse','--format=%as').split('\n')[0],last:git('log','-1','--format=%as'),
       name:pkg.name,dependencies:Object.keys(pkg.dependencies),changes:git('log','--oneline',settings.revision+'..HEAD'),status:git('status','--short')}
     const file=path.join('review.local',id+'-'+revision+'-source.json')
     fs.mkdirSync('review.local',{recursive:true})
@@ -60,16 +61,16 @@ async function main(){
   }
   const root=path.resolve('review.local',id)
   if(action==='capture'){
-    const adapter={fitness:require('./fitness.cjs')}[settings.adapter]
+    const adapter=desktop?.capture ?? {fitness:require('./fitness.cjs')}[settings.adapter]
     assert(adapter,'撮影アダプターが必要です')
     const tag='v'+Date.now()
     const out=path.join(root,tag)
     fs.mkdirSync(out,{recursive:true})
     const before=git('status','--porcelain')
-    await adapter(source,out)
+    await adapter(source,out,settings,work)
     assert.equal(git('status','--porcelain'),before)
     assert.equal(git('rev-parse','--short','HEAD'),revision)
-    await require('./compose.cjs')(dir,out)
+    await (desktop?.compose ?? require('./compose.cjs'))(dir,out,settings)
     write(path.join(out,'candidate.json'),{...work,edition:tag})
     console.log('候補',out,revision)
     return
@@ -77,7 +78,7 @@ async function main(){
   if(action==='adopt'){
     assert(edition && /^v\d+$/.test(edition))
     const from=path.join(root,edition),to=path.join(dir,edition)
-    const names=[...settings.screens,'A','B','C','poster'].map(n=>n+'.webp').concat('intro.mp4')
+    const names=[...settings.screens,...(desktop?['comparison']:[]),'A','B','C','poster'].map(n=>n+'.webp').concat('intro.mp4')
     for(const name of names)assert(fs.statSync(path.join(from,name)).size>0)
     if(fs.existsSync(to))return console.log('既存の素材を保持',edition)
     fs.mkdirSync(to)

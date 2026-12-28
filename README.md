@@ -114,3 +114,7 @@ PC版 Google ドライブを使う場合は、同期済みの「Playful Studio R
 正式名称は work.json の title だけで管理し、本文中では {title} を使います。紹介用MP4はポスターの再生ボタンを押してから読み込みます。既存のハッシュURLを維持し、ページタイトルとOGPはブラウザーで更新します。JavaScriptを実行しないSNSではサイト共通の情報が表示されます。
 
 作品の登録時は npm run work:validate -- fitness で表示・素材を検査します。公開対象の検査は npm run build に含まれ、異常時はその後のPages転送に進みません。公開作品の検査にはChromeが必要です。npm run test:release は一時コピーで公開条件を検証し、デプロイは行いません。
+
+### Windowsソフトの掲載
+
+[Windowsソフトの登録手順](WORKS.md)に従って、更新確認・隔離撮影・候補選定を行います。Macro Studio は npm run work:preview -- macro-studio でMy Fitnessと一緒に確認できます。npm run test:desktop で8幅のChromium・WebKitを検証します。ソフト本体の配布と本番公開は行いません。

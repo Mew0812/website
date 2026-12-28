@@ -8,9 +8,12 @@ export function ImageViewer({ images }: { images: WorkImage[] }) {
   const [index, setIndex] = useState(0)
   const start = useRef<{ x: number; y: number } | null>(null)
   const image = images[index]
+  const [actual, setActual] = useState(false)
+  const wide = images.length > 1 && image.width > image.height
   const multiple = images.length > 1
 
   function step(delta: number) {
+    setActual(false)
     setIndex(current => (current + delta + images.length) % images.length)
   }
 
@@ -46,11 +49,14 @@ export function ImageViewer({ images }: { images: WorkImage[] }) {
     </button>
     {multiple && <p className="shot-caption">{image.alt}</p>}
     {controls}
-    <dialog ref={dialog} className="lightbox" aria-label="拡大画像"
+    <dialog ref={dialog} className="lightbox" onClose={() => setActual(false)} aria-label="拡大画像"
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
       <button className="lightbox-close" type="button" aria-label="閉じる"
         onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-      <div onTouchStart={begin} onTouchEnd={finish}><Picture image={image} /></div>
+      {wide && <button className="size-toggle" type="button" aria-pressed={actual}
+        onClick={() => setActual(!actual)}>{actual ? '全体を表示' : '原寸で表示'}</button>}
+      <div key={index} className={actual ? 'actual-size' : undefined}
+        onTouchStart={actual ? undefined : begin} onTouchEnd={actual ? undefined : finish}><Picture image={image} /></div>
       {controls}
     </dialog>
   </div>

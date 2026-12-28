@@ -18,6 +18,14 @@ for (const patch of [{title:'Fitness'},{description:'Fitness'},{description:'tes
   assert.throws(()=>collect())
 }
 fs.writeFileSync(filename,JSON.stringify(work))
+const software=path.join(cwd,'works/macro-studio/work.json')
+const draft=JSON.parse(fs.readFileSync(software))
+if(draft.publication==='draft')assert(!collect().entries.some(w=>w.id===draft.id))
+for(const src of ['A.webp','C.webp','comparison.webp']){
+  fs.writeFileSync(software,JSON.stringify({...draft,publication:'published',cover:{...draft.cover,src}}))
+  assert.throws(()=>collect(),/確認専用/)
+}
+fs.writeFileSync(software,JSON.stringify({...draft,publication:'published'}))
 const run=args=>execFileSync(process.execPath,args,{cwd,stdio:'inherit'})
 run([path.resolve('node_modules/vite/bin/vite.js'),'build'])
 run(['scripts/inspect.cjs'])

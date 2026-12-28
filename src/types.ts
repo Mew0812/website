@@ -20,6 +20,7 @@ export interface WorkBase {
   access?: Access
   publication?: 'draft' | 'published'
   status?: '開発中' | '完成' | '更新継続中' | '公開終了'
+  version?: string
   devices?: string
   tagline?: string
   history?: { date: string; text: string }[]
@@ -31,6 +32,7 @@ export interface WorkBase {
   updatedAt?: string
   screenshots?: WorkImage[]
   purpose?: string
+  featureIcons?: IconName[]
   features?: string[]
   highlights?: string
   tools?: string[]
@@ -64,4 +66,4 @@ export interface MovieWork extends WorkBase {
 
 export type Work = AppWork | ArtWork | MovieWork | SoftwareWork | PortfolioWork
 export type Category = Work['category']
-export type IconName = Category | 'about' | 'spark' | 'chevron' | 'play' | 'close'
+export type IconName = Category | 'about' | 'spark' | 'chevron' | 'play' | 'close' | 'folder' | 'edit' | 'branch' | 'debug' | 'film' | 'shield'

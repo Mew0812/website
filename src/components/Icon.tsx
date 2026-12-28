@@ -1,6 +1,12 @@
 import type { IconName } from '../types'
 
 const paths: Record<IconName, string> = {
+  folder: 'M3 6h7l2 2h9v12H3zM3 11h18',
+  edit: 'M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5',
+  branch: 'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',
+  debug: 'M4 4v16M9 5l11 7-11 7z',
+  film: 'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4',
+  shield: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
   spark: 'M12 1.5c1.4 6.2 4.3 9.1 10.5 10.5-6.2 1.4-9.1 4.3-10.5 10.5C10.6 16.3 7.7 13.4 1.5 12 7.7 10.6 10.6 7.7 12 1.5Z',
   apps: 'M3 5h18v12H3zM8 21h8m-4-4v4M8 9h2m4 0h2m-8 4h2m4 0h2',
   art: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01',

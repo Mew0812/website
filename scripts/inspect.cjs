@@ -13,7 +13,7 @@ async function checkPage(page) {
     if (document.documentElement.scrollWidth > innerWidth) throw Error('横スクロール')
     for (const node of document.querySelectorAll('main h1, main h2, main h3, main p, main li, main .button')) {
       if (node.clientWidth && (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2)) {
-        throw Error('文字の見切れ ' + node.tagName)
+        throw Error('文字の見切れ ' + node.tagName + ' ' + node.clientWidth + '/' + node.scrollWidth + ' ' + node.clientHeight + '/' + node.scrollHeight)
       }
     }
   })
@@ -47,6 +47,7 @@ async function inspect(id) {
         await p.setViewportSize({width,height:844})
         await p.goto(url)
         await p.locator('.category-card[data-theme="'+work.category+'"]').click()
+        await p.locator('.page-banner[data-theme="'+work.category+'"]').waitFor()
         const card = p.locator('.work-card a[href="'+route+'"]')
         await card.waitFor()
         assert.equal(await card.locator('h3').textContent(),work.title)
@@ -65,11 +66,8 @@ async function inspect(id) {
           assert(await v.evaluate(el=>el.paused))
           if (await v.evaluate(el=>!!el.closest('.intro-player'))) await p.locator('.intro-start').click()
           else await v.evaluate(el=>el.play())
-          await v.evaluate(el=>el.currentTime>0 ? true : new Promise((resolve,reject)=>{
-            el.addEventListener('timeupdate',resolve,{once:true})
-            setTimeout(()=>reject(Error('再生できません')),8000)
-          }))
-          assert(await v.evaluate(el=>el.currentTime>0 && !el.error))
+          await p.waitForFunction(el => el.currentTime > 0 || !!el.error, await v.elementHandle(), {timeout:12000})
+          assert(await v.evaluate(el=>el.currentTime>0 && !el.error),work.id+' 動画の再生に失敗')
         }
         assert.deepEqual(errors,[])
       }
