@@ -41,7 +41,7 @@ async function main(){
   }
   if(action==='preview'){
     validate()
-    const server=await (await import('vite')).createServer({mode:'draft-'+id,base:'/website/',server:{host:'127.0.0.1',port:4188,strictPort:true}})
+    const server=await (await import('vite')).createServer({mode:'draft-'+id,base:'/website/',server:{host:'127.0.0.1',port:4188,strictPort:true,watch:{ignored:['**/review.local/**']}}})
     await server.listen()
     return console.log(server.resolvedUrls.local[0]+'#/'+work.category+'/'+id)
   }
