@@ -185,12 +185,15 @@ async function capture(browser, url, viewport, folder) {
         await page.locator('dialog[open] .lightbox-close').click()
         const player = page.locator('.intro-player').first()
         if (await player.count()) {
+          await player.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
           await player.locator('img').evaluate(i => i.decode())
           await save(width + '-' + focus.id + '-poster', player)
           await comparePlayer(page, folder, width, files)
           await player.locator('button').click()
           await page.waitForFunction(() => document.querySelector('.intro-player video').currentTime > 0.5)
           await player.locator('video').evaluate(v => { v.currentTime = 10 })
+          await player.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+          await page.mouse.move(1,1)
           await page.waitForTimeout(450)
           await save(width + '-' + focus.id + '-playing', player)
         }
