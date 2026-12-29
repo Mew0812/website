@@ -1,0 +1,22 @@
+{
+  "adapter": "windows",
+  "stills": true,
+  "band": 1,
+  "driver": "block",
+  "source": "MyBlock",
+  "revision": "f662126",
+  "versionFile": "src/MainWindow.cs",
+  "screens": [
+    "web",
+    "apps",
+    "stats",
+    "time",
+    "search",
+    "night"
+  ],
+  "monitors": [
+    "web",
+    "night",
+    "stats"
+  ]
+}

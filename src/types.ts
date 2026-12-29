@@ -47,7 +47,7 @@ export interface AppWork extends WorkBase {
 
 export interface SoftwareWork extends WorkBase {
   category: 'software'
-  theme?: 'lavender' | 'blue' | 'navy' | 'mint'
+  theme?: 'lavender' | 'blue' | 'navy' | 'mint' | 'apricot'
 }
 
 export interface PortfolioWork extends WorkBase {

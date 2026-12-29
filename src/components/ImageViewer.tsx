@@ -37,7 +37,7 @@ export function ImageViewer({ images, thumbnails }: { images: WorkImage[]; thumb
     <button type="button" aria-label="次の画像" onClick={() => step(1)}><Icon name="chevron" /></button>
   </div>
 
-  return <div className="viewer" data-icon={image.presentation === 'icon'}
+  return <div className="viewer" data-tall={thumbnails && image.height>image.width} data-icon={image.presentation === 'icon'}
     onKeyDown={event => {
       if (event.key === 'ArrowLeft') step(-1)
       if (event.key === 'ArrowRight') step(1)

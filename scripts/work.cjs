@@ -62,7 +62,7 @@ async function main(){
   }
   const root=path.resolve('review.local',id)
   if(action==='capture'){
-    const adapter=desktop?.capture ?? {fitness:require('./fitness.cjs')}[settings.adapter]
+    const adapter=settings.stills?require("./stills/index.cjs").capture:desktop?.capture ?? {fitness:require('./fitness.cjs')}[settings.adapter]
     assert(adapter,'撮影アダプターが必要です')
     const tag='v'+Date.now()
     const out=path.join(root,tag)
@@ -71,7 +71,7 @@ async function main(){
     await adapter(source,out,settings,work)
     assert.equal(git('status','--porcelain'),before)
     assert.equal(git('rev-parse','--short','HEAD'),revision)
-    await (desktop?.compose ?? require('./compose.cjs'))(dir,out,settings)
+    if(!settings.stills)await (desktop?.compose ?? require('./compose.cjs'))(dir,out,settings)
     write(path.join(out,'candidate.json'),{...work,edition:tag})
     console.log('候補',out,revision)
     return
@@ -79,7 +79,7 @@ async function main(){
   if(action==='adopt'){
     assert(edition && /^v\d+$/.test(edition))
     const from=path.join(root,edition),to=path.join(dir,edition)
-    const names=[...settings.screens,...(desktop?['comparison']:[]),'A','B','C','poster'].map(n=>n+'.webp').concat('intro.mp4')
+    const names=[...settings.screens,...(desktop?['comparison']:[]),'A','B','C',...(settings.stills?[]:['poster'])].map(n=>n+'.webp').concat(settings.stills?[]:['intro.mp4'])
     for(const name of names)assert(fs.statSync(path.join(from,name)).size>0)
     if(fs.existsSync(to))return console.log('既存の素材を保持',edition)
     fs.mkdirSync(to)

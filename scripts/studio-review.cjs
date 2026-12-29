@@ -6,6 +6,7 @@ const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const assert = require('node:assert/strict')
 
+const stills = process.argv.includes('--stills')
 const focus = require('./review-target.json')
 const root = path.resolve(__dirname, '..')
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
@@ -135,6 +136,18 @@ async function capture(browser, url, viewport, folder) {
   }
   try {
     await visit('#/', '.hero')
+    if(stills){
+      await save(width+'-home')
+      await visit('#/software','.page-banner')
+      await save(width+'-software-list')
+      await save(width+'-software-cards',page.locator('.work-grid'))
+      for(const w of require('./catalog.mjs').collect(focus.id).entries){
+        await visit('#/'+w.category+'/'+w.id,'.detail-heading')
+        assert.equal(await page.locator('h1').textContent(),w.title)
+        await save(width+'-'+w.id+'-detail')
+      }
+      return {files,sections:[],samples:[]}
+    }
     const sections = await page.locator('.category-card').evaluateAll(cards =>
       cards.map(card => card.dataset.theme).filter(id => id !== 'about'))
     assert(sections.length && sections.every(id => /^[a-z0-9-]+$/.test(id)))
@@ -245,7 +258,7 @@ async function run() {
     root, mode: 'review', configFile: false, logLevel: 'error',
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
     define: { 'import.meta.env.VITE_INCLUDE_SAMPLES': 'false', 'import.meta.env.VITE_HERO_VIDEO': 'undefined' },
-    plugins: [require('./catalog.mjs').portfolio(focus.id), reviewCatalog()],
+    plugins: [require('./catalog.mjs').portfolio(focus.id), ...(stills?[]:[reviewCatalog()])],
   })
   const results = []
   const videos = []
@@ -257,7 +270,7 @@ async function run() {
       for (const viewport of viewports) {
         results.push(await capture(browser, server.resolvedUrls.local[0], viewport, folder))
       }
-      for (const viewport of viewports) {
+      if(!stills) for (const viewport of viewports) {
         for (const scene of ['home', 'detail']) {
           const label = viewport.width + 'px ' + scene
           try {
@@ -278,6 +291,12 @@ async function run() {
     await server.close()
   }
   const files = results.flatMap(result => result.files)
+  if(stills){
+    await require('./stills/report.cjs')({folder,focus,files,commit,root})
+    const target=await publish(folder,name,files)
+    console.log({folder,target,total:files.length})
+    return
+  }
   const pages = files.filter(file => !file.startsWith('asset-')).length
   for (const id of ['sky', 'sky-mobile', ...results[0].sections, 'about']) {
     const file = 'asset-' + id + '.webp'

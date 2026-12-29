@@ -1,0 +1,22 @@
+{
+  "adapter": "windows",
+  "stills": true,
+  "band": 2,
+  "driver": "model",
+  "source": "C:/GameDev/ModelStudio",
+  "revision": "0ed94b3",
+  "versionFile": "ModelStudio.csproj",
+  "screens": [
+    "page0",
+    "page1",
+    "page2",
+    "scope1",
+    "scope2",
+    "page8"
+  ],
+  "monitors": [
+    "page0",
+    "page2",
+    "page0"
+  ]
+}

@@ -534,3 +534,9 @@ body:has(.intro-player[data-expanded="true"]) { overflow:hidden; }
   .shot-strip { display:none }
 }
 @media(max-width:21em) { .detail-section ul.software-features { grid-template-columns:1fr } }
+.detail[data-accent="apricot"] { --accent:#a64b18 }
+.shot-strip img { aspect-ratio:16/10; object-fit:contain; height:auto }
+@media(min-width:1080px) {
+  .work-grid[data-theme="software"]:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+.screenshots .viewer[data-tall="true"] .zoom-image { aspect-ratio:auto; height:min(65svh,620px) }

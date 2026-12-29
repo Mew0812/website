@@ -120,3 +120,7 @@ PC版 Google ドライブを使う場合は、同期済みの「Playful Studio R
 [Windowsソフトの登録手順](WORKS.md)に従って、更新確認・隔離撮影・候補選定を行います。Macro Studio は npm run work:preview -- macro-studio でMy Fitnessと一緒に確認できます。npm run test:desktop で8幅のChromium・WebKitを検証します。ソフト本体の配布と本番公開は行いません。
 
 Windows作品は動画を先に見せる構成です。機能の詳細、画像の原寸表示、最新3件と過去の履歴を確認できます。更新は npm run work:update -- macro-studio で候補を取得し、[撮影・選定手順](WORKS.md)で採用版を確定します。
+
+### Windows作品の一括確認
+
+npm run work:preview -- macro-studio で5作品を同時に表示します。npm run test:stills で両エンジン各8幅を確認し、npm run review -- --stills で動画のない確認資料を作成します。再撮影は [WORKS.md](WORKS.md) を参照してください。

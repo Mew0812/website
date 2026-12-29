@@ -26,6 +26,15 @@ for(const src of ['A.webp','C.webp','comparison.webp']){
   assert.throws(()=>collect(),/確認専用/)
 }
 fs.writeFileSync(software,JSON.stringify({...draft,publication:'published'}))
+for(const id of ['video-studio','model-studio','block-studio']){
+  const file=path.join(cwd,'works',id,'work.json')
+  const item=JSON.parse(fs.readFileSync(file))
+  assert(!collect().entries.some(w=>w.id===id))
+  fs.writeFileSync(file,JSON.stringify({...item,publication:'published'}))
+  const files=[...collect().assets.keys()].filter(f=>f.startsWith('works/'+id+'/'))
+  assert.equal(files.length,item.screenshots.length+1)
+  assert(!files.some(f=>/poster|comparison|mp4/.test(f)))
+}
 const run=args=>execFileSync(process.execPath,args,{cwd,stdio:'inherit'})
 run([path.resolve('node_modules/vite/bin/vite.js'),'build'])
 run(['scripts/inspect.cjs'])

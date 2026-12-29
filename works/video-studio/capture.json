@@ -1,0 +1,24 @@
+{
+  "adapter": "windows",
+  "stills": true,
+  "band": 0,
+  "driver": "video",
+  "source": "MyVideo",
+  "revision": "6d66fd6",
+  "versionFile": "src/VideoStudio.csproj",
+  "screens": [
+    "large",
+    "list",
+    "tiles",
+    "search",
+    "filter",
+    "library",
+    "favorites",
+    "history"
+  ],
+  "monitors": [
+    "large",
+    "tiles",
+    "large"
+  ]
+}

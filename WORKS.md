@@ -51,3 +51,11 @@ Macro Studio の例では ID が macro-studio、category が software、publicat
 - history の date は YYYY-MM-DD、text は版数・空白・本文の順。同日は新版を先に置く。work:update の releases はバージョンを含むコミット件名の候補。内容を確認して採用分だけ反映する。
 - capture.json の plate は16対10のモニター背景、monitor は専用ドライバーが書く画面PNGの拡張子なしの名前。1600×1000の左296・上124から幅1008で合成。ポスターには poster 指定の画面と result.png を使用。movie.py の render に正式名、画像・字幕・秒数・注目位置の列を渡す。位置ゼロは入力表、end は終了カード。記録は模擬イベント、入力は実際の再生結果を使う。生成後の旧版は削除しない。
 - scripts/review-target.json の baseline に前回のローカルレビュー日時フォルダー名を指定。比較対象の詳細画像、B案と動画を保持してから再撮影する。旧資料がない環境では比較を省略する。共有前に新旧の内容を確認する。
+
+### 静止画だけのWindows作品
+
+1. npm run work:batch -- update video-studio block-studio model-studio で候補の版数、初回・最新コミットと変更内容を取得。日付はGitの初回記録と採用版の更新履歴を確認する。既存文章は上書きしない。
+2. npm run work:batch -- capture video-studio block-studio model-studio で個別の候補を生成。一つの失敗で後続は停止せず最後に失敗を返す。単体は npm run work:capture -- video-studio。capture.json の stills、driver、screens、monitors、band で静止画モード、専用処理、画像と背景を指定する。制作物の実行ファイルは配布しない。
+3. Windows、Node、Chrome、FFmpeg、既存の.NET FrameworkとModel Studioの.NET 10 SDK、復元済みの各NuGetキャッシュが必要。scripts/stills/render.ps1 と capture.json のソース参照先を合わせる。開発版変更時は起動経路と描画処理の副作用を再確認。専用コピーのみでWPFを描画。Videoは空DBと架空の行を使用しWeb版の通信をPlaywrightでローカル処理。Blockはサービス、トレイ、実設定読込を起動しない。Modelは模擬Engine、専用DBと架空の保存先を使う。生成風景と背景は scripts/stills 配下。作業用コピーを含む review.local は共有しない。
+4. 全画像を確認後、npm run work:adopt -- 作品ID v番号 で新規版だけコピー。editionとcoverを選び、reviewOnlyで他案と比較画像を除外する。確認済みハッシュを更新。紹介動画なしではintroVideoを省略。後から動画を登録する場合は別の新規版にポスターとMP4を追加しintroVideoを指定する。
+5. npm run work:validate -- macro-studio、npm run test:stills と回帰試験を実行。既存プレビューは作品データ変更時に再起動する。静止画限定の依頼では要約更新とコミット後に npm run review -- --stills。静止画の3案と比較画像、採用候補、全画面、掲載文章を照合し、DriveではREADYを最後に送る。

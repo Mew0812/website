@@ -37,6 +37,7 @@ export function WorkCard({ work }: { work: Work }) {
         <div className="work-meta">
           <span className="tag">{category?.name}</span>
           {work.sample && <span className="sample">サンプル</span>}
+          {work.category === 'software' && work.status && <span>{work.status}</span>}
           <time dateTime={work.date}>{work.date.replaceAll('-', '.')}</time>
         </div>
         <h3>{work.title}</h3>

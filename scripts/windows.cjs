@@ -6,6 +6,7 @@ const { chromium } = require('playwright-core')
 
 function version(source,config) {
   const file = fs.readFileSync(path.join(source,config.versionFile),'utf8')
+  if(config.stills)return file.match(/(?:<Version>|Block Studio )(\d+\.\d+\.\d+)/)?.[1]
   return file.match(/VERSION\s*=\s*["']([\d.]+)["']/)?.[1]
 }
 
