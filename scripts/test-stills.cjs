@@ -27,10 +27,11 @@ async function run(){
      await p.locator('.all-link').click()
      await check('#all')
      assert.equal(await p.locator('.work-card').count(),8)
+     if(width>=1080)assert.equal(await p.locator('#all .work-grid').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),4)
      for(const w of sorted){
       await p.goto(url+'#/'+w.category)
       await check('.page-banner')
-      if(w.category==='software')assert.equal(await p.locator('.work-card').count(),4)
+      assert.equal(await p.locator('.work-card').count(),4)
       await p.locator('.work-card a[href="#/'+w.category+'/'+w.id+'"]').click()
       await check('.screenshots')
       assert.equal(await p.locator('h1').textContent(),w.title)
