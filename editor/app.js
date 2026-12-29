@@ -1,0 +1,296 @@
+import {api} from './api.js'
+import {connect} from './frame.js'
+import {pictures} from './images.js'
+
+const $=id=>document.getElementById(id)
+const site=$('site'), panel=$('panel'), body=$('body')
+const initial=await api('session')
+let {revision,doc,library,entries}=initial
+let mode='view',frame,timer,saving,conflict=false,dirty=false,meta={},notice,activeGroup
+const undo=[],redo=[],originals=new Map(),labels=new Map()
+const namespace=()=>site.contentWindow.location.hash.slice(2)||'Home'
+function el(tag,text,parent=body){
+ const n=document.createElement(tag)
+ n.textContent=text
+ parent.append(n)
+ return n
+}
+function button(text,fn,parent){const b=el('button',text,parent);b.onclick=fn;return b}
+function open(title){
+ body.onpaste=body.ondrop=body.ondragover=null
+ $('heading').textContent=title
+ body.replaceChildren()
+ panel.hidden=false
+ panel.scrollTop=0
+}
+function close(){panel.hidden=true;body.onpaste=body.ondrop=body.ondragover=null;body.replaceChildren()}
+function toast(text){
+ clearTimeout(notice)
+ $('toast').textContent=text;$('toast').hidden=false
+ notice=setTimeout(()=>$('toast').hidden=true,3600)
+}
+function status(text){
+ $('status').textContent=text
+ $('status').className=text.includes('失敗')?'warn':''
+ $('undo').disabled=!undo.length
+ $('redo').disabled=!redo.length
+}
+function updateMode(next){
+ frame?.finish()
+ close()
+ const changed=(mode==='edit')!==(next==='edit')
+ mode=next
+ $('start').hidden=mode!=='view'
+ $('dock').hidden=mode!=='edit'
+ $('format').hidden=true
+ if(next==='view')resize(0)
+ if(changed&&Object.keys(doc).some(k=>k.startsWith('hide:shot/')))reloadGallery()
+ else frame?.draw()
+}
+function reloadGallery(){
+ const y=site.contentWindow.scrollY
+ site.addEventListener('load',()=>setTimeout(()=>site.contentWindow.scrollTo(0,y),80),{once:true})
+ site.contentWindow.location.reload()
+}
+function refresh(old){
+ if(!frame)return
+ const gallery=Object.keys({...old,...doc}).some(k=>/^(order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ if(gallery)reloadGallery();else frame.draw()
+}
+function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
+ const old=doc
+ if(JSON.stringify(old)===JSON.stringify(next))return
+ if(activeGroup!==group){undo.push(old);if(undo.length>150)undo.shift()}
+ activeGroup=group
+ redo.length=0
+ doc=next
+ queue({label,group,page,restore})
+ if(!quiet)refresh(old)
+}
+function change(key,value,group,quiet=false){
+ const next={...doc}
+ if(value==null)delete next[key];else next[key]=value
+ record(next,labels.get(key)||key,group,quiet)
+}
+function queue(info){
+ meta=info;dirty=true
+ status('未保存');clearTimeout(timer)
+ timer=setTimeout(save,950)
+}
+async function save(){
+ clearTimeout(timer)
+ if(saving){await saving;return dirty&&!conflict?save():!dirty}
+ if(!dirty)return true
+ if(conflict){toast('別のタブで更新されました。設定の「競合を確認」を開いてください。');return false}
+ const sent=doc,info=meta
+ status('保存中…')
+ saving=(async()=>{
+  try{
+   const result=await api('save',{revision,doc:sent,...info})
+   revision=result.revision
+   dirty=sent!==doc||meta!==info
+   status(dirty?'未保存':'保存済み')
+   if(dirty)timer=setTimeout(save,200)
+   return true
+  }catch(e){
+   if(e.status===403){
+    try{const session=await api('session');if(session.revision!==revision)e.status=409}catch{}
+   }
+   conflict=e.status===409
+   status('保存に失敗しました')
+   if(!conflict)timer=setTimeout(save,4500)
+   toast(conflict?'別のタブと競合しました。設定で確認できます。':'保存できません。編集内容を保持し、再試行します。')
+   return false
+  }finally{saving=null}
+ })()
+ return saving
+}
+function step(back){
+ frame.finish()
+ const stack=back?undo:redo
+ if(!stack.length)return
+ const old=doc
+ ;(back?redo:undo).push(old)
+ doc=stack.pop();activeGroup=null
+ queue({label:back?'元に戻す':'やり直す',page:namespace(),group:crypto.randomUUID()})
+ refresh(old)
+}
+function summary(key,value,parent){
+ if(value==null)value=originals.get(key)
+ if(key.startsWith('pic:')&&value?.src){
+  const img=el('img','',parent);img.src=value.src;img.alt=value.alt||''
+ }else el('p',value?.text??(value===true?'非表示':Array.isArray(value)?value.join(' → '):value??'自動生成の状態'),parent)
+}
+async function restore(next,label){
+ if(!await save())return
+ record(next,label,undefined,false,true)
+ if(await save()){close();toast('復元しました。復元直前の状態も履歴に残っています。')}
+}
+function confirmRestore(next,label){
+ open('復元の確認')
+ el('p',label+'\n変更前に現在の内容をバックアップします。')
+ button('復元する',()=>restore(next,label)).className='primary'
+ button('キャンセル',close)
+}
+async function historyPanel(){
+ frame.finish()
+ if(!await save())return
+ const rows=await api('history')
+ open('編集履歴とバックアップ')
+ button('自動生成時に戻す',()=>confirmRestore({},'全体を初期状態へ'))
+ let count=0
+ function more(){
+  const end=Math.min(count+30,rows.length)
+  for(;count<end;count++){
+   const row=rows[count],box=el('section','')
+   el('strong',new Date(row.stamp).toLocaleString('ja-JP')+'　'+row.page,box)
+   el('p',(row.backup?'◆ ':'')+row.label,box)
+   button('変更を見る・復元',async()=>{
+    const next=await api('version',{id:row.id})
+    const before=row.id>1?await api('version',{id:row.id-1}):{}
+    open('履歴の詳細')
+    el('p',row.page+'　'+new Date(row.stamp).toLocaleString('ja-JP'))
+    button('この日時に戻す',()=>confirmRestore(next,'全体を指定日時へ'))
+    const keys=new Set(rows.filter(r=>r.page===row.page).flatMap(r=>r.keys||[]))
+    const patch=(source,keys)=>{
+     const copy={...doc}
+     for(const key of keys)if(key in source)copy[key]=source[key];else delete copy[key]
+     return copy
+    }
+    if(keys.size)button('このページを戻す',()=>confirmRestore(patch(next,keys),row.page+' の編集項目を復元'))
+    for(const k of row.keys||[]){
+     const block=el('section','')
+     el('strong',labels.get(k)||k,block)
+     el('h3','変更前',block);summary(k,before[k],block)
+     el('h3','変更後',block);summary(k,next[k],block)
+     button('変更前に戻す',()=>confirmRestore(patch(before,[k]),'項目を変更前に戻す'),block)
+     button('変更後を採用',()=>confirmRestore(patch(next,[k]),'項目を復元'),block)
+    }
+    button('履歴一覧へ',historyPanel)
+   },box)
+  }
+  if(count<rows.length)button('さらに表示',e=>{e.target.remove();more()})
+ }
+ more()
+}
+function overrides(hidden){
+ open(hidden?'非表示の項目':'手動編集の保護')
+ const keys=Object.keys(doc).filter(k=>hidden===k.startsWith('hide:'))
+ if(!keys.length)el('p','該当する項目はありません。')
+ for(const k of keys){
+  const box=el('section','')
+  el('strong',labels.get(k)||k,box)
+  if(!hidden){
+   el('h3','手動編集',box);summary(k,doc[k],box)
+   el('h3','現在の自動生成データ',box);summary(k,undefined,box)
+   button('手動を維持',close,box)
+  }
+  button(hidden?'再表示':'保護を解除して元データを採用',()=>{
+   const next={...doc};delete next[k]
+   if(hidden){change(k,null);overrides(true)}
+   else confirmRestore(next,'この項目の保護を解除')
+  },box)
+ }
+}
+function settings(){
+ open('編集設定')
+ el('p','リンクは Alt＋クリックで移動。プレビューからは Esc または2本指タップで戻れます。')
+ button('バーを上下に移動',()=>{$('dock').classList.toggle('up');close()})
+ button('手動編集の保護・比較',()=>overrides(false))
+ button('画像ライブラリ',()=>pictures(ui))
+ button('手動バックアップ',async()=>{
+  if(!await save())return
+  queue({page:namespace(),label:'手動バックアップ',backup:true,group:crypto.randomUUID()})
+  if(await save())toast('バックアップを履歴に保存しました')
+ })
+ if(conflict)button('競合を確認',async()=>{
+  const other=await api('session')
+  open('競合を確認')
+  el('p','別のタブで保存されています。採用する内容を選んでください。')
+  for(const k of Object.keys({...doc,...other.doc})){
+   if(JSON.stringify(doc[k])===JSON.stringify(other.doc[k]))continue
+   const box=el('section','');el('strong',labels.get(k)||k,box)
+   el('h3','この画面',box);summary(k,doc[k],box)
+   el('h3','保存先',box);summary(k,other.doc[k],box)
+  }
+  button('保存先を読み直す',()=>{if(confirm('この画面の未保存分を破棄しますか？')){dirty=false;location.reload()}})
+  button('保存先を退避してこの画面を採用',async()=>{
+   if(!confirm('他のタブの状態をバックアップして全体を上書きしますか？'))return
+   revision=other.revision;conflict=false
+   queue({...meta,restore:true});if(await save())close()
+  })
+ })
+ el('h3','作品の並び順')
+ for(const group of ['home','apps','software']){
+  el('p',({home:'新着作品',apps:'Apps',software:'Software'})[group])
+  const select=el('select','')
+  for(const [key,name] of Object.entries({new:'制作日が新しい順',old:'制作日が古い順',updated:'更新日が新しい順',manual:'手動順'})){
+   el('option',name,select).value=key
+  }
+  select.value=doc['sort:'+group]||'new'
+  select.onchange=()=>change('sort:'+group,select.value)
+ }
+ el('h3','ローカル専用')
+ button('保存してサーバーを終了',async()=>{
+  if(!confirm('他のタブも終了します。保存済みですか？')||!await save())return
+  await api('stop')
+  document.body.textContent='編集環境を終了しました。このタブを閉じてください。'
+ })
+}
+function resize(width){
+ if(width<0)width=Math.round(Number(prompt('画面幅を入力（320～2560）','390')))
+ site.style.width=width?Math.max(320,Math.min(width,2560))+'px':'100%'
+ if(!width)$('width').value='0'
+}
+function keys(e){
+ if(e.isComposing||e.keyCode===229||frame?.composing)return
+ if(mode==='preview'&&e.key==='Escape'){updateMode('edit');return}
+ if(mode!=='edit')return
+ if(e.key==='Escape'&&!panel.hidden){close();return}
+ if(!(e.ctrlKey||e.metaKey))return
+ const key=e.key.toLowerCase()
+ if(!['z','y','s'].includes(key))return
+ if(e.target.matches('input,textarea')&&key!=='s')return
+ e.preventDefault()
+ if(key==='s'){frame.finish();save()}else step(key==='z'&&!e.shiftKey)
+}
+const ui=window.studio={
+ overrides:()=>overrides(false),$,el,open,close,button,toast,save,keys,entries,originals,labels,change,record,
+ get doc(){return doc},get editing(){return mode==='edit'},
+ get library(){return library},set library(value){library=value},
+ image:(...args)=>pictures(ui,...args),
+ returnTouch:e=>{if(mode==='preview'&&e.touches.length===2)updateMode('edit')},
+ prepare(works){
+  for(const w of works){
+   if(!w.screenshots)continue
+   const order=doc['order:shots/'+w.id]||[]
+   const key=i=>i.src.split('/').pop()
+   const rank=i=>order.includes(key(i))?order.indexOf(key(i)):1e6
+   w.screenshots=w.screenshots.filter(i=>mode==='edit'||!doc['hide:shot/'+w.id+'/'+key(i)]).sort((a,b)=>rank(a)-rank(b))
+  }
+  return works
+ }
+}
+for(const b of document.querySelectorAll("[data-mark=color]"))b.style.color=b.value
+site.onload=()=>{frame=connect(site.contentWindow,ui)}
+site.src='/site/'+location.hash
+window.addEventListener('hashchange',()=>{if(site.contentWindow.location.hash!==location.hash)site.contentWindow.location.hash=location.hash})
+$('start').onclick=()=>updateMode('edit')
+$('fold').onclick=()=>{$('fold').textContent=$('dock').classList.toggle('small')?'展開':'⌄'}
+$('width').onchange=e=>resize(+e.target.value)
+$('preview').onclick=()=>{updateMode('preview');save();site.focus()}
+$('exit').onclick=async()=>{frame.finish();if(await save())updateMode('view')}
+$('undo').onclick=()=>step(true)
+$('redo').onclick=()=>step(false)
+$('save').onclick=()=>{frame.finish();save()}
+$('history').onclick=historyPanel
+$('settings').onclick=settings
+$('hidden').onclick=()=>overrides(true)
+$('close').onclick=close
+document.addEventListener('paste',e=>{if(!panel.hidden&&body.onpaste&&!body.contains(e.target))body.onpaste(e)})
+document.addEventListener('keydown',keys)
+document.addEventListener('touchstart',ui.returnTouch)
+window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
+window.addEventListener('unhandledrejection',e=>toast('処理に失敗しました。'+e.reason.message))
+status('保存済み')

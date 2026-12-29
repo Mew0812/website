@@ -124,3 +124,7 @@ Windows作品は動画を先に見せる構成です。機能の詳細、画像�
 ### Windows作品の一括確認
 
 npm run work:preview -- macro-studio で5作品を同時に表示します。npm run test:stills で両エンジン各8幅を確認し、npm run review -- --stills で動画のない確認資料を作成します。再撮影は [WORKS.md](WORKS.md) を参照してください。
+
+## ローカル編集
+
+[初心者向け操作マニュアル](EDITOR.md) を参照。Node.js 26 で npm ci 後、npm run edit で起動します。保存内容はこのPCだけに残ります。

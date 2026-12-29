@@ -59,3 +59,9 @@ Macro Studio の例では ID が macro-studio、category が software、publicat
 3. Windows、Node、Chrome、FFmpeg、既存の.NET FrameworkとModel Studioの.NET 10 SDK、復元済みの各NuGetキャッシュが必要。scripts/stills/render.ps1 と capture.json のソース参照先を合わせる。開発版変更時は起動経路と描画処理の副作用を再確認。専用コピーのみでWPFを描画。Videoは空DBと架空の行を使用しWeb版の通信をPlaywrightでローカル処理。Blockはサービス、トレイ、実設定読込を起動しない。Modelは模擬Engine、専用DBと架空の保存先を使う。生成風景と背景は scripts/stills 配下。作業用コピーを含む review.local は共有しない。
 4. 全画像を確認後、npm run work:adopt -- 作品ID v番号 で新規版だけコピー。editionとcoverを選び、reviewOnlyで他案と比較画像を除外する。確認済みハッシュを更新。紹介動画なしではintroVideoを省略。後から動画を登録する場合は別の新規版にポスターとMP4を追加しintroVideoを指定する。
 5. npm run work:validate -- macro-studio、npm run test:stills と回帰試験を実行。既存プレビューは作品データ変更時に再起動する。静止画限定の依頼では要約更新とコミット後に npm run review -- --stills。静止画の3案と比較画像、採用候補、全画面、掲載文章を照合し、DriveではREADYを最後に送る。
+
+## ローカル編集の仕様
+
+自動生成候補（review.local）、採用データ（works）、手動差分（.studio.local）の順に分離する。候補生成は既存の work:update を使い、採用時だけ works を更新する。編集サーバーの再起動時に採用データをメモリでビルドし、作品ID・項目キー単位の手動差分を優先する。自動更新時はキーを維持し、削除・改名・位置依存の項目変更後は保護一覧で比較する。公開時は個別承認した値と画像だけを本来の作品設定に移し、従来の公開検証を行う。編集DBはコミットしない。
+
+editor/api.js が通信、server.mjs がループバック限定の配信とリクエスト検査、storage.mjs が版番号を照合した保存と画像管理を担当。編集専用コードは本番のエントリーに追加しない。npm run build 後に npm run test:editor で隔離テスト、コミット後に npm run review -- --editor でテスト用静止画を作成する。操作と復元は [EDITOR.md](EDITOR.md) を参照。

@@ -246,6 +246,10 @@ async function publish(folder, name, files) {
 }
 
 async function run() {
+  if(process.argv.includes('--editor')){
+    execFileSync(process.execPath,[path.join(root,'editor/test.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   const { createServer } = await import('vite')
   const date = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' })
   const name = date.replace(' ', '_').replaceAll(':', '-') + '_JST_' + randomUUID().slice(0, 8)
