@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { media, works } from '../data/catalog'
+import { media, visibleSections } from '../data/catalog'
 import { Icon } from './Icon'
 
 export function Brand() {
@@ -123,10 +123,10 @@ export function Hero({ motion, video }: { motion: boolean; video?: string }) {
       <Icon name="spark" /><Icon name="spark" /><Icon name="spark" />
     </div>
     <div className="shell hero-copy">
-      <p className="eyebrow"><Icon name="spark" /> AI Creative Portfolio</p>
+      <p className="eyebrow"><Icon name="spark" /> AIとつくる作品集</p>
       <h1 id="home-title"><span>つくって、遊んで、</span><span>試して、<em>形にする。</em></span></h1>
       <p className="hero-intro">AIと一緒に、さまざまな創作に挑戦する場所。</p>
-      <a className="button primary" href={works.length ? "#/home/categories" : "#/about"}>{works.length ? "カテゴリーを見る" : "プロフィールを見る"} <Icon name="chevron" /></a>
+      <a className="button primary" href={visibleSections.length > 1 ? "#/home/categories" : "#/about"}>{visibleSections.length > 1 ? "カテゴリーを見る" : "プロフィールを見る"} <Icon name="chevron" /></a>
     </div>
   </section>
 }

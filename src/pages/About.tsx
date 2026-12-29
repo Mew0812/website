@@ -4,7 +4,7 @@ export function About() {
   return <article className="detail" data-theme="about">
     <div className="page-banner">
       <StudioIcon id="about" />
-      <div><p className="eyebrow">ABOUT</p><h1>Playful Studio</h1><p>匿名クリエイター</p></div>
+      <div><p className="eyebrow">プロフィール</p><h1>Playful Studio</h1><p>匿名クリエイター</p></div>
     </div>
     <p>AIを活用しながら、日常を便利にするアプリや、イラスト、映像作品を制作しています。楽しみながら新しいことに挑戦し、少しずつできることを増やしています。</p>
     <section className="detail-section">

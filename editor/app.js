@@ -1,3 +1,4 @@
+import {configure,stories} from './sections.js'
 import {api} from './api.js'
 import {connect} from './frame.js'
 import {pictures} from './images.js'
@@ -8,7 +9,7 @@ const initial=await api('session')
 let {revision,doc,library,entries}=initial
 let mode='view',frame,timer,saving,conflict=false,dirty=false,meta={},notice,activeGroup
 const undo=[],redo=[],originals=new Map(),labels=new Map()
-const namespace=()=>site.contentWindow.location.hash.slice(2)||'Home'
+const namespace=()=>site.contentWindow.location.hash.slice(2)||'ホーム'
 function el(tag,text,parent=body){
  const n=document.createElement(tag)
  n.textContent=text
@@ -54,7 +55,7 @@ function reloadGallery(){
 }
 function refresh(old){
  if(!frame)return
- const gallery=Object.keys({...old,...doc}).some(k=>/^(order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
  if(gallery)reloadGallery();else frame.draw()
 }
 function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
@@ -222,7 +223,7 @@ function settings(){
  })
  el('h3','作品の並び順')
  for(const group of ['home','apps','software']){
-  el('p',({home:'新着作品',apps:'Apps',software:'Software'})[group])
+  el('p',({home:'新着作品',apps:'アプリ',software:'ソフトウェア'})[group])
   const select=el('select','')
   for(const [key,name] of Object.entries({new:'制作日が新しい順',old:'制作日が古い順',updated:'更新日が新しい順',manual:'手動順'})){
    el('option',name,select).value=key
@@ -260,6 +261,7 @@ const ui=window.studio={
  get library(){return library},set library(value){library=value},
  image:(...args)=>pictures(ui,...args),
  returnTouch:e=>{if(mode==='preview'&&e.touches.length===2)updateMode('edit')},
+ defaults:initial.stories,stories:()=>stories(ui),
  prepare(works){
   for(const w of works){
    if(!w.screenshots)continue
@@ -284,6 +286,7 @@ $('undo').onclick=()=>step(true)
 $('redo').onclick=()=>step(false)
 $('save').onclick=()=>{frame.finish();save()}
 $('history').onclick=historyPanel
+$('sections').onclick=()=>configure(ui)
 $('settings').onclick=settings
 $('hidden').onclick=()=>overrides(true)
 $('close').onclick=close

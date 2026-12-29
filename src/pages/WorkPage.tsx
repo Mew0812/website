@@ -6,6 +6,7 @@ import { sections, works } from '../data/catalog'
 import type { Work } from '../types'
 
 const toolLabels: Record<Work['category'], string> = {
+  games: '開発環境',
   apps: '使用技術・AI',
   art: '使用したAI',
   movies: '使用ソフト・AI',
@@ -49,7 +50,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </section>)
   const purpose = (work.purpose && <section className="detail-section"><h2>制作目的</h2>{desktop ? <Notes text={work.purpose}/> : <p>{work.purpose}</p>}</section>)
   return <article className="detail" data-accent={desktop ? work.theme ?? "lavender" : undefined} data-theme={work.category}>
-    <nav aria-label="パンくずリスト" className="breadcrumbs"><a className="back-list" href={back}>一覧に戻る</a><a href="#/">Home</a>
+    <nav aria-label="パンくずリスト" className="breadcrumbs"><a className="back-list" href={back}>一覧に戻る</a><a href="#/">ホーム</a>
       <span aria-hidden="true">/</span><a href={'#/' + work.category}>{category?.name}</a></nav>
     <div className="work-intro">
       <header className="detail-heading">
@@ -64,9 +65,10 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
         <div className="work-meta">
           {work.publication === 'draft' && <span className="sample">下書き</span>}
           {work.status && <span className="tag">{work.status}</span>}
-          {work.version && <span>Ver. {work.version}</span>}
+          {work.version && <span>バージョン {work.version}</span>}
           {work.devices && <span>{work.devices}</span>}
         </div>
+        {work.category==='games' && work.genre && <span className="tag">{work.genre}</span>}
         <p>{work.description}</p>
         {work.status !== '公開終了' && work.access && work.access.kind !== 'showcase' && <div className="work-meta">
           {work.access.kind === 'paid' && <strong>{work.access.price}</strong>}
@@ -80,7 +82,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </div>
     {desktop ? video : purpose}
     {!!work.features?.length && <section className="detail-section">
-      <h2>主な機能</h2><ul className={desktop ? 'software-features' : undefined}>{work.features.map((feature, index) => {
+      <h2>{work.category==='games'?'ゲームの特徴':'主な機能'}</h2><ul className={desktop ? 'software-features' : undefined}>{work.features.map((feature, index) => {
         const [name, detail, more] = feature.split('｜')
         return <li key={feature}>{desktop && detail ? <>
           <span className="feature-number" aria-hidden="true">{work.featureIcons?.[index] ? <FeatureIcon name={work.featureIcons[index]} /> : index + 1}</span>
@@ -94,6 +96,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
         <ImageViewer thumbnails={desktop} images={work.screenshots} />
       </div>
     </section>}
+    {work.category==='games' && work.instructions && <section className="detail-section"><h2>遊び方</h2><p>{work.instructions}</p></section>}
     {desktop ? purpose : video}
     {work.highlights && <section className="detail-section"><h2>工夫した点</h2>{desktop ? <Notes text={work.highlights}/> : <p>{work.highlights}</p>}</section>}
     {!!work.tools?.length && <section className="detail-section">

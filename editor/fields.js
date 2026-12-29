@@ -1,3 +1,4 @@
+import {decorate} from './sections.js'
 // Bind displayed content to stable editorial keys. Original text stays in the site bundle.
 export function bind(d,ui,field,photo,group,hide){
  const one=(s,p=d)=>p.querySelector(s)
@@ -107,6 +108,7 @@ export function bind(d,ui,field,photo,group,hide){
   hide(a,'work/'+k,'作品へのリンク')
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
+ decorate(d,ui,field,photo,group,hide)
  if(!work)return
  const head=one('.detail-heading')
  text('h1',id+'/title',work.title+' 作品名',false,head)
@@ -116,7 +118,7 @@ export function bind(d,ui,field,photo,group,hide){
  hide(one('.work-meta > time',head),id+'/date','制作日')
  hide(one('.work-meta time',head)?.parentElement.querySelector('span:has(time)'),id+'/update','更新日')
  for(const item of all('.work-meta:nth-last-of-type(1) span:not(.sample)',head)){
-  const k=item.classList.contains('tag')?'status':item.textContent.startsWith('Ver.')?'version':'devices'
+  const k=item.classList.contains('tag')?'status':item.textContent.startsWith('バージョン ')?'version':'devices'
   if(k==='devices')field(item,id+'/devices','対応環境')
   hide(item,id+'/'+k,({version:'バージョン',devices:'対応環境',status:'開発状況'})[k])
  }
@@ -126,7 +128,7 @@ export function bind(d,ui,field,photo,group,hide){
  for(const n of sections){
   const h=one('h2',n)
   n.dataset.slot??=one('.screenshots',n)?'screens':one('.work-grid',n)?'related':one('.player',n)?'video':
-   ({'主な機能':'features','制作目的':'purpose','工夫した点':'ideas','更新履歴':'history'})[h.textContent]||'tools'
+   ({'主な機能':'features','ゲームの特徴':'features','遊び方':'instructions','制作目的':'purpose','工夫した点':'ideas','更新履歴':'history'})[h.textContent]||'tools'
   const k=id+'/'+n.dataset.slot
   field(h,'common/'+page+'/'+n.dataset.slot,'共通見出し '+h.textContent)
   const items=all(':scope > ul > li,:scope > .software-notes > div',n)

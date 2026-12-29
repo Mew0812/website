@@ -1,6 +1,8 @@
 import type { IconName } from '../types'
 
 const paths: Record<IconName, string> = {
+  games: 'M4 7h16l2 12-6-3H8l-6 3zM6 11h4m-2-2v4m8-2h1',
+  skills: 'M3 21 14 10a5 5 0 0 1 6-6l-4 4 2 2 4-4a5 5 0 0 1-6 6L5 23z',
   folder: 'M3 6h7l2 2h9v12H3zM3 11h18',
   edit: 'M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5',
   branch: 'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',

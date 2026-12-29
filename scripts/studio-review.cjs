@@ -246,6 +246,10 @@ async function publish(folder, name, files) {
 }
 
 async function run() {
+  if(process.argv.includes('--sections')){
+    execFileSync(process.execPath,[path.join(root,'editor/test-sections.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   if(process.argv.includes('--editor')){
     execFileSync(process.execPath,[path.join(root,'editor/test.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
     return

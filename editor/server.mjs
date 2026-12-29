@@ -21,16 +21,20 @@ export async function start(test=false){
  const token=randomBytes(32).toString('hex')
  const dir=path.resolve(test?'review.local/test-editor-'+(process.env.STUDIO_TEST_ID?.match(/^\d+$/)?.[0]||'manual'):'.studio.local')
  const {entries,assets}=collect('macro-studio')
+ const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8'))
  const store=await storage(dir,entries)
  const files=new Map()
- for(const name of ['index.html','ui.css','app.js','frame.js','fields.js','images.js','api.js','frame.css']){
+ for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
   build:{write:false},define:{__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
   plugins:[{name:'inline-gallery',enforce:'pre',transform(code,id){
    if(id.endsWith('/src/components/ImageViewer.tsx'))return code.replace('{thumbnails && multiple && <div className="shot-strip">','{multiple && <div data-extra={!thumbnails} className="shot-strip">')
-   if(id.endsWith('/src/data/catalog.ts'))return code.replace('...__PORTFOLIO__','...(window.parent as any).studio.prepare(__PORTFOLIO__)')
+   if(id.endsWith('/src/data/catalog.ts'))return code
+    .replace(/export const stories: Story\[\] = .*/, 'export const stories: Story[] = (window.parent as any).studio.stories()')
+    .replace(/visibleSections = sections\.filter\([\s\S]*?\n\)/,'visibleSections = sections')
+    .replace('...__PORTFOLIO__','...(window.parent as any).studio.prepare(__PORTFOLIO__)')
   }}]})
  for(const item of result.output)files.set('/site/'+item.fileName,Buffer.from(item.code??item.source))
  const server=http.createServer(async(req,res)=>{
@@ -46,7 +50,7 @@ export async function start(test=false){
    if(url==='/health'&&req.method==='GET')return send(200,{name:'Playful Studio Local Editor'})
    if(url.startsWith('/api/')){
     if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='local')fail(403,'接続を拒否しました')
-    if(url==='/api/session')return send(200,{token,...store.current(),library:store.list(),entries,test})
+    if(url==='/api/session')return send(200,{token,...store.current(),library:store.list(),entries,stories,test})
     if(req.headers['x-session']!==token)fail(403,'サーバーに再接続してください')
     if(url==='/api/image'){
      const name=decodeURIComponent(req.headers['x-name']||'image').split(/[\\/]/).pop().slice(0,100)

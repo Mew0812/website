@@ -81,6 +81,12 @@ function collect(draftId){
   return {entries,assets}
 }
 
+export function publishedStories(){
+  const file=path.resolve('editor/stories.json')
+  if(!fs.existsSync(file))return []
+  return JSON.parse(fs.readFileSync(file,'utf8')).filter(s=>s.publication==='published')
+}
+
 function portfolio(draftId){
   const {entries,assets}=collect(draftId)
   return {

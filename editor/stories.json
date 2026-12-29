@@ -1,0 +1,191 @@
+[
+  {
+    "id": "ai",
+    "title": "AIを活用した開発",
+    "intro": "アイデアを小さな機能に分け、AIと一緒に形にします。",
+    "action": "仕様の整理、実装、画面ごとの動作確認と改善",
+    "tools": "ChatGPT・Codex",
+    "icon": "about",
+    "links": [
+      "studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "mobile",
+    "title": "アプリ・Webサービス開発",
+    "intro": "スマホで記録し、後から変化を振り返れるアプリを作ります。",
+    "action": "入力画面の設計、端末内への保存、推移のグラフ表示",
+    "tools": "React・TypeScript・IndexedDB・PWA",
+    "icon": "apps",
+    "links": [
+      "fitness"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "desktop",
+    "title": "Windowsソフト開発",
+    "intro": "PCのファイルや操作を扱うデスクトップツールを作ります。",
+    "action": "動画の一覧化、利用時間の計測、バックグラウンド処理",
+    "tools": "C#・WPF・SQLite・Python",
+    "icon": "software",
+    "links": [
+      "video-studio",
+      "block-studio",
+      "macro-studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "auto",
+    "title": "作業の自動化",
+    "intro": "繰り返すマウスやキーの操作を記録し、再利用できるようにします。",
+    "action": "操作の編集と再生、画面の状態に応じた条件分岐",
+    "tools": "Python・Windows API",
+    "icon": "skills",
+    "links": [
+      "macro-studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "web",
+    "title": "Webサイト制作",
+    "intro": "見る人と更新する人の両方が使いやすいサイトを設計します。",
+    "action": "画面幅に応じたレイアウト、動きの調整、ページ上での直接編集",
+    "tools": "React・TypeScript・Vite・Playwright",
+    "icon": "apps",
+    "links": [
+      "studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "image",
+    "title": "画像認識",
+    "intro": "画面内の目印を見つけて、操作のタイミングを決めます。",
+    "action": "登録した画像との照合、ボタンが現れるまでの待機",
+    "tools": "OpenCV・NumPy",
+    "icon": "art",
+    "links": [
+      "macro-studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "model",
+    "title": "3Dモデル制作の支援",
+    "intro": "画像からモデル生成を依頼する工程を整理するツールを開発中です。",
+    "action": "画像管理、生成サービスとの連携、処理状況の保存",
+    "tools": "C#・Meshy API・Blender・Python",
+    "icon": "software",
+    "links": [
+      "model-studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "macro-studio",
+    "title": "繰り返し操作の自動化",
+    "period": "2026年11月",
+    "intro": "同じ入力を何度も手動で繰り返す必要がありました。",
+    "action": "マウスとキーの操作を記録し、後から手順を編集できるソフトを制作。",
+    "result": "画面の変化を待ってから、登録した操作を再生できます。",
+    "tools": "Python・OpenCV",
+    "icon": "skills",
+    "links": [
+      "macro-studio"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  },
+  {
+    "id": "video-studio",
+    "title": "PCの動画管理とスマートフォン連携",
+    "period": "2026年12月",
+    "intro": "保存先が異なる動画を探し、別の端末で続きを見る手間がありました。",
+    "action": "動画情報と再生位置を管理し、同じネットワーク内で配信する仕組みを実装。",
+    "result": "PCで見ていた動画の続きをiPhoneでも楽しめます。",
+    "tools": "C#・SQLite・FFmpeg",
+    "icon": "movies",
+    "links": [
+      "video-studio"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  },
+  {
+    "id": "block-studio",
+    "title": "サイトとアプリの利用時間管理",
+    "period": "2026年12月",
+    "intro": "作業中につい開くサイトやゲームの利用時間を区切りたいと考えました。",
+    "action": "ブラウザー拡張とWindowsサービスを組み合わせて利用状況を計測。",
+    "result": "対象ごとに利用時間と休憩のルールを設定できます。",
+    "tools": "C#・WPF・Windowsサービス",
+    "icon": "software",
+    "links": [
+      "block-studio"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  },
+  {
+    "id": "model-studio",
+    "title": "3Dモデルの生成工程を整理",
+    "period": "2026年12月",
+    "intro": "元画像と生成依頼の進み具合をまとめて追う必要があります。",
+    "action": "画像の登録と生成依頼、処理状態の保存を一つの画面から扱えるように開発中です。",
+    "result": "依頼の進捗を一覧で確認する仕組みを実装しました。掲載例は模擬データです。",
+    "tools": "C#・SQLite・Meshy API",
+    "icon": "art",
+    "links": [
+      "model-studio"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  },
+  {
+    "id": "fitness",
+    "title": "筋トレ記録のデジタル化",
+    "period": "2026年11月",
+    "intro": "トレーニング中に前回の重量や回数をすぐ確認したい場面があります。",
+    "action": "スマホで種目を選び、セットごとに記録を残せるアプリを制作。",
+    "result": "前回の内容を参考に負荷を決め、推移をグラフで振り返れます。",
+    "tools": "React・IndexedDB",
+    "icon": "apps",
+    "links": [
+      "fitness"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  },
+  {
+    "id": "studio",
+    "title": "作品の掲載と編集を一つのサイトで",
+    "period": "2026年12月",
+    "intro": "作品ごとに素材や紹介文を準備し、掲載後の変更も管理する必要がありました。",
+    "action": "掲載候補の生成と、サイト上で直接編集できるローカル環境を構築。",
+    "result": "手動変更を残したまま掲載候補を更新し、編集履歴から以前の状態に戻せます。",
+    "tools": "TypeScript・Vite・Playwright・SQLite",
+    "icon": "about",
+    "links": [
+      "studio"
+    ],
+    "classification": "個人開発",
+    "page": "works",
+    "publication": "draft"
+  }
+]

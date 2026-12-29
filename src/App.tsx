@@ -31,9 +31,9 @@ export default function App() {
     return () => window.removeEventListener('scroll', sync)
   }, [])
   useEffect(() => {
-    if (!menuOpen) return
+    const dismiss = () => header.current?.querySelector("details")?.removeAttribute("open")
     const closeOutside = (event: Event) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false)
+      if (event.target instanceof Node && !header.current?.contains(event.target)) {dismiss(); setMenuOpen(false)}
     }
     document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('focusin', closeOutside)
@@ -51,10 +51,13 @@ export default function App() {
   const origin = useRef<{ href: string; y: number } | null>(null)
   const previousRoute = useRef(route)
   const navigation = [
-    { id: 'home', name: 'Home', href: '#/' },
+    { id: 'home', name: 'ホーム', href: '#/' },
     ...visibleSections.map((section) => ({ ...section, href: '#/' + section.id })),
   ]
 
+  const portfolio = navigation.filter(n=>!['home','about','skills','works'].includes(n.id))
+  const navLink = (item:typeof navigation[number]) => <a key={item.id} href={item.href}
+    aria-current={(isHome ? 'home' : page) === item.id ? 'location' : undefined}>{item.name}</a>
   useLayoutEffect(() => {
     const remember = (event: MouseEvent) => {
       if (work || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -102,7 +105,8 @@ export default function App() {
     <header ref={header} className="site-header">
       <div className="shell header-inner" data-expanded={menuOpen}
         onKeyDown={event => {
-          if (event.key === 'Escape' && menuOpen) {
+          if (event.key === 'Escape') {
+            header.current?.querySelector('details')?.removeAttribute('open')
             setMenuOpen(false)
             menuButton.current?.focus()
           }
@@ -112,9 +116,10 @@ export default function App() {
           aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen(!menuOpen)}>
           <span /><span />
         </button>
-        <nav id="site-nav" className="site-nav" onClick={() => setMenuOpen(false)} aria-label="メインナビゲーション">
-          {navigation.map((item) => <a key={item.id} href={item.href}
-            aria-current={(isHome ? 'home' : page) === item.id ? 'location' : undefined}>{item.name}</a>)}
+        <nav id="site-nav" className="site-nav" onClick={e=>{if((e.target as Element).closest("a")){setMenuOpen(false);header.current?.querySelector("details")?.removeAttribute("open")}}} aria-label="メインナビゲーション">
+          {navLink(navigation[0])}
+          {!!portfolio.length && <details className="work-menu"><summary className={portfolio.some(n=>n.id===page)?'current':''}>作品一覧</summary><div>{portfolio.map(navLink)}</div></details>}
+          {navigation.slice(1).filter(n=>!portfolio.includes(n)).map(navLink)}
         </nav>
         {!motion.reduced && <button type="button" className="motion-switch" onClick={motion.toggle}
           aria-label={motion.enabled ? 'アニメーションを停止' : 'アニメーションを再開'}

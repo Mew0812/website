@@ -65,6 +65,8 @@ export interface MovieWork extends WorkBase {
   video: WorkVideo
 }
 
-export type Work = AppWork | ArtWork | MovieWork | SoftwareWork | PortfolioWork
+export interface GameWork extends WorkBase { category: "games"; genre?: string; instructions?: string }
+
+export type Work = GameWork | AppWork | ArtWork | MovieWork | SoftwareWork | PortfolioWork
 export type Category = Work['category']
-export type IconName = Category | 'about' | 'spark' | 'chevron' | 'play' | 'close' | 'folder' | 'edit' | 'branch' | 'debug' | 'film' | 'shield'
+export type IconName = Category | 'skills' | 'about' | 'spark' | 'chevron' | 'play' | 'close' | 'folder' | 'edit' | 'branch' | 'debug' | 'film' | 'shield'

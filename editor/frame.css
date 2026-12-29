@@ -36,3 +36,5 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
 .editing .shot-strip button[data-dim]{border:2px dashed #8258ba}
 .editing .intro-start img{pointer-events:auto}
 .editing .hero{isolation:isolate}
+
+.editing .category-card,.editing .category-card *{animation:none!important;transition:none!important;transform:none!important}.editing [data-copy]:empty:before{content:"入力";opacity:.5}

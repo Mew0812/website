@@ -7,21 +7,22 @@ import { software } from './software'
 import { portfolioWorks } from './works'
 
 interface Section {
-  id: Category | 'about'
+  id: Category | 'skills' | 'about'
   name: string
-  label: string
   description: string
   icon: IconName
   layout?: 'masonry'
 }
 
 export const sections: Section[] = [
-  { id: 'apps', name: 'Apps', label: 'アプリ・Webサービス', description: '日常を少し便利にするツール。', icon: 'apps' },
-  { id: 'art', name: 'Art', label: 'イラスト・画像', description: '色や世界観を楽しむイラスト。', icon: 'art', layout: 'masonry' },
-  { id: 'movies', name: 'Movies', label: '動画・映像作品', description: '動きと音で表現する映像。', icon: 'movies' },
-  { id: 'software', name: 'Software', label: 'PC向けソフトウェア', description: 'PCで使うソフトウェア。', icon: 'software' },
-  { id: 'works', name: 'Works', label: '業務効率化・自動化・その他の制作実績', description: '作業の効率化や自動化などの制作実績。', icon: 'works' },
-  { id: 'about', name: 'About', label: 'プロフィール', description: 'Playful Studioについて。', icon: 'about' },
+  { id: 'apps', name: 'アプリ', description: '日常を少し便利にするアプリ。', icon: 'apps' },
+  { id: 'software', name: 'ソフトウェア', description: 'PCでの作業を支えるソフトウェア。', icon: 'software' },
+  { id: 'games', name: 'ゲーム', description: '自作ゲームの特徴や遊び方をご紹介します。', icon: 'games' },
+  { id: 'art', name: 'イラスト', description: '色や世界観を楽しむイラスト。', icon: 'art', layout: 'masonry' },
+  { id: 'movies', name: '動画', description: '動きと音で表現する映像。', icon: 'movies' },
+  { id: 'skills', name: 'スキル', description: 'AIを活用した個人制作で、できるようになったこと。', icon: 'skills' },
+  { id: 'works', name: '実績', description: '個人開発で取り組んだ課題と、解決のための工夫。', icon: 'works' },
+  { id: 'about', name: 'プロフィール', description: 'Playful Studioについて。', icon: 'about' },
 ]
 
 declare const __PORTFOLIO__: Work[]
@@ -33,8 +34,16 @@ export const works: Work[] = [
 
 if (new Set(works.map(w => w.id)).size !== works.length) throw new Error("作品IDが重複しています")
 
+export interface Story {
+  id:string; page:'skills'|'works'; title:string; intro:string; action:string; result?:string
+  tools:string; icon:string; links:string[]; period?:string
+  classification?:'個人開発'|'業務改善'|'自動化'|'制作実績'|'受注実績'
+  publication:'draft'|'published'
+}
+declare const __STORIES__: Story[]
+export const stories: Story[] = typeof __STORIES__ === 'undefined' ? [] : __STORIES__
 export const visibleSections = sections.filter(
-  (section) => section.id === 'about' || works.some((work) => work.category === section.id),
+  (section) => section.id === 'about' || stories.some(s=>s.page===section.id) || works.some((work) => work.category === section.id),
 )
 
 export function media(src: string) {

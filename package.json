@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "edit": "node editor/server.mjs",
+    "test:sections": "node editor/test-sections.mjs",
     "test:editor": "node editor/test.mjs",
     "dev": "vite",
     "typecheck": "tsc --noEmit",

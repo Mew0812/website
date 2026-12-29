@@ -65,3 +65,11 @@ Macro Studio の例では ID が macro-studio、category が software、publicat
 自動生成候補（review.local）、採用データ（works）、手動差分（.studio.local）の順に分離する。候補生成は既存の work:update を使い、採用時だけ works を更新する。編集サーバーの再起動時に採用データをメモリでビルドし、作品ID・項目キー単位の手動差分を優先する。自動更新時はキーを維持し、削除・改名・位置依存の項目変更後は保護一覧で比較する。公開時は個別承認した値と画像だけを本来の作品設定に移し、従来の公開検証を行う。編集DBはコミットしない。
 
 editor/api.js が通信、server.mjs がループバック限定の配信とリクエスト検査、storage.mjs が版番号を照合した保存と画像管理を担当。編集専用コードは本番のエントリーに追加しない。npm run build 後に npm run test:editor で隔離テスト、コミット後に npm run review -- --editor でテスト用静止画を作成する。操作と復元は [EDITOR.md](EDITOR.md) を参照。
+
+## ゲーム・スキル・実績のデータ仕様
+
+- ゲームは既存の作品設定で category を games にします。GameWork の genre（ジャンル）、devices（対応機種）、instructions（遊び方）、features（特徴）、tools（開発環境）と既存の画像・動画・更新履歴・access を利用します。試作中は publication を draft、access.kind を showcase とします。
+- editor/stories.json の各項目は page（skills または works）とページ内の固定 id を持ちます。title、intro、action、tools、icon、links を登録し、実績には period、classification、result を加えます。links は作品IDの配列で、studio は当サイトです。実績は既存の works ルートで従来の作品カードと併存できます。
+- 本番ビルドは publishedStories で publication が published の行だけを組み込みます。関連作品は表示先の作品カタログから解決します。下書きデータ、編集履歴、アップロードしたファイルを public にコピーしないでください。手動追加した項目は承認時に内容と画像を確認し、固定IDを維持して採用データへ移します。
+- 編集側の差分は従来の版管理DBを使用します。追加、削除フラグ、分類、関連先、テーマの2色、表示設定を保存し、元の文章・画像を残します。分類が複数ある場合だけ絞り込みが表示されます。
+- 静止画比較は変更作業前のトップとカテゴリーを review.local/old-top.png と old-cat.png に用意し、テスト成功後に npm run review -- --sections を実行します。今回の比較元は 55d66cb です。

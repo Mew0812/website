@@ -13,6 +13,11 @@ function validate(doc,library){
  for(const [k,v] of Object.entries(doc)){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
+   case 'chip':case 'tint':check(/^#[0-9a-f]{6}$/i.test(v));break
+   case 'links':check(Array.isArray(v)&&v.every(validKey));break
+   case 'class':check(['個人開発','業務改善','自動化','制作実績','受注実績'].includes(v));break
+   case 'add':check(/^add:(skills|works)\/n[0-9a-f-]{36}$/.test(k)&&v===true);break
+   case 'trash':case 'always':case 'auto':
    case 'hide':check(v===true);break
    case 'order':check(Array.isArray(v)&&v.every(validKey)&&v.length===new Set(v).size);break
    case 'sort':check(['new','old','updated','manual'].includes(v));break
@@ -52,7 +57,7 @@ export async function storage(dir,catalog){
  }
  for(const name of fs.readdirSync('public/media/studio').filter(x=>x.endsWith('.webp'))){
   const src='media/studio/'+name
-  await register('/site/'+src,'public/'+src,name.startsWith('sky')?'メインビジュアル':name==='about.webp'?'プロフィール':'カテゴリー',name.startsWith('sky')?'Home':'共通')
+  await register('/site/'+src,'public/'+src,name.startsWith('sky')?'メインビジュアル':name==='about.webp'?'プロフィール':'カテゴリー',name.startsWith('sky')?'ホーム':'共通')
  }
  for(const w of catalog){
   const dir=path.dirname(w.cover.src)
