@@ -1,0 +1,83 @@
+{
+  "id": "habit",
+  "title": "Myhabit",
+  "category": "apps",
+  "edition": "v1798554387009",
+  "publication": "draft",
+  "access": {
+    "kind": "showcase"
+  },
+  "date": "2026-11-15",
+  "updatedAt": "2026-12-19",
+  "version": "1.0.0",
+  "devices": "iPhone・Web（ホーム画面に追加可能）",
+  "tagline": "小さな積み重ねを、毎日の習慣に。",
+  "summary": "毎日の習慣を記録し、実施率や連続クリア回数を振り返れます。",
+  "description": "続けたいことを登録し、今日の分をクリアまたはスキップで記録。直近30日の実施率や連続して続いた回数を振り返れます。",
+  "purpose": "毎日行うことも、決まった曜日だけ取り組むことも、同じ一覧で確認できるようにしました。",
+  "features": [
+    "曜日や間隔を決めて習慣を登録",
+    "クリアとスキップを分けて記録",
+    "日別・習慣別の実施率と連続クリア回数を表示",
+    "習慣やグループを並べ替え、設定で折りたたんで整理"
+  ],
+  "highlights": "記録を終えた習慣を「処理済み」にまとめました。今日これから取り組むことに集中でき、記録した内容も開いて確認できます。",
+  "tools": [
+    "React",
+    "TypeScript",
+    "Vite",
+    "IndexedDB",
+    "PWA"
+  ],
+  "cover": {
+    "src": "A.webp",
+    "alt": "{title} の画面紹介",
+    "width": 1600,
+    "height": 1000,
+    "fit": "contain"
+  },
+  "screenshots": [
+    {
+      "src": "screen1.webp",
+      "alt": "今日取り組む習慣をグループ別に確認",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen2.webp",
+      "alt": "直近30日間の日別・習慣別の実施率",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen3.webp",
+      "alt": "読書の実施曜日と記録の選択肢",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen4.webp",
+      "alt": "習慣とグループの管理",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen5.webp",
+      "alt": "新しい習慣の名前や頻度を設定",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen6.webp",
+      "alt": "今日の処理済み項目を展開",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    }
+  ]
+}

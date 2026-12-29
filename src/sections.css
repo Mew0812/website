@@ -68,3 +68,23 @@
 }
 [data-motion="false"] .category-grid * {transition:none;animation:none}
 @media(prefers-reduced-motion:reduce){.category-grid *{transition:none!important;animation:none!important}}
+
+/* Only apply alpha correction to the three original generated WebPs. */
+:is(.story-icon,.studio-icon):is([src$="/studio/games.webp"],[src$="/studio/skills.webp"],[src$="/studio/works.webp"]){
+  filter:url(#studio-alpha);mix-blend-mode:normal;
+}
+.game-soon.page-banner {flex-direction:column;text-align:center;gap:12px;padding:clamp(28px,6vw,72px) 12px;background:radial-gradient(ellipse at 50% 36%,#fff 0%,transparent 64%),linear-gradient(145deg,var(--tint),var(--chip))}
+.game-soon h1 {font-size:1.12rem;color:var(--category-ink)}
+.game-soon h2 {font-size:clamp(1.35rem,3vw,2rem);line-height:1.45;letter-spacing:.04em}
+.game-soon p {font-size:clamp(.82rem,2.7vw,1.05rem);text-wrap:pretty}
+.game-soon .button,.all-link {margin:18px auto 0;width:fit-content}
+.float-game {position:relative;width:min(55vw,228px)}
+.float-game .studio-icon {width:100%;max-width:none}
+.float-game span {position:absolute;color:#f4ad32;font-size:2.6rem;left:-9%;top:12%}
+.float-game span:last-child {color:#ad86eb;left:auto;right:-10%;top:52%}
+@keyframes float-game {50%{transform:translateY(-7px) rotate(-2deg)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.editing) [data-motion=true] .float-game {animation:float-game 6s ease-in-out infinite}
+}
+.work-grid .work-copy p {text-wrap:pretty;min-height:3.5em}
+#all {margin-top:0}

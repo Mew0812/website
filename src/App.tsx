@@ -3,7 +3,7 @@ import { Brand, useMotion } from './components/Studio'
 import { media, sections, visibleSections, works } from './data/catalog'
 import { About } from './pages/About'
 import { CategoryPage, MissingPage } from './pages/CategoryPage'
-import { Home } from './pages/Home'
+import { Home, AllWorks } from './pages/Home'
 import { WorkPage } from './pages/WorkPage'
 
 function subscribe(listener: () => void) {
@@ -73,7 +73,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     setMenuOpen(false)
-    const title = work?.title ?? sections.find((section) => section.id === page)?.name
+    const title = page==='all' ? 'すべての作品' : work?.title ?? sections.find((section) => section.id === page)?.name
     document.title = title ? title + ' | Playful Studio' : 'Playful Studio'
     const description = work?.description ?? 'AIと一緒に、さまざまな創作に挑戦する場所。Playful Studioの個人ポートフォリオ。'
     const meta = (property: string, content: string) => {
@@ -101,6 +101,14 @@ export default function App() {
   }, [route, isHome, id, work, page])
 
   return <div className="studio" data-motion={motion.enabled} data-home={isHome}>
+    <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
+      <defs>
+        {/* The generated sheet has a matte up to 144/255. Keep the upper alpha ramp for soft edges. */}
+        <filter id="studio-alpha" colorInterpolationFilters="sRGB">
+          <feComponentTransfer><feFuncA type="linear" slope="2.5" intercept="-1.45"/></feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
     <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); main.current?.focus() }}>本文へ移動</a>
     <header ref={header} className="site-header">
       <div className="shell header-inner" data-expanded={menuOpen}
@@ -131,6 +139,7 @@ export default function App() {
     <main key={isHome ? "home" : route} className="shell main" id="main-content" ref={main} tabIndex={-1}>
       {parts.length > 2 ? <MissingPage />
         : isHome && (!id || id === 'categories') ? <Home motion={motion.enabled} />
+        : page === 'all' && !id ? <AllWorks />
         : page === 'about' && !id ? <About />
         : id ? (work ? <WorkPage key={work.id} work={work} returnTo={origin.current?.href} /> : <MissingPage />)
         : <CategoryPage id={page} />}

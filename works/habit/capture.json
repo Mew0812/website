@@ -1,0 +1,34 @@
+{
+  "adapter": "mobile",
+  "source": "Myhabit",
+  "revision": "b0f2368",
+  "stills": true,
+  "screens": [
+    "screen1",
+    "screen2",
+    "screen3",
+    "screen4",
+    "screen5",
+    "screen6"
+  ],
+  "steps": [
+    [],
+    [
+      "統計"
+    ],
+    [
+      "読書"
+    ],
+    [
+      "設定"
+    ],
+    [
+      "設定",
+      "＋ 習慣を追加"
+    ],
+    [
+      "処理済み"
+    ]
+  ],
+  "second": 1
+}

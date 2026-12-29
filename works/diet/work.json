@@ -1,0 +1,90 @@
+{
+  "id": "diet",
+  "title": "MyDiet",
+  "category": "apps",
+  "edition": "v1798554350371",
+  "publication": "draft",
+  "access": {
+    "kind": "showcase"
+  },
+  "date": "2026-11-13",
+  "updatedAt": "2026-12-19",
+  "devices": "iPhone・Web（ホーム画面に追加可能）",
+  "tagline": "毎日の食事を、もっと手軽に記録。",
+  "summary": "いつもの食事をセットで記録し、栄養バランスを確認できます。",
+  "description": "よく食べる食品を登録し、数量を変えるだけで食事を記録。カロリーとタンパク質・脂質・炭水化物の合計を確認できます。",
+  "purpose": "同じメニューの栄養情報を毎回入力する手間を減らすため、食品や組み合わせを繰り返し使える形にしました。",
+  "features": [
+    "食品の数量を増減し、その日の栄養情報を集計",
+    "いつもの組み合わせをセットで追加し、直前の追加を取り消し",
+    "筋トレ日と休養日で目標を切り替え",
+    "週や月のグラフと日別の記録から食事を振り返り"
+  ],
+  "highlights": "よく食べる組み合わせを記録画面から直接選べます。目標に対する現在の量は、カロリーのリングと栄養素別のバーで見比べられます。",
+  "tools": [
+    "React",
+    "TypeScript",
+    "Vite",
+    "IndexedDB",
+    "Dexie",
+    "Tailwind CSS",
+    "PWA"
+  ],
+  "history": [
+    {
+      "date": "2026-12-19",
+      "text": "食事内訳に当日合計に対する割合を追加。月間グラフの表示を調整。"
+    }
+  ],
+  "cover": {
+    "src": "A.webp",
+    "alt": "{title} の画面紹介",
+    "width": 1600,
+    "height": 1000,
+    "fit": "contain"
+  },
+  "screenshots": [
+    {
+      "src": "screen1.webp",
+      "alt": "その日のカロリーと栄養素のバランス",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen2.webp",
+      "alt": "週間の摂取量をグラフで確認",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen3.webp",
+      "alt": "登録した食品の一覧",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen4.webp",
+      "alt": "よく使う食品セットの管理",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen5.webp",
+      "alt": "食品の単位と栄養情報を入力",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen6.webp",
+      "alt": "複数の食品を組み合わせてセットを作成",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    }
+  ]
+}

@@ -196,6 +196,30 @@ async function scenario(){
  assert.equal(await f.locator('.work-card a[href="#/software/model-studio"] h3').textContent(),'試作スタジオ')
  assert.deepEqual(await p.evaluate(()=>studio.doc['pic:model-studio/cover']),saved['pic:model-studio/cover'])
  assert.equal(await f.locator('.work-card h3').first().textContent(),'Block Studio')
+ await navigate('#/apps')
+ await f.locator('.work-card a[href="#/apps/todo"] img').click()
+ await hit('画像ライブラリ・候補')
+ await p.locator('#body select').first().selectOption({label:'候補'})
+ await p.locator('.tiles button').filter({hasText:'MyTodo　A.webp'}).click()
+ await hit('この画像を使う');await hit('変更を反映')
+ await p.waitForFunction(()=>studio.doc['pic:todo/cover']?.selected.endsWith('A.webp'))
+ await p.evaluate(()=>studio.record({...studio.doc,
+   'text:todo/short':{text:'テスト専用の説明',marks:[]},'order:cards/apps':['todo','diet','fitness','habit'],
+   'sort:apps':'manual','links:skills/mobile':['todo','diet'],'hide:works/habit':true,'chip:apps':'#ffdaea'
+ },'更新時の維持を確認'))
+ await p.click('#save');await waitSave()
+ const mobile=await p.evaluate(()=>studio.doc)
+ for(const id of ['todo','habit','diet'])execFileSync(process.execPath,['scripts/work.cjs','update',id],{windowsHide:true})
+ await browser.close()
+ await new Promise(ok=>server.close(ok))
+ server=await start(true)
+ await launch(chromium)
+ assert.deepEqual(await p.evaluate(()=>studio.doc),mobile)
+ await navigate('#/apps')
+ assert.equal(await f.locator('.work-card').count(),4)
+ assert.equal(await f.locator('.work-card h3').first().textContent(),'MyTodo')
+ assert.equal(await f.locator('.work-card img').first().getAttribute('src'),mobile['pic:todo/cover'].src)
+ await navigate('#/');await edit()
  console.log('generated candidate refresh kept manual title, thumbnail, order OK')
  await p.route('**/api/save',r=>r.abort())
  await text().fill('一時保存のテスト')
@@ -254,7 +278,7 @@ async function regression(engine){
    await p.waitForFunction(()=>document.querySelector('iframe').contentDocument.querySelector('video')?.currentTime>0)
   }
  }
- console.log(engine.name(),'8 widths, 5 galleries, 2 videos OK')
+ console.log(engine.name(),'8 widths, 8 galleries and existing videos OK')
  await browser.close()
 }
 try{

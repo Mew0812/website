@@ -41,7 +41,7 @@ export function WorkCard({ work }: { work: Work }) {
           <time dateTime={work.date}>{work.date.replaceAll('-', '.')}</time>
         </div>
         <h3>{work.title}</h3>
-        <p>{work.description}</p>
+        <p>{work.summary ?? work.description}</p>
       </div>
     </a>
   </article>

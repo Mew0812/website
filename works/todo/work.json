@@ -1,0 +1,90 @@
+{
+  "id": "todo",
+  "title": "MyTodo",
+  "category": "apps",
+  "edition": "v1798554328496",
+  "publication": "draft",
+  "access": {
+    "kind": "showcase"
+  },
+  "date": "2026-11-19",
+  "updatedAt": "2026-12-26",
+  "version": "1.0.0",
+  "devices": "iPhone・Web（ホーム画面に追加可能）",
+  "tagline": "やることを整理して、今日をもっとシンプルに。",
+  "summary": "今日の用事や先の予定を、日付とグループで整理します。",
+  "description": "今日の用事とこれからの予定を分けて管理するタスクアプリです。日付が決まっていないことも「将来」に置いておけます。",
+  "purpose": "今日やることと、まだ急がないことを分け、取りかかる順番を自分で決められるようにしました。",
+  "features": [
+    "今日・明日以降・将来の3つの一覧で予定を管理",
+    "タスクにメモやチェックリストを追加し、途中の進み具合も確認",
+    "グループで分類し、ドラッグで順番を調整",
+    "重要な予定に印を付け、完了した用事をまとめて確認"
+  ],
+  "highlights": "重要の印を切り替えても、日付を指定したタスクの位置は動きません。自分で決めた順番を保ったまま、見落としたくない用事を目立たせられます。",
+  "tools": [
+    "React",
+    "TypeScript",
+    "Vite",
+    "IndexedDB",
+    "Zod",
+    "PWA"
+  ],
+  "history": [
+    {
+      "date": "2026-12-26",
+      "text": "日付を指定したタスクの重要フラグを変更しても並び順を維持。"
+    }
+  ],
+  "cover": {
+    "src": "B.webp",
+    "alt": "{title} の画面紹介",
+    "width": 1600,
+    "height": 1000,
+    "fit": "contain"
+  },
+  "screenshots": [
+    {
+      "src": "screen1.webp",
+      "alt": "グループごとに並ぶ今日の用事と重要なタスク",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen2.webp",
+      "alt": "明日以降の予定を日付ごとに確認",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen3.webp",
+      "alt": "日付が未定のタスクを将来の一覧に保管",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen4.webp",
+      "alt": "タスク名から手早く追加",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen5.webp",
+      "alt": "日付・メモとチェックリストの編集",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    },
+    {
+      "src": "screen6.webp",
+      "alt": "グループの整理とバックアップ設定",
+      "width": 975,
+      "height": 2110,
+      "fit": "contain"
+    }
+  ]
+}

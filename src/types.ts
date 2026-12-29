@@ -28,6 +28,7 @@ export interface WorkBase {
   title: string
   date: string
   cover: WorkImage
+  summary?: string
   description: string
   updatedAt?: string
   screenshots?: WorkImage[]

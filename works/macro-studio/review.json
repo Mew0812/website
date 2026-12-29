@@ -1,6 +1,14 @@
 {
   "checkedMedia": "285c23f3bc4d885dec7330ba0133696e94f6d2746b4692ff87a8545850e29618",
-  "companions": ["fitness","video-studio","block-studio","model-studio"],
+  "companions": [
+    "fitness",
+    "video-studio",
+    "block-studio",
+    "model-studio",
+    "todo",
+    "habit",
+    "diet"
+  ],
   "reviewOnly": [
     "A.webp",
     "C.webp",

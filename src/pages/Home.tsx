@@ -9,6 +9,12 @@ function Heading({ id, title }: { id: string; title: string }) {
   </div>
 }
 
+export function AllWorks() {
+  return <section className="home-section" id="all"><Heading id="all-title" title="すべての作品" />
+    <div className="work-grid">{works.map(work=><WorkCard key={work.id} work={work}/>)}</div>
+  </section>
+}
+
 export function Home({ motion }: { motion: boolean }) {
   return <>
     <Hero motion={motion} video={import.meta.env.VITE_HERO_VIDEO} />
@@ -27,6 +33,7 @@ export function Home({ motion }: { motion: boolean }) {
       <Heading id="latest-title" title="新着作品" />
       {works.every(work => work.sample) && <p className="section-note">表示中の作品はサンプルです</p>}
       <div className="work-grid">{works.slice(0, 6).map(work => <WorkCard key={work.id} work={work} />)}</div>
+      {works.length > 6 && <a className="button primary all-link" href="#/all">すべての作品を見る</a>}
     </section>}
   </>
 }

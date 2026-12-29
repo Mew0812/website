@@ -1,3 +1,4 @@
+import {appReview,ids} from './app-review.mjs'
 import {start} from './server.mjs'
 import {chromium,webkit} from 'playwright-core'
 import fs from 'node:fs'
@@ -6,8 +7,9 @@ import {execFileSync} from 'node:child_process'
 import sharp from 'sharp'
 
 const id=process.env.STUDIO_TEST_ID=String(Date.now())
-const review=process.argv.includes('--review')
-const out=review?'review.local/runs/'+new Date().toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).replace(' ','_').replaceAll(':','-')+'_JST_sections_'+id:'review.local/check-'+id
+const apps=process.argv.includes('--apps')
+const review=apps||process.argv.includes('--review')
+const out=review?'review.local/runs/'+new Date().toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).replace(' ','_').replaceAll(':','-')+(apps?'_JST_apps_':'_JST_sections_')+id:'review.local/check-'+id
 fs.mkdirSync(out,{recursive:true})
 console.log(out)
 const server=await start(true)
@@ -26,7 +28,7 @@ async function check(engine){
  const go=async page=>{await p.evaluate(h=>document.querySelector('iframe').contentWindow.location.hash='#/'+h,page);await wait(350)}
  const count=async n=>assert.equal(await f.locator('.category-card:visible').count(),n)
  const shot=async(name,node=p)=>{
-  if(!chrome)return
+  if(!chrome||apps&&['after-top','menu','header','category-edit','theme','icons','skills-edit','works-edit','all-categories'].includes(name))return
   await wait(420)
   const style=await p.addStyleTag({content:'#start{visibility:hidden!important}'})
   await node.screenshot({path:out+'/'+name+'.png',animations:'disabled'})
@@ -45,10 +47,16 @@ async function check(engine){
  }
  await p.goto(origin)
  await f.locator('.category-card[data-gone]').first().waitFor({state:'attached'})
- await count(5)
+ await count(6)
  await wait(900)
  await shot('after-top')
  await full('home-pc')
+ if(apps&&chrome){
+  const n=f.locator('#categories')
+  await n.evaluate(el=>el.querySelectorAll('img').forEach(i=>i.style.setProperty('filter','none','important')))
+  await shot('icons-before',n)
+  await n.evaluate(el=>el.querySelectorAll('img').forEach(i=>i.style.removeProperty('filter')))
+ }
  await shot('after-cat',f.locator('#categories'))
  assert.equal(await f.locator('#category-title').innerText(),'カテゴリー')
  await f.locator('.motion-switch').click()
@@ -66,7 +74,7 @@ async function check(engine){
  await shot('menu')
  await f.locator('.menu-switch').click()
  await p.setViewportSize({width:1440,height:940})
- for(const [page,total] of [['skills',7],['works',6],['games',0]]){
+ for(const [page,total] of [['skills',11],['works',9],['games',0]]){
   await go(page)
   assert.equal(await f.locator('.story').count(),total)
   await full(page)
@@ -76,6 +84,23 @@ async function check(engine){
    await go(page)
   }
  }
+ if(apps){
+  for(const [page,total] of [['all',8],['apps',4],['software',4]]){
+   await go(page)
+   assert.equal(await f.locator('.work-card').count(),total)
+   await full(page)
+  }
+  for(const id of ids){
+   await go('apps/'+id)
+   await f.locator('.detail-heading').waitFor()
+   assert.equal(await f.locator('video,.intro-player,.detail-heading a').count(),0)
+   await full(id+'-pc')
+   await p.setViewportSize({width:390,height:844})
+   await wait()
+   await full(id+'-mobile')
+   await p.setViewportSize({width:1440,height:940})
+  }
+ }
  for(const page of ['skills','works','games','']){
   await go(page)
   for(const width of [1920,1440,1024,768,430,390,375,320]){
@@ -83,7 +108,7 @@ async function check(engine){
    assert(await f.locator('html').evaluate(n=>n.scrollWidth<=innerWidth+1),engine.name()+width+page)
    if(!page)for(let i=3;i<=8;i++){
     await p.evaluate(n=>{
-     const next={}
+     const next={'auto:games':true}
      if(n===3)next['hide:category/works']=true
      if(n<=4)next['hide:category/skills']=true
      for(const id of ['games','art','movies'].slice(0,Math.max(0,n-5)))next['always:'+id]=true
@@ -117,7 +142,7 @@ async function check(engine){
  const select=p.locator('#body select')
  await select.first().selectOption('games')
  await shot('category-edit')
- await select.nth(1).selectOption('always')
+ await select.nth(1).selectOption('auto');await select.nth(1).selectOption('always')
  await p.locator('.swatch').nth(5).click()
  assert.equal(await f.locator('[data-theme=games]').first().evaluate(n=>n.style.getPropertyValue('--chip')),'#e7d9ff')
  await shot('theme')
@@ -162,9 +187,11 @@ try{
  for(const file of fs.readdirSync('dist/assets').filter(n=>n.endsWith('.js'))){
   const js=fs.readFileSync('dist/assets/'+file,'utf8')
   for(const item of catalog.filter(s=>s.publication==='draft'))assert(!js.includes(item.intro))
-  assert(!/studio.sqlite|My Fitness|Macro Studio|Video Studio|Block Studio|Model Studio/.test(js))
+  assert(!/studio.sqlite|MyTodo|Myhabit|MyDiet|My Fitness|Macro Studio|Video Studio|Block Studio|Model Studio/.test(js))
  }
  if(review){
+  if(apps)await appReview(out,catalog,execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim())
+  else {
   for(const name of ['games','skills','works'])fs.copyFileSync('public/media/studio/'+name+'.webp',out+'/'+name+'.webp')
   for(const part of ['cat','top']){
    const images=await Promise.all(['review.local/old-'+part+'.png',out+'/after-'+part+'.png'].map(src=>sharp(src).resize(1100).png().toBuffer({resolveWithObject:true})))
@@ -174,5 +201,6 @@ try{
   const copy=catalog.map(s=>'### '+s.title+'\n\n'+[s.classification,s.period,s.intro,s.action,s.result,s.tools].filter(Boolean).join('\n\n')).join('\n\n')
   fs.writeFileSync(out+'/review.md','# カテゴリーと編集の確認\n\n'+commit+'\n\n'+fs.readFileSync('scripts/review-summary.txt','utf8')+'\n\n比較画像は左が変更前、右が変更後です。\n\n## 掲載候補（下書き）\n\n'+copy)
   fs.writeFileSync(out+'/READY.txt',commit+' OK')
+  }
  }
 }finally{server.close()}

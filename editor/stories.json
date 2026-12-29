@@ -16,11 +16,14 @@
     "id": "mobile",
     "title": "アプリ・Webサービス開発",
     "intro": "スマホで記録し、後から変化を振り返れるアプリを作ります。",
-    "action": "入力画面の設計、端末内への保存、推移のグラフ表示",
+    "action": "タスクや食事の入力、端末内への保存、習慣や運動記録のグラフ表示",
     "tools": "React・TypeScript・IndexedDB・PWA",
     "icon": "apps",
     "links": [
-      "fitness"
+      "fitness",
+      "todo",
+      "habit",
+      "diet"
     ],
     "page": "skills",
     "publication": "draft"
@@ -33,16 +36,17 @@
     "tools": "C#・WPF・SQLite・Python",
     "icon": "software",
     "links": [
+      "macro-studio",
       "video-studio",
       "block-studio",
-      "macro-studio"
+      "model-studio"
     ],
     "page": "skills",
     "publication": "draft"
   },
   {
     "id": "auto",
-    "title": "作業の自動化",
+    "title": "業務効率化・自動化",
     "intro": "繰り返すマウスやキーの操作を記録し、再利用できるようにします。",
     "action": "操作の編集と再生、画面の状態に応じた条件分岐",
     "tools": "Python・Windows API",
@@ -68,10 +72,10 @@
   },
   {
     "id": "image",
-    "title": "画像認識",
-    "intro": "画面内の目印を見つけて、操作のタイミングを決めます。",
-    "action": "登録した画像との照合、ボタンが現れるまでの待機",
-    "tools": "OpenCV・NumPy",
+    "title": "画像認識・文字認識",
+    "intro": "画面上の目印を探したり、画像内の文字を読み取って確認しやすい形に整えます。",
+    "action": "画面の照合と待機、文字の読み取り、認識候補の確認・修正",
+    "tools": "Python・OpenCV・Tesseract・ONNX Runtime",
     "icon": "art",
     "links": [
       "macro-studio"
@@ -80,10 +84,23 @@
     "publication": "draft"
   },
   {
+    "id": "visual",
+    "title": "AI画像生成",
+    "intro": "作品の雰囲気に合わせて背景や小物を作ります。",
+    "action": "配色と構図の指定、実際のアプリ画面との合成、Web向けの軽量化",
+    "tools": "ChatGPT・Sharp・Playwright",
+    "icon": "art",
+    "links": [
+      "studio"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
     "id": "model",
-    "title": "3Dモデル制作の支援",
-    "intro": "画像からモデル生成を依頼する工程を整理するツールを開発中です。",
-    "action": "画像管理、生成サービスとの連携、処理状況の保存",
+    "title": "AIを活用した3Dモデル制作",
+    "intro": "画像から3Dモデルを生成するサービスと、PC上での素材管理をつなぎます。",
+    "action": "生成待ち画像の整理、承認後の生成依頼、進捗確認と完成モデルの保存",
     "tools": "C#・Meshy API・Blender・Python",
     "icon": "software",
     "links": [
@@ -93,11 +110,47 @@
     "publication": "draft"
   },
   {
+    "id": "game",
+    "title": "3Dゲーム開発",
+    "intro": "立体の空間に家具や植物を配置し、時間帯による光の変化を表現します。",
+    "action": "3D素材の配置と軽量化、奥行きの判定、窓や街灯の点灯制御",
+    "tools": "Unity・C#",
+    "icon": "games",
+    "links": [],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "sheet",
+    "title": "スプレッドシートの自動化",
+    "intro": "表で管理する情報を読み込み、繰り返しの入力や確認に使えるようにします。",
+    "action": "辞書データの取得、空欄や重複の整理、読み取り結果との照合",
+    "tools": "Python・Google Sheets API",
+    "icon": "skills",
+    "links": [],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
+    "id": "api",
+    "title": "外部サービス・API連携",
+    "intro": "端末内のデータと外部サービスを必要なときに連携します。",
+    "action": "生成処理の依頼と進捗取得、任意のクラウドバックアップ",
+    "tools": "Meshy API・Supabase",
+    "icon": "software",
+    "links": [
+      "model-studio",
+      "fitness"
+    ],
+    "page": "skills",
+    "publication": "draft"
+  },
+  {
     "id": "macro-studio",
     "title": "繰り返し操作の自動化",
     "period": "2026年11月",
     "intro": "同じ入力を何度も手動で繰り返す必要がありました。",
-    "action": "マウスとキーの操作を記録し、後から手順を編集できるソフトを制作。",
+    "action": "マウスとキーの操作を記録・編集し、画像の照合や条件分岐を組み合わせて再生できるソフトを制作。",
     "result": "画面の変化を待ってから、登録した操作を再生できます。",
     "tools": "Python・OpenCV",
     "icon": "skills",
@@ -113,8 +166,8 @@
     "title": "PCの動画管理とスマートフォン連携",
     "period": "2026年12月",
     "intro": "保存先が異なる動画を探し、別の端末で続きを見る手間がありました。",
-    "action": "動画情報と再生位置を管理し、同じネットワーク内で配信する仕組みを実装。",
-    "result": "PCで見ていた動画の続きをiPhoneでも楽しめます。",
+    "action": "PCで配信を開始し、同じLANのiPhoneからQRコードを読み取り、PC側で接続を承認する仕組みを実装。",
+    "result": "PCとSafariでそれぞれ再生でき、履歴・お気に入り・再開位置は共通のデータベースに保存されます。",
     "tools": "C#・SQLite・FFmpeg",
     "icon": "movies",
     "links": [
@@ -129,8 +182,8 @@
     "title": "サイトとアプリの利用時間管理",
     "period": "2026年12月",
     "intro": "作業中につい開くサイトやゲームの利用時間を区切りたいと考えました。",
-    "action": "ブラウザー拡張とWindowsサービスを組み合わせて利用状況を計測。",
-    "result": "対象ごとに利用時間と休憩のルールを設定できます。",
+    "action": "Windowsサービスがhostsファイルを更新してサイトへのアクセスを制限。時間計測には許可したChrome・Edge拡張を使います。",
+    "result": "対象サイトやアプリごとに利用ルールを設定できます。拡張による計測は対応ブラウザーの前面タブが対象です。",
     "tools": "C#・WPF・Windowsサービス",
     "icon": "software",
     "links": [
@@ -145,8 +198,8 @@
     "title": "3Dモデルの生成工程を整理",
     "period": "2026年12月",
     "intro": "元画像と生成依頼の進み具合をまとめて追う必要があります。",
-    "action": "画像の登録と生成依頼、処理状態の保存を一つの画面から扱えるように開発中です。",
-    "result": "依頼の進捗を一覧で確認する仕組みを実装しました。掲載例は模擬データです。",
+    "action": "生成待ちフォルダの画像を候補に登録し、承認した画像だけをMeshy APIに送って3Dモデルの生成を依頼する仕組みを実装。",
+    "result": "処理中と保存完了を区別し、完成モデルを管理できます。掲載画面は模擬データです。",
     "tools": "C#・SQLite・Meshy API",
     "icon": "art",
     "links": [
@@ -161,7 +214,7 @@
     "title": "筋トレ記録のデジタル化",
     "period": "2026年11月",
     "intro": "トレーニング中に前回の重量や回数をすぐ確認したい場面があります。",
-    "action": "スマホで種目を選び、セットごとに記録を残せるアプリを制作。",
+    "action": "スマホから種目ごとに重量・回数・セット数を入力。同じ日の同じ種目を再保存すると、その日の記録を更新します。",
     "result": "前回の内容を参考に負荷を決め、推移をグラフで振り返れます。",
     "tools": "React・IndexedDB",
     "icon": "apps",
@@ -187,5 +240,53 @@
     "classification": "個人開発",
     "page": "works",
     "publication": "draft"
+  },
+  {
+    "id": "todo",
+    "title": "予定と毎日の用事を整理",
+    "intro": "今日取り組むことと先の予定を見分けたい。",
+    "action": "日付や重要度を設定し、今日・明日以降・将来に分けて表示。",
+    "result": "取り組む順番を保ちながら、重要なタスクに印を付けられます。",
+    "page": "works",
+    "classification": "個人開発",
+    "publication": "draft",
+    "period": "2026年11月",
+    "icon": "apps",
+    "links": [
+      "todo"
+    ],
+    "tools": "React・TypeScript・Vite・IndexedDB・Zod・PWA"
+  },
+  {
+    "id": "habit",
+    "title": "毎日の習慣を振り返る",
+    "intro": "続けたいことの実施状況をまとめて確認したい。",
+    "action": "習慣ごとに頻度を決め、クリアとスキップを記録。",
+    "result": "直近30日間の実施率と連続クリア回数を振り返れます。",
+    "page": "works",
+    "classification": "個人開発",
+    "publication": "draft",
+    "period": "2026年11月",
+    "icon": "apps",
+    "links": [
+      "habit"
+    ],
+    "tools": "React・TypeScript・Vite・IndexedDB・PWA"
+  },
+  {
+    "id": "diet",
+    "title": "食事記録の入力を簡単に",
+    "intro": "同じ食品の量や栄養情報を毎回入力するのが手間でした。",
+    "action": "食品とよく使う組み合わせをセットとして登録できるようにしました。",
+    "result": "セットをまとめて追加し、その日の合計を確認できます。",
+    "page": "works",
+    "classification": "個人開発",
+    "publication": "draft",
+    "period": "2026年11月",
+    "icon": "apps",
+    "links": [
+      "diet"
+    ],
+    "tools": "React・TypeScript・Vite・IndexedDB・Dexie・Tailwind CSS・PWA"
   }
 ]

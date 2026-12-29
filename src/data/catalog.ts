@@ -43,7 +43,7 @@ export interface Story {
 declare const __STORIES__: Story[]
 export const stories: Story[] = typeof __STORIES__ === 'undefined' ? [] : __STORIES__
 export const visibleSections = sections.filter(
-  (section) => section.id === 'about' || stories.some(s=>s.page===section.id) || works.some((work) => work.category === section.id),
+  (section) => section.id === 'about' || section.id === 'games' || stories.some(s=>s.page===section.id) || works.some((work) => work.category === section.id),
 )
 
 export function media(src: string) {

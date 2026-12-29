@@ -48,7 +48,8 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
       <h2>紹介動画</h2>
       <MoviePlayer intro title={work.title + 'の紹介動画'} cover={work.cover} video={work.introVideo} />
     </section>)
-  const purpose = (work.purpose && <section className="detail-section"><h2>制作目的</h2>{desktop ? <Notes text={work.purpose}/> : <p>{work.purpose}</p>}</section>)
+  const mobile = work.category==='apps' && !work.introVideo
+  const purpose = (work.purpose && <section className="detail-section"><h2>{mobile?'開発のきっかけ':'制作目的'}</h2>{desktop ? <Notes text={work.purpose}/> : <p>{work.purpose}</p>}</section>)
   return <article className="detail" data-accent={desktop ? work.theme ?? "lavender" : undefined} data-theme={work.category}>
     <nav aria-label="パンくずリスト" className="breadcrumbs"><a className="back-list" href={back}>一覧に戻る</a><a href="#/">ホーム</a>
       <span aria-hidden="true">/</span><a href={'#/' + work.category}>{category?.name}</a></nav>
@@ -80,7 +81,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
         ? <MoviePlayer title={work.title} cover={work.cover} video={work.video} />
         : <ImageViewer images={[work.cover]} />}
     </div>
-    {desktop ? video : purpose}
+    {desktop ? video : !mobile && purpose}
     {!!work.features?.length && <section className="detail-section">
       <h2>{work.category==='games'?'ゲームの特徴':'主な機能'}</h2><ul className={desktop ? 'software-features' : undefined}>{work.features.map((feature, index) => {
         const [name, detail, more] = feature.split('｜')
@@ -97,7 +98,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
       </div>
     </section>}
     {work.category==='games' && work.instructions && <section className="detail-section"><h2>遊び方</h2><p>{work.instructions}</p></section>}
-    {desktop ? purpose : video}
+    {desktop||mobile ? purpose : video}
     {work.highlights && <section className="detail-section"><h2>工夫した点</h2>{desktop ? <Notes text={work.highlights}/> : <p>{work.highlights}</p>}</section>}
     {!!work.tools?.length && <section className="detail-section">
       <h2>{toolLabels[work.category]}</h2>

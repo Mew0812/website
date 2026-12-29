@@ -24,6 +24,9 @@ async function run(){
      await check('.work-card')
      const sorted=entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
      assert.deepEqual(await p.locator('.work-card h3').allTextContents(),sorted.slice(0,6).map(w=>w.title))
+     await p.locator('.all-link').click()
+     await check('#all')
+     assert.equal(await p.locator('.work-card').count(),8)
      for(const w of sorted){
       await p.goto(url+'#/'+w.category)
       await check('.page-banner')
@@ -38,8 +41,11 @@ async function run(){
       }
       assert.equal(await p.locator('video,.intro-player,.detail-heading a').count(),0)
       assert.equal(await p.locator('.detail-section h2').first().textContent(),'主な機能')
+      if(w.category==='apps')assert.equal(await p.locator('.detail-section p time').count(),w.history?.length??0)
+      else {
       if(w.history.length>3)await p.locator('.detail-section summary').last().click()
       assert.equal(await p.locator('.release:visible').count(),w.history.length)
+      }
       const zoom=p.locator('.screenshots .zoom-image')
       await zoom.evaluate(el=>{for(const type of ['touchstart','touchend']){const e=new Event(type,{bubbles:true});e.touches=[{clientX:300,clientY:10}];e.changedTouches=[{clientX:20,clientY:5}];el.dispatchEvent(e)}})
       await p.waitForFunction(()=>document.querySelector('.screenshots .gallery-controls span').textContent.startsWith('2 '))

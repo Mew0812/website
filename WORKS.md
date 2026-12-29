@@ -73,3 +73,13 @@ editor/api.js が通信、server.mjs がループバック限定の配信とリ�
 - 本番ビルドは publishedStories で publication が published の行だけを組み込みます。関連作品は表示先の作品カタログから解決します。下書きデータ、編集履歴、アップロードしたファイルを public にコピーしないでください。手動追加した項目は承認時に内容と画像を確認し、固定IDを維持して採用データへ移します。
 - 編集側の差分は従来の版管理DBを使用します。追加、削除フラグ、分類、関連先、テーマの2色、表示設定を保存し、元の文章・画像を残します。分類が複数ある場合だけ絞り込みが表示されます。
 - 静止画比較は変更作業前のトップとカテゴリーを review.local/old-top.png と old-cat.png に用意し、テスト成功後に npm run review -- --sections を実行します。今回の比較元は 55d66cb です。
+
+## スマートフォンアプリ静止画アダプター
+
+対象IDは todo / habit / diet。開発フォルダーはこのプロジェクトと同じ親フォルダーに置き、各アプリ側の依存関係が準備済みの状態で実行します。撮影時にソフトの再インストールや環境変数の読み込みは不要です。
+
+1. npm run work:update -- todo でGitの変更候補と作業ツリーの状態を確認します。未コミット変更もある場合は実際のソースを読み、公開できる事実だけを選びます。制作日は初回コミット日、更新日は確認済みのコミットを基準としています。パッケージ版が不明な場合は省略します。
+2. npm run work:capture -- todo で新しい候補を作ります。capture.json の steps と screens が対応し、先頭のコロンは画面テキスト、それ以外はボタン名です。scripts/mobile の seed.js で架空データを生成し、アプリの画面をメモリ上でビルドします。WebKitの一時コンテキストでサービスワーカーと外部接続を遮断します。原寸PNGは review.local の候補にのみ残します。
+3. 画像の内容、正式名称、重要な機能の変更、機密情報の有無を確認し、npm run work:adopt -- todo v番号 で新しい版にコピーします。work.json の edition、cover、screenshots、review.json の reviewOnly と確認済みの checkedMedia を目視確認後に更新します。採用済みフォルダーや手動差分は上書きしません。summary は一覧専用の短文です。
+4. npm run work:validate -- todo、npm run test:stills、npm run test:editor と npm run test:sections で検証します。編集サーバーを再起動して差分を確認します。再実行時は既存IDを使い、companions に同じIDを重ねません。
+5. コミット後に npm run review -- --apps を使います。比較元は 99d8ed8 の実績文と、補正を無効化した同一レイアウトのアイコンです。撮影対象を増やすときは editor/app-review.mjs の対象と件数テストも見直します。非公開の原本、ソース、DB、認証情報は共有しません。

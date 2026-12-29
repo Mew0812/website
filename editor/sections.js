@@ -33,13 +33,13 @@ export function configure(ui){
   const name=names[id]
   const flag='hide:'+key,force='always:'+id
   labels.set(force,name+' 常に表示')
-  select(area,{auto:'自動表示',always:'常に表示',off:'非表示'},doc[flag]?'off':doc[force]||id==='about'&&!doc['auto:about']?'always':'auto',v=>{
+  select(area,{auto:'自動表示',always:'常に表示',off:'非表示'},doc[flag]?'off':doc[force]||['about','games'].includes(id)&&!doc['auto:'+id]?'always':'auto',v=>{
    const next={...ui.doc}
    delete next[flag];delete next[force]
-   if(id==='about')delete next['auto:about']
+   delete next['auto:'+id]
    if(v==='off')next[flag]=true
    if(v==='always')next[force]=true
-   if(v==='auto'&&id==='about')next['auto:about']=true
+   if(v==='auto'&&['about','games'].includes(id))next['auto:'+id]=true
    ui.record(next,name+' 表示設定')
   })
   button('ページを開いて編集',()=>{ui.close();ui.$('site').contentWindow.location.hash='#/'+id},area)
@@ -102,7 +102,7 @@ export function decorate(d,ui,field,photo,group,hide){
  const all=s=>[...d.querySelectorAll(s)]
  const page=d.location.hash.slice(2).split('/')[0]
  const entries=stories(ui)
- const visible=id=>!doc['hide:category/'+id]&&(id==='about'||doc['always:'+id]||
+ const visible=id=>!doc['hide:category/'+id]&&(id==='about'||(id==='games'&&!doc['auto:games'])||doc['always:'+id]||
   ui.entries.some(w=>w.category===id&&!doc['hide:work/'+w.id])||entries.some(s=>s.page===id&&!doc['hide:'+id+'/'+s.id]))
  for(const n of all('[data-theme]')){
   for(const part of ['chip','tint'])n.style.setProperty('--'+part,doc[part+':'+n.dataset.theme]||'')

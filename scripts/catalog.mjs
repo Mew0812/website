@@ -34,7 +34,7 @@ function collect(draftId){
     const policyPath=path.join(root,id,'review.json')
     const policy=fs.existsSync(policyPath)?JSON.parse(fs.readFileSync(policyPath,'utf8')):{}
     assert(w.title===w.title.trim() && !/[{}]/.test(w.title), id+' 正式名称を確認')
-    const copy=[w.tagline,w.description,w.purpose,w.highlights,...w.features||[],...w.history?.map(h=>h.text)||[],
+    const copy=[w.tagline,w.summary,w.description,w.purpose,w.highlights,...w.features||[],...w.history?.map(h=>h.text)||[],
       w.cover.alt,...w.screenshots?.map(i=>i.alt)||[]].join('\n').replaceAll('{title}','')
     for(const alias of [w.title,...policy.aliases||[]]){
       assert(!copy.toLowerCase().includes(alias.toLowerCase()),id+' 名称は {title} を使用してください')
@@ -42,7 +42,7 @@ function collect(draftId){
     const sensitive=/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:users[\\/]|\/home\/)|(?:api[_-]?key|password|access_token|bearer |supabase\.co|eyJ[\w-]{24})|0[789]0-?\d{4}-?\d{4}/i
     assert(!sensitive.test(JSON.stringify(w)),id+' 個人情報・認証情報の疑い')
     const expand=text=>text?.replaceAll('{title}',()=>w.title)
-    for(const field of ['description','tagline','purpose','highlights'])w[field]=expand(w[field])
+    for(const field of ['description','summary','tagline','purpose','highlights'])w[field]=expand(w[field])
     w.features=w.features?.map(expand)
     for(const h of w.history||[])h.text=expand(h.text)
     const digest=createHash('sha256').update(w.title)

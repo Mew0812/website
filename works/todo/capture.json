@@ -1,0 +1,33 @@
+{
+  "adapter": "mobile",
+  "source": "MyTodo",
+  "revision": "af0a9eb",
+  "stills": true,
+  "screens": [
+    "screen1",
+    "screen2",
+    "screen3",
+    "screen4",
+    "screen5",
+    "screen6"
+  ],
+  "steps": [
+    [],
+    [
+      "明日以降"
+    ],
+    [
+      "将来"
+    ],
+    [
+      "タスクを追加"
+    ],
+    [
+      ":資料を作成する"
+    ],
+    [
+      "設定"
+    ]
+  ],
+  "second": 4
+}

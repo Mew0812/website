@@ -8,6 +8,12 @@ export function CategoryPage({ id }: { id: string }) {
   if (!section) return <MissingPage />
   const cards = stories.filter(s=>s.page===id)
   const items = works.filter((work) => work.category === id)
+  if(id==='games'&&!items.length)return <section className="game-soon page-banner" data-theme="games">
+    <div className="float-game"><StudioIcon id="games"/><span aria-hidden="true">✦</span><span aria-hidden="true">✧</span></div>
+    <h1>{section.name}</h1><h2>ただいま制作中です</h2>
+    <p>遊び心のあるゲームを制作しています。<br/>公開までもう少しお待ちください。</p>
+    <a className="button primary" href="#/">ホームへ戻る</a>
+  </section>
   return <>
     <div className="page-banner" data-theme={section.id}>
       <StudioIcon id={section.id} />

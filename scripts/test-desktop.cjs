@@ -39,7 +39,7 @@ async function run(){
           const link='.work-card a[href="#/'+work.category+'/'+work.id+'"]'
           await p.goto(url)
           await layout(link)
-          assert.equal(await p.locator('.category-card').count(),new Set(entries.map(w=>w.category)).size+1)
+          assert.equal(await p.locator('.category-card').count(),new Set(['games',...entries.map(w=>w.category)]).size+1)
           await p.locator('.category-card[data-theme="software"]').tap()
           await layout('.page-banner')
           await p.locator(link).tap()
@@ -86,6 +86,8 @@ async function run(){
           }
           await p.locator('.breadcrumbs a[href="#/"]').click()
           await layout('.hero')
+          await p.locator('.category-card[data-theme="apps"]').tap()
+          await layout('.page-banner[data-theme="apps"]')
           await p.locator('.work-card a[href="#/apps/fitness"]').tap()
           await layout('.detail-heading')
           assert.equal(await p.locator('h1').textContent(),'My Fitness')

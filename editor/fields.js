@@ -72,7 +72,8 @@ export function bind(d,ui,field,photo,group,hide){
  if(banner){
   text('.eyebrow',page==='about'?'about/eyebrow':'category/'+page+'/label','カテゴリーの見出し',false,banner)
   text('h1',page==='about'?'brand':'category/'+page+'/title','ページ名',false,banner)
-  text('p:last-child','category/'+page+'/intro','ページの紹介',true,banner)
+  text('h2','category/'+page+'/message','準備中の見出し',false,banner)
+  text('p:last-of-type','category/'+page+'/intro','ページの紹介',true,banner)
  }
  if(page==='about'){
   text('.detail > p','about/profile','自己紹介',true)
@@ -85,6 +86,8 @@ export function bind(d,ui,field,photo,group,hide){
    for(const item of items)field(item,k+'/'+item.dataset.slot,'プロフィール項目')
   }
  }
+ mixed(one('#all-title'),'heading/all','全作品の見出し')
+ text('.all-link','allButton','全作品のボタン')
  for(const container of all('.work-grid,.masonry')){
   const cards=all(':scope > .work-card',container)
   for(const n of cards){
@@ -111,6 +114,7 @@ export function bind(d,ui,field,photo,group,hide){
  decorate(d,ui,field,photo,group,hide)
  if(!work)return
  const head=one('.detail-heading')
+ for(const [i,n] of all('.detail-heading time').entries())field(n,id+'/time'+i,'日付')
  text('h1',id+'/title',work.title+' 作品名',false,head)
  text('.tagline',id+'/tagline','キャッチコピー')
  text('.detail-heading > p',id+'/intro','概要',true)
@@ -118,8 +122,8 @@ export function bind(d,ui,field,photo,group,hide){
  hide(one('.work-meta > time',head),id+'/date','制作日')
  hide(one('.work-meta time',head)?.parentElement.querySelector('span:has(time)'),id+'/update','更新日')
  for(const item of all('.work-meta:nth-last-of-type(1) span:not(.sample)',head)){
-  const k=item.classList.contains('tag')?'status':item.textContent.startsWith('バージョン ')?'version':'devices'
-  if(k==='devices')field(item,id+'/devices','対応環境')
+  const k=item.classList.contains('tag')?'status':(item.dataset.field?.endsWith('/version')||item.textContent.startsWith('バージョン '))?'version':'devices'
+  field(item,id+'/'+k,({version:'バージョン',devices:'対応環境',status:'開発状況'})[k])
   hide(item,id+'/'+k,({version:'バージョン',devices:'対応環境',status:'開発状況'})[k])
  }
  for(const n of all('.work-intro img'))photo(n,id+'/cover',work.title+' サムネイル')
@@ -128,7 +132,7 @@ export function bind(d,ui,field,photo,group,hide){
  for(const n of sections){
   const h=one('h2',n)
   n.dataset.slot??=one('.screenshots',n)?'screens':one('.work-grid',n)?'related':one('.player',n)?'video':
-   ({'主な機能':'features','ゲームの特徴':'features','遊び方':'instructions','制作目的':'purpose','工夫した点':'ideas','更新履歴':'history'})[h.textContent]||'tools'
+   ({'主な機能':'features','ゲームの特徴':'features','遊び方':'instructions','開発のきっかけ':'purpose','制作目的':'purpose','工夫した点':'ideas','更新履歴':'history'})[h.textContent]||'tools'
   const k=id+'/'+n.dataset.slot
   field(h,'common/'+page+'/'+n.dataset.slot,'共通見出し '+h.textContent)
   const items=all(':scope > ul > li,:scope > .software-notes > div',n)

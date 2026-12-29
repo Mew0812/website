@@ -1,0 +1,37 @@
+{
+  "adapter": "mobile",
+  "source": "MyDiet",
+  "revision": "000b040",
+  "stills": true,
+  "screens": [
+    "screen1",
+    "screen2",
+    "screen3",
+    "screen4",
+    "screen5",
+    "screen6"
+  ],
+  "steps": [
+    [],
+    [
+      "分析"
+    ],
+    [
+      "食品"
+    ],
+    [
+      "食品",
+      "セット"
+    ],
+    [
+      "食品",
+      "食品を新規作成"
+    ],
+    [
+      "食品",
+      "セット",
+      "食品セットを新規作成"
+    ]
+  ],
+  "second": 1
+}
