@@ -57,7 +57,7 @@ async function capture(source,out,config,work){
    await p.screenshot({path:file+'.png',animations:'disabled'})
    await sharp(file+'.png').resize(975).webp({quality:92}).toFile(file+'.webp')
   }
-  await require('./compose.cjs')(b,id,out,config)
+  if(!config.keepCover)await require('./compose.cjs')(b,id,out,config)
  }finally{await b.close()}
 }
 module.exports=capture

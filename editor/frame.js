@@ -161,6 +161,19 @@ export function connect(win,ui){
   const marks=value.marks.map(m=>({...m,a:adjust(m.a),b:adjust(m.b)})).filter(m=>m.a<m.b)
   ui.change(key,{text,marks},group,true)
  }
+ function revealCaret(){
+  if(!active||composing)return
+  const selection=win.getSelection()
+  if(!selection?.isCollapsed||!selection.rangeCount)return
+  const rect=selection.getRangeAt(0).getBoundingClientRect()
+  const line=rect.height?rect:active.n.getBoundingClientRect()
+  const dock=ui.$('dock')
+  const bounds=dock.getBoundingClientRect()
+  const top=dock.classList.contains('up')?bounds.bottom+14:85
+  const bottom=dock.classList.contains('up')?win.innerHeight-16:bounds.top-16
+  if(line.bottom>bottom||line.top<top)win.scrollBy({top:line.bottom>bottom?line.bottom-bottom:line.top-top,behavior:'instant'})
+ }
+ for(const event of ['input','focusin','compositionend','keyup'])d.addEventListener(event,()=>win.requestAnimationFrame(revealCaret))
  d.addEventListener('focusin',e=>{
   const n=e.target.closest('[data-field]')
   if(!ui.editing||!n)return

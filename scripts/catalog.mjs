@@ -33,6 +33,7 @@ function collect(draftId){
     assert(/^[a-z0-9-]+$/.test(w.edition))
     const policyPath=path.join(root,id,'review.json')
     const policy=fs.existsSync(policyPath)?JSON.parse(fs.readFileSync(policyPath,'utf8')):{}
+    if(policy.lockedCover)assert.equal(w.cover.src,policy.lockedCover,id+' 正式採用済みサムネイルの変更を検出')
     assert(w.title===w.title.trim() && !/[{}]/.test(w.title), id+' 正式名称を確認')
     const copy=[w.tagline,w.summary,w.description,w.purpose,w.highlights,...w.features||[],...w.history?.map(h=>h.text)||[],
       w.cover.alt,...w.screenshots?.map(i=>i.alt)||[]].join('\n').replaceAll('{title}','')
@@ -84,7 +85,7 @@ function collect(draftId){
 export function publishedStories(){
   const file=path.resolve('editor/stories.json')
   if(!fs.existsSync(file))return []
-  return JSON.parse(fs.readFileSync(file,'utf8')).filter(s=>s.publication==='published')
+  return JSON.parse(fs.readFileSync(file,'utf8')).filter(s=>s.page!=='works'&&s.publication==='published')
 }
 
 function portfolio(draftId){

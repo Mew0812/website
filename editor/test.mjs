@@ -197,28 +197,31 @@ async function scenario(){
  assert.deepEqual(await p.evaluate(()=>studio.doc['pic:model-studio/cover']),saved['pic:model-studio/cover'])
  assert.equal(await f.locator('.work-card h3').first().textContent(),'Block Studio')
  await navigate('#/apps')
- await f.locator('.work-card a[href="#/apps/todo"] img').click()
+ await f.locator('.work-card a[href="#/apps/diet"] img').click()
  await hit('画像ライブラリ・候補')
  await p.locator('#body select').first().selectOption({label:'候補'})
- await p.locator('.tiles button').filter({hasText:'My Todo　A.webp'}).click()
+ await p.locator('.tiles button').filter({hasText:'My Diet　B.webp'}).click()
  await hit('この画像を使う');await hit('変更を反映')
- await p.waitForFunction(()=>studio.doc['pic:todo/cover']?.selected.endsWith('A.webp'))
+ await p.waitForFunction(()=>studio.doc['pic:diet/cover']?.selected.endsWith('B.webp'))
  await p.evaluate(()=>studio.record({...studio.doc,
-   'text:todo/short':{text:'テスト専用の説明',marks:[]},'order:cards/apps':['todo','diet','fitness','habit'],
+   'text:habit/short':{text:'',marks:[]},'text:skills/mobile/intro':{text:'検証用の説明',marks:[]},'text:about/name':{text:'保存試験',marks:[]},'pic:category/apps':{src:'/icons/A/apps.webp',alt:''},'text:todo/short':{text:'テスト専用の説明',marks:[]},'order:cards/apps':['todo','diet','fitness','habit'],
    'sort:apps':'manual','links:skills/mobile':['todo','diet'],'hide:works/habit':true,'chip:apps':'#ffdaea'
  },'更新時の維持を確認'))
  await p.click('#save');await waitSave()
  const mobile=await p.evaluate(()=>studio.doc)
- for(const id of ['todo','habit','diet'])execFileSync(process.execPath,['scripts/work.cjs','update',id],{windowsHide:true})
+ for(const id of ['todo','habit','diet','fitness','macro-studio','video-studio','block-studio','model-studio'])execFileSync(process.execPath,['scripts/work.cjs','update',id],{windowsHide:true})
  await browser.close()
  await new Promise(ok=>server.close(ok))
  server=await start(true)
  await launch(chromium)
  assert.deepEqual(await p.evaluate(()=>studio.doc),mobile)
+ await navigate('#/works');await f.locator('.game-soon').waitFor()
  await navigate('#/apps')
  assert.equal(await f.locator('.work-card').count(),4)
  assert.equal(await f.locator('.work-card h3').first().textContent(),'My Todo')
- assert.equal(await f.locator('.work-card img').first().getAttribute('src'),mobile['pic:todo/cover'].src)
+ await f.locator('.work-card[data-slot=diet] img[data-picture]').waitFor()
+ assert.equal(await f.locator('.work-card[data-slot=habit] .work-copy p').textContent(),'')
+ assert.equal(await f.locator('.work-card a[href="#/apps/diet"] img').getAttribute('src'),mobile['pic:diet/cover'].src)
  await navigate('#/');await edit()
  console.log('generated candidate refresh kept manual title, thumbnail, order OK')
  await p.route('**/api/save',r=>r.abort())
@@ -243,7 +246,7 @@ async function scenario(){
 async function regression(engine){
  await launch(engine)
  await edit()
- for(const width of [320,375,390,430,768,1024,1440,1920]){
+ for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
   await p.setViewportSize({width,height:900})
   await p.waitForTimeout(90)
   assert(await f.locator('html').evaluate(n=>n.scrollWidth<=innerWidth+2),engine.name()+width)
@@ -278,7 +281,7 @@ async function regression(engine){
    await p.waitForFunction(()=>document.querySelector('iframe').contentDocument.querySelector('video')?.currentTime>0)
   }
  }
- console.log(engine.name(),'8 widths, 8 galleries and existing videos OK')
+ console.log(engine.name(),'9 widths, 8 galleries and existing videos OK')
  await browser.close()
 }
 try{

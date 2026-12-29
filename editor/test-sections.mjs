@@ -74,10 +74,11 @@ async function check(engine){
  await shot('menu')
  await f.locator('.menu-switch').click()
  await p.setViewportSize({width:1440,height:940})
- for(const [page,total] of [['skills',11],['works',9],['games',0]]){
+ for(const [page,total] of [['skills',11],['works',0],['games',0]]){
   await go(page)
   assert.equal(await f.locator('.story').count(),total)
   await full(page)
+  if(page==='works')assert.equal(await f.locator('.game-soon h2').innerText(),'ただいま準備中です')
   if(total){
    await f.locator('.story-link[data-work="macro-studio"]').first().click()
    await f.locator('.detail-heading').waitFor()
@@ -103,13 +104,13 @@ async function check(engine){
  }
  for(const page of ['skills','works','games','']){
   await go(page)
-  for(const width of [1920,1440,1024,768,430,390,375,320]){
+  for(const width of [1920,1440,1280,1024,768,430,390,375,320]){
    await p.setViewportSize({width,height:900});await wait(55)
    assert(await f.locator('html').evaluate(n=>n.scrollWidth<=innerWidth+1),engine.name()+width+page)
    if(!page)for(let i=3;i<=8;i++){
     await p.evaluate(n=>{
      const next={'auto:games':true}
-     if(n===3)next['hide:category/works']=true
+     if(n===3)next['hide:category/software']=true
      if(n<=4)next['hide:category/skills']=true
      for(const id of ['games','art','movies'].slice(0,Math.max(0,n-5)))next['always:'+id]=true
      studio.record(next,'表示数の確認')
@@ -161,16 +162,25 @@ async function check(engine){
  for(const page of ['skills','works']){
   await go(page)
   const title=f.locator('.story h2').first()
-  await title.click()
+  if(page==='skills')await title.click();else await f.locator('.game-soon').waitFor()
   await p.click('#sections')
   await shot(page+'-edit')
   const size=await f.locator('.story').count()
   await p.locator('#body .primary').click()
   await f.locator('.story').nth(size).waitFor()
   await f.locator('.story h2').last().fill('複製環境の項目');await p.keyboard.press('Control+Enter')
+  if(page==='works'){
+   await p.click('#sections')
+   await p.locator('#body section').last().getByText('非表示',{exact:true}).click()
+   await f.locator('.game-soon').waitFor()
+   await p.click('#sections')
+   await p.locator('#body section').last().getByText('再表示',{exact:true}).click()
+   await f.locator('.story').first().waitFor()
+  }
   await p.click('#sections')
   await p.getByRole('button',{name:'削除',exact:true}).last().click()
   await f.locator('.story').nth(size).waitFor({state:'detached'})
+  if(page==='works')await f.locator('.game-soon').waitFor()
   await p.click('#sections')
   await p.getByRole('button',{name:'復元',exact:true}).last().click()
   await f.locator('.story').nth(size).waitFor()
@@ -178,7 +188,7 @@ async function check(engine){
  }
  await p.evaluate(()=>studio.record({},'試験の終了'))
  await p.waitForFunction(()=>document.querySelector('#status').textContent==='保存済み')
- console.log(engine.name(),'8 widths, 3-8 cards, menus, links, colors, icons, add/delete/restore OK')
+ console.log(engine.name(),'9 widths, 3-8 cards, menus, links, colors, icons, add/delete/restore OK')
  }finally{await b.close()}
 }
 try{
@@ -192,7 +202,7 @@ try{
  if(review){
   if(apps)await appReview(out,catalog,execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim())
   else {
-  for(const name of ['games','skills','works'])fs.copyFileSync('public/media/studio/'+name+'.webp',out+'/'+name+'.webp')
+  for(const name of ['games','skills','works'])fs.copyFileSync('public/media/icons/'+name+'.webp',out+'/'+name+'.webp')
   for(const part of ['cat','top']){
    const images=await Promise.all(['review.local/old-'+part+'.png',out+'/after-'+part+'.png'].map(src=>sharp(src).resize(1100).png().toBuffer({resolveWithObject:true})))
    await sharp({create:{width:2200,height:Math.max(...images.map(i=>i.info.height)),channels:3,background:'white'}}).composite(images.map((i,j)=>({input:i.data,top:0,left:j*1100}))).png().toFile(out+'/compare-'+part+'.png')

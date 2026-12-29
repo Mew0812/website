@@ -23,7 +23,7 @@ export function Stories({items}:{items:Story[]}){
     </select></label>}
     <div className="story-grid">{items.filter(s=>!filter||filter===s.classification).map(s=>
       <article key={s.id} className="story" data-slot={s.id} data-theme={s.page}>
-        <header><img className="story-icon" src={media('media/studio/'+s.icon+'.webp')} alt=""/>
+        <header><img className="story-icon" src={media('media/icons/'+s.icon+'.webp')} alt=""/>
           <div>{s.classification && <small>{s.classification}　<span data-copy="period">{s.period}</span></small>}
           <h2 data-copy="title">{s.title}</h2></div></header>
         {s.page==='works'&&<h3>課題</h3>}<p data-copy="intro">{s.intro}</p>

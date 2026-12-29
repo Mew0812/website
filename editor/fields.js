@@ -68,14 +68,15 @@ export function bind(d,ui,field,photo,group,hide){
  for(const n of all('.studio-icon')){
   if(n.closest('.profile'))continue
   const k=n.closest('[data-theme]')?.dataset.theme
-  photo(n,k==='about'?'profile':'category/'+k,k==='about'?'プロフィール画像':'カテゴリー画像')
+  photo(n,k==='about'?'profile':'category/'+k,k==='about'?'プロフィールのカテゴリー画像':'カテゴリー画像','/site/media/icons/'+k+'.webp')
  }
  const banner=one('.page-banner')
  if(banner&&page!=='about'){
   text('.eyebrow','category/'+page+'/label','カテゴリーの見出し',false,banner)
   text('h1','category/'+page+'/title','ページ名',false,banner)
+  if(banner.matches('.game-soon'))text('.button','category/'+page+'/return','ホームへ戻る',false,banner)
   text('h2','category/'+page+'/message','準備中の見出し',false,banner)
-  text('p:last-of-type','category/'+page+'/intro','ページの紹介',true,banner)
+  text('p:last-of-type','category/'+page+(page==='works'&&banner.matches('.game-soon')?'/pending':'/intro'),'ページの紹介',true,banner)
  }
  if(page==='about'&&one('.profile')){
   text('.profile h1','category/about/title','プロフィール見出し')

@@ -21,7 +21,7 @@ export async function start(test=false){
  const token=randomBytes(32).toString('hex')
  const dir=path.resolve(test?'review.local/test-editor-'+(process.env.STUDIO_TEST_ID?.match(/^\d+$/)?.[0]||'manual'):'.studio.local')
  const {entries,assets}=collect('macro-studio')
- const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8'))
+ const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8')).filter(item=>item.page!=='works')
  const store=await storage(dir,entries)
  const files=new Map()
  for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','fields.js','images.js','api.js','frame.css']){

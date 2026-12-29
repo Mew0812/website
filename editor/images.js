@@ -17,11 +17,12 @@ export function pictures(ui,key,file){
   for(const s of w.screenshots||[])track('pic:shot/'+w.id+'/'+s.src.split('/').pop(),'/site/'+s.src,w.title)
   if(w.introVideo)track('pic:'+w.id+'/poster','/site/'+w.introVideo.poster,w.title)
  }
- for(const a of ui.library.filter(a=>a.src.startsWith('/site/media/'))){
+ for(const a of ui.library.filter(a=>a.src.startsWith('/site/media/studio/'))){
   const name=a.name.split('.')[0]
   if(name==='hero')continue
   if(name==='about')track('pic:about/avatar',a.src,'プロフィール')
-  track('pic:'+(name.startsWith('sky')?name:name==='about'?'profile':'category/'+name),a.src,name.startsWith('sky')?'ホーム':'カテゴリー・プロフィール')
+  const source=name.startsWith('sky')?a.src:'/site/media/icons/'+name+'.webp'
+  track('pic:'+(name.startsWith('sky')?name:name==='about'?'profile':'category/'+name),source,name.startsWith('sky')?'ホーム':'カテゴリー・プロフィール')
  }
  const picker=()=> {
   const input=el('input','')

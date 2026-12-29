@@ -61,6 +61,11 @@ export async function storage(dir,catalog){
   const src='media/studio/'+name
   await register('/site/'+src,'public/'+src,name.startsWith('sky')?'メインビジュアル':name==='about.webp'?'プロフィール':'カテゴリー',name.startsWith('sky')?'ホーム':'共通')
  }
+ for(const [dir,url] of [['editor/icons/old','/site/media/studio'],['public/media/icons','/site/media/icons'],['editor/icons/A','/icons/A'],['editor/icons/B','/icons/B']]){
+  for(const name of fs.readdirSync(dir).filter(n=>n.endsWith('.webp'))){
+   await register(url+'/'+name,dir+'/'+name,'カテゴリー','共通',dir.endsWith('old')?name:dir.split('/').pop()+'-'+name)
+  }
+ }
  for(const w of catalog){
   const dir=path.dirname(w.cover.src)
   const candidates=fs.readdirSync(dir).filter(x=>/^[ABC]\.webp$/.test(x))

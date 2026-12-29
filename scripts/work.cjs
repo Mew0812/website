@@ -61,6 +61,9 @@ async function main(){
     return console.log(info)
   }
   const root=path.resolve('review.local',id)
+  const review=path.join(dir,'review.json')
+  const lock=fs.existsSync(review)&&JSON.parse(fs.readFileSync(review)).lockedCover
+  if(lock)assert.equal(work.cover.src,lock,'正式採用済みのサムネイルを確認してください')
   if(action==='capture'){
     const adapter=settings.adapter==='mobile'?require('./mobile/index.cjs'):settings.stills?require("./stills/index.cjs").capture:desktop?.capture ?? {fitness:require('./fitness.cjs')}[settings.adapter]
     assert(adapter,'撮影アダプターが必要です')
@@ -68,7 +71,11 @@ async function main(){
     const out=path.join(root,tag)
     fs.mkdirSync(out,{recursive:true})
     const before=git('status','--porcelain')
-    await adapter(source,out,settings,work)
+    await adapter(source,out,{...settings,keepCover:!!lock},work)
+    if(lock)for(const name of ['A','B','C','comparison']){
+      const file=name+'.webp'
+      fs.copyFileSync(path.join(dir,work.edition,file),path.join(out,file),fs.constants.COPYFILE_EXCL)
+    }
     assert.equal(git('status','--porcelain'),before)
     assert.equal(git('rev-parse','--short','HEAD'),revision)
     if(!settings.stills)await (desktop?.compose ?? require('./compose.cjs'))(dir,out,settings)
@@ -80,6 +87,7 @@ async function main(){
     assert(edition && /^v\d+$/.test(edition))
     const from=path.join(root,edition),to=path.join(dir,edition)
     const names=[...settings.screens,...(desktop||settings.adapter==='mobile'?['comparison']:[]),'A','B','C',...(settings.stills?[]:['poster'])].map(n=>n+'.webp').concat(settings.stills?[]:['intro.mp4'])
+    if(lock)assert(fs.readFileSync(path.join(from,lock)).equals(fs.readFileSync(path.join(dir,work.edition,lock))))
     for(const name of names)assert(fs.statSync(path.join(from,name)).size>0)
     if(fs.existsSync(to))return console.log('既存の素材を保持',edition)
     fs.mkdirSync(to)

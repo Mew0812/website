@@ -39,3 +39,10 @@ button:focus-visible,select:focus-visible{outline:3px solid #617ee2}
 @media(max-width:650px){#dock{bottom:5px;padding:5px}#dock button,#width{font-size:12px;padding:3px 6px}#panel{max-height:70dvh}}
 
 #body .swatch{min-width:30px;min-height:30px;width:30px;height:30px;border-radius:50%;padding:0;margin:3px}#body details label{display:block;padding:6px}#body input[type=checkbox]{width:auto;margin-right:8px}#body input[type=color]{width:48px;height:36px;vertical-align:middle}
+
+.icon-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.icon-choices button{font-size:12px;padding:5px;margin:0!important}
+.icon-choices img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.icon-choices [aria-pressed=true]{border-color:#4773d1;background:#e5f1ff}
+#dock :is(#undo,#redo){font-size:19px;line-height:1.1;min-width:38px}
+#dock{bottom:calc(10px + env(safe-area-inset-bottom))}

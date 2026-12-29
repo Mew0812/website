@@ -27,7 +27,7 @@ async function run(){
       const browser=await engine.launch(engine===chromium?{channel:'chrome'}:
         fs.existsSync(engine.executablePath())?{}:{executablePath:fallback})
       try{
-        for(const width of [390,320,375,430,768,1024,1440,1920]){
+        for(const width of [390,320,375,430,768,1024,1280,1440,1920]){
           const p=await browser.newPage({viewport:{width,height:width<768?844:1080},isMobile:width<768,hasTouch:true})
           p.setDefaultTimeout(7500)
           const errors=[]
@@ -39,7 +39,7 @@ async function run(){
           const link='.work-card a[href="#/'+work.category+'/'+work.id+'"]'
           await p.goto(url)
           await layout(link)
-          assert.equal(await p.locator('.category-card').count(),new Set(['games',...entries.map(w=>w.category)]).size+1)
+          assert.equal(await p.locator('.category-card').count(),new Set(['games','works',...entries.map(w=>w.category)]).size+1)
           await p.locator('.category-card[data-theme="software"]').tap()
           await layout('.page-banner')
           await p.locator(link).tap()

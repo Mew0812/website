@@ -26,7 +26,7 @@ function reviewCatalog() {
         const empty = location.search === '?empty'
         if (empty) works.length = 0
         for (const section of sections) {
-          if (empty || section.id === 'skills' || section.id === 'about' || works.some(item => item.category === section.id)) continue
+          if (empty || section.id === 'works' || section.id === 'skills' || section.id === 'about' || works.some(item => item.category === section.id)) continue
           const examples = samples.filter(item => item.category === section.id)
           if (examples.length) {
             works.push(...examples)
@@ -36,7 +36,7 @@ function reviewCatalog() {
             id: 'review-' + section.id, category: section.id, sample: true,
             title: section.name + ' 表示確認用サンプル', date: '2000-01-01',
             description: '作品未登録のため、レイアウト確認用の画像を表示しています。',
-            cover: { src: 'media/studio/' + section.id + '.webp', alt: section.name, width: 300, height: 300, presentation: 'icon' },
+            cover: { src: 'media/icons/' + section.id + '.webp', alt: section.name, width: 300, height: 300, presentation: 'icon' },
           })
         }
         works.sort((a,b) => b.date.localeCompare(a.date))
@@ -180,6 +180,7 @@ async function capture(browser, url, viewport, folder) {
     for (const id of sections) {
       await visit('#/' + id, '.page-banner[data-theme="' + id + '"]')
       const cards = page.locator('.work-card')
+      if(!await cards.count()&&await page.locator('.game-soon,.story').count()){await save(width+'-'+id+'-list');continue}
       await cards.first().waitFor()
       await save(width + '-' + id + '-list')
       const card = cards.first()
@@ -220,7 +221,7 @@ async function capture(browser, url, viewport, folder) {
     await visit('#/about', '.detail .page-banner')
     await save(width + '-about')
     await visit('?empty#/', '.hero')
-    assert.deepEqual(await page.locator('.category-card').evaluateAll(cards => cards.map(card => card.dataset.theme)), ['games','about'])
+    assert.deepEqual(await page.locator('.category-card').evaluateAll(cards => cards.map(card => card.dataset.theme)), ['games','works','about'])
     assert.equal(await page.locator('.work-card').count(), 0)
     await save(width + '-empty')
     return { files, samples, sections }
@@ -246,6 +247,10 @@ async function publish(folder, name, files) {
 }
 
 async function run() {
+  if(process.argv.includes('--final')){
+    execFileSync(process.execPath,[path.join(root,'editor/test-profile.mjs'),'--review','--final'],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   if(process.argv.includes('--profile')){
     execFileSync(process.execPath,[path.join(root,'editor/test-profile.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
     return
@@ -312,7 +317,7 @@ async function run() {
   const pages = files.filter(file => !file.startsWith('asset-')).length
   for (const id of ['sky', 'sky-mobile', ...results[0].sections, 'about']) {
     const file = 'asset-' + id + '.webp'
-    await fs.copyFile(path.join(root, 'public/media/studio', id + '.webp'), path.join(folder, file))
+    await fs.copyFile(path.join(root, id.startsWith('sky')?'public/media/studio':'public/media/icons', id + '.webp'), path.join(folder, file))
     files.push(file)
   }
   if (focus.id) {

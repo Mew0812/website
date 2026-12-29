@@ -69,7 +69,7 @@ editor/api.js が通信、server.mjs がループバック限定の配信とリ�
 ## ゲーム・スキル・実績のデータ仕様
 
 - ゲームは既存の作品設定で category を games にします。GameWork の genre（ジャンル）、devices（対応機種）、instructions（遊び方）、features（特徴）、tools（開発環境）と既存の画像・動画・更新履歴・access を利用します。試作中は publication を draft、access.kind を showcase とします。
-- editor/stories.json の各項目は page（skills または works）とページ内の固定 id を持ちます。title、intro、action、tools、icon、links を登録し、実績には period、classification、result を加えます。links は作品IDの配列で、studio は当サイトです。実績は既存の works ルートで従来の作品カードと併存できます。
+- editor/stories.json の各項目は page（skills または works）とページ内の固定 id を持ちます。title、intro、action、tools、icon、links を登録し、実績には period、classification、result を加えます。links は作品IDの配列で、studio は当サイトです。以前の works 項目は保管専用です。自動掲載からは復帰させません。
 - 本番ビルドは publishedStories で publication が published の行だけを組み込みます。関連作品は表示先の作品カタログから解決します。下書きデータ、編集履歴、アップロードしたファイルを public にコピーしないでください。手動追加した項目は承認時に内容と画像を確認し、固定IDを維持して採用データへ移します。
 - 編集側の差分は従来の版管理DBを使用します。追加、削除フラグ、分類、関連先、テーマの2色、表示設定を保存し、元の文章・画像を残します。分類が複数ある場合だけ絞り込みが表示されます。
 - 静止画比較は変更作業前のトップとカテゴリーを review.local/old-top.png と old-cat.png に用意し、テスト成功後に npm run review -- --sections を実行します。今回の比較元は 55d66cb です。
@@ -89,3 +89,11 @@ editor/api.js が通信、server.mjs がループバック限定の配信とリ�
 掲載名の正本は各 work.json の title です。My Todo・My Habit・My Diet は capture.json の manifestName で撮影元アプリを照合します。source と ID は維持し、旧表記は review.json の aliases で検出します。自動更新は候補のみを作ります。手動編集の上書きは禁止です。
 
 一覧はサムネイル、カテゴリー、タイトル、最大3行の概要で構成します。日付・状態は詳細と管理に残します。技術情報は内部データだけに残し、前後作品リンクは生成しません。ギャラリー操作・関連作品は維持します。プロフィールは作品生成対象外です。本文・編集ガイド・掲載チェックを本番へ自動転送しません。
+
+## 手動編集保護とカテゴリー素材
+
+My Todo の review.json の lockedCover は B.webp です。更新候補の作成では選択済み画像を維持し、再撮影時は既存の3案と比較画像をそのまま継承します。本人の変更指示なく解除しません。ローカル編集の画像選択は独立しています。
+
+表示用のC案は public/media/icons、A・B・旧案は editor/icons、旧プロフィールは public/media/studio/about.webp を兼用します。旧画像の編集用URLは維持します。手動の pic、text、order、hide、chip などはSQLiteの履歴で作品データとは分けます。空文字の手動値も優先します。比較は「設定」の手動編集の保護・比較から行います。
+
+実績は add:works の手動項目だけを扱います。旧9件は editor/stories.json に保管し、サーバーの初期値と公開データから除きます。新しい実績はカテゴリー設定で追加し、公開は別途確認します。スキルとプロフィールの本文を自動更新しません。

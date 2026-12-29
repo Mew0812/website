@@ -32,7 +32,7 @@ export async function appReview(out,catalog,commit){
  const before=await sharp(out+'/icons-before.png').metadata()
  await sharp({create:{width:before.width,height:before.height*2,channels:3,background:'white'}}).composite(['icons-before','after-cat'].map((n,i)=>({input:out+'/'+n+'.png',left:0,top:before.height*i}))).png().toFile(out+'/compare-icons.png')
  text.push('## スキルと実績の確認','アイコン比較は上が補正前、下が補正後です。')
- for(const item of catalog){
+ for(const item of catalog.filter(item=>item.page!=='works')){
   const old=previous.find(s=>s.page===item.page&&s.id===item.id)
   text.push('### '+item.title)
   if(item.page==='works'&&old&&(old.action!==item.action||old.result!==item.result))text.push('変更前　'+old.action+old.result)

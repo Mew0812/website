@@ -6,8 +6,9 @@ import {execFileSync} from 'node:child_process'
 import sharp from 'sharp'
 
 const id=process.env.STUDIO_TEST_ID=String(Date.now())
+const finalCheck=process.argv.includes('--final')
 const review=process.argv.includes('--review')
-const out=review?'review.local/runs/'+new Date().toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).replace(' ','_').replaceAll(':','-')+'_JST_profile_'+id:'review.local/check-'+id
+const out=review?'review.local/runs/'+new Date().toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).replace(' ','_').replaceAll(':','-')+(finalCheck?'_JST_final_':'_JST_profile_')+id:'review.local/check-'+id
 fs.mkdirSync(out,{recursive:true})
 console.log(out)
 let server=await start(true)
@@ -43,6 +44,31 @@ async function check(engine){
  }
  await p.goto(origin)
  await f.locator('.category-card[data-gone]').first().waitFor({state:'attached'})
+ if(finalCheck){
+  console.log(engine.name(),'home DOM ms',await f.locator('main').evaluate(n=>Math.round(n.ownerDocument.defaultView.performance.now())))
+  const grid=f.locator('#categories')
+  for(const style of ['A','B','old','C']){
+   await p.click('#start');await p.click('#sections')
+   await p.getByText((style==='old'?'旧アイコン':style)+'に統一',{exact:true}).click()
+   if(style==='C')await shot('icon-picker')
+   await p.click('#close');await p.click('#exit')
+   await p.locator('#start').waitFor()
+   await p.mouse.move(1,1)
+   const urls=await grid.locator('img:visible').evaluateAll(async ns=>{await Promise.all(ns.map(n=>n.decode()));return ns.map(n=>n.src)})
+   assert.equal(urls.length,6)
+   assert(urls.every(x=>x.includes(({old:'/studio/',C:'/media/icons/'})[style]||'/icons/'+style+'/')))
+   await shot('cards-'+style,grid)
+  }
+  await p.click('#start');await p.click('#sections')
+  await p.locator('.icon-choices button').first().click()
+  await p.click('#close')
+  const src=()=>grid.locator('[data-theme=apps] img').getAttribute('src')
+  assert.equal(await src(),'/icons/A/apps.webp')
+  await p.click('#undo');assert.equal(await src(),'/site/media/icons/apps.webp')
+  await p.click('#redo');assert.equal(await src(),'/icons/A/apps.webp')
+  await p.click('#undo');await p.click('#exit');await p.locator('#start').waitFor()
+  await f.locator('html').evaluate(n=>n.scrollTop=0)
+ }
  const size=async width=>{await p.setViewportSize({width,height:width<768?844:940});await wait(80)}
  const rows=f.locator('.profile-row')
  const item=key=>f.locator('.profile-row[data-slot="'+key+'"] p')
@@ -51,11 +77,15 @@ async function check(engine){
  assert.equal(details.length,8)
  for(const page of ['', 'all','apps','software','games','skills','works',...details,'about']){
   await go(page)
+  if(finalCheck&&page==='works'){
+   await f.locator('.game-soon').waitFor()
+   assert.equal(await f.locator('.story').count(),0)
+  }
   const content=await f.locator('main').evaluate(n=>[n.innerText,n.ownerDocument.title,...Array.from(n.querySelectorAll('img'),i=>i.alt),n.ownerDocument.querySelector('meta[property="og:title"]')?.content].join(' '))
   assert(!/MyTodo|Myhabit|MyDiet|前の作品|次の作品|使用技術|使用したAI/i.test(content),page)
   if(page==='apps')for(const title of ['My Todo','My Habit','My Diet','My Fitness'])assert(content.includes(title))
   if(page.includes('/'))assert(await f.locator('.detail-heading').count())
-  for(const width of [320,375,390,430,768,1024,1440,1920]){
+  for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
    await size(width)
    const issue=await f.locator('html').evaluate(n=>{
     if(n.scrollWidth>n.clientWidth+1)return 'overflow'
@@ -63,7 +93,7 @@ async function check(engine){
     for(const card of n.querySelectorAll('.work-card')){
      if(!card.offsetHeight)continue
      if(card.querySelector('time,.work-meta>:not(.tag)'))return 'metadata'
-     const pos=['.work-cover','.tag','h3','.work-copy p'].map(s=>card.querySelector(s).offsetTop)
+     const pos=['.work-cover','.tag','h3','.work-copy p'].map(s=>card.querySelector(s).getBoundingClientRect().top-card.getBoundingClientRect().top)
      pos.push(card.offsetHeight,card.querySelector('.work-cover').offsetHeight)
      const old=lines.get(card.offsetTop)
      if(old&&old.some((a,i)=>Math.abs(a-pos[i])>1))return [old,pos]
@@ -72,6 +102,8 @@ async function check(engine){
    })
    assert(!issue,JSON.stringify({page,width,issue}))
    if(width===1440&&['','all','apps','software','skills','works','apps/todo','about'].includes(page))await full(page==='apps/todo'?'todo-pc':page==='about'?'profile-empty':page||'home-pc')
+   if(finalCheck&&width===1440&&page==='games')await full('games')
+   if(finalCheck&&width===390&&['works','software/macro-studio'].includes(page))await full(page.split('/').pop()+'-mobile')
    if(width===390&&!page)await full('home-mobile')
   }
  }
@@ -96,6 +128,10 @@ async function check(engine){
  await last.getByText('復元',{exact:true}).click()
  await p.click('#close')
  assert.equal(await extra.textContent(),'レイアウト確認')
+ const renamed=f.locator('[data-slot=name] h3')
+ await renamed.fill('見出し確認')
+ await p.keyboard.press('Control+s');await saved()
+ assert.equal(await renamed.textContent(),'見出し確認')
  await item('name').fill('表示テスト')
  await item('line').fill('   ')
  await item('profile').fill('改行の確認')
@@ -136,17 +172,21 @@ async function check(engine){
  assert.equal(await item('email').textContent(),'非公開試験')
  assert(!await p.evaluate(()=>JSON.stringify(studio.doc).includes('クリックして活動名')))
  await p.evaluate(()=>studio.record({},'終了'));await saved()
- console.log(engine.name(),'8 widths, cards, names, profile, add/restore, drag, restart, contact OK')
+ console.log(engine.name(),'9 widths, cards, names, profile, add/restore, drag, restart, contact OK')
  }finally{await b.close()}
 }
 try{
  for(const engine of [chromium,webkit])await check(engine)
  assert.deepEqual(errors,[])
  for(const file of fs.readdirSync('dist/assets').filter(n=>n.endsWith('.js'))){
-  assert(!/非公開試験|表示テスト|クリックして活動名|My Todo|Macro Studio/.test(fs.readFileSync('dist/assets/'+file,'utf8')))
+  assert(!/X-Session|api\/session|studio\.sqlite|[a-z]:[\\/]+users[\\/]|access_token|api[_-]?key|非公開試験|表示テスト|クリックして活動名|My Todo|Macro Studio/.test(fs.readFileSync('dist/assets/'+file,'utf8')))
  }
- if(review)await report()
-}finally{server.close()}
+ if(review&&!finalCheck)await report()
+}finally{await new Promise(resolve=>server.close(resolve))}
+if(finalCheck&&review){
+ const {finalReport}=await import('./final-report.mjs')
+ await finalReport(out)
+}
 
 async function report(){
  const before=process.env.STUDIO_BEFORE_DIR||'review.local/runs/2026-12-29_23-37-08_JST_apps_1798555028890'

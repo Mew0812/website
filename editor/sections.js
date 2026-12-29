@@ -3,13 +3,13 @@ const shades=['#d4eaff','#ffdfc4','#ffdaea','#ffd8cc','#d6e4ff','#e7d9ff','#f9ed
 const groups=['個人開発','業務改善','自動化','制作実績','受注実績']
 export function stories(ui,includeDeleted=false){
  const data=ui.doc
- const items=[...ui.defaults]
+ const items=ui.defaults.filter(item=>item.page!=='works')
  for(const key of Object.keys(data).filter(k=>k.startsWith('add:'))){
   const [,page,id]=key.split(/[:/]/)
   items.push({page,id,title:'新しい'+names[page],intro:'ここに説明を入力',action:'内容を入力',tools:'使用した技術',icon:page,links:[],
    ...(page==='works'?{period:'制作時期',classification:'個人開発',result:'成果を入力'}:{})})
  }
- return items.filter(s=>includeDeleted||!data['trash:'+s.page+'/'+s.id]).map(s=>{
+ return items.filter(s=>includeDeleted||(!data['trash:'+s.page+'/'+s.id]&&(s.page!=='works'||!data['hide:works/'+s.id]))).map(s=>{
   const key=s.page+'/'+s.id
   return {...s,classification:data['class:'+key]||s.classification,links:data['links:'+key]||s.links}
  })
@@ -33,7 +33,8 @@ export function configure(ui){
   const name=names[id]
   const flag='hide:'+key,force='always:'+id
   labels.set(force,name+' 常に表示')
-  select(area,{auto:'自動表示',always:'常に表示',off:'非表示'},doc[flag]?'off':doc[force]||['about','games'].includes(id)&&!doc['auto:'+id]?'always':'auto',v=>{
+  if(id==='works')el('p','実績は常に表示されます。掲載する項目がない間は準備中のページになります。',area)
+  else select(area,{auto:'自動表示',always:'常に表示',off:'非表示'},doc[flag]?'off':doc[force]||['about','games'].includes(id)&&!doc['auto:'+id]?'always':'auto',v=>{
    const next={...ui.doc}
    delete next[flag];delete next[force]
    delete next['auto:'+id]
@@ -43,6 +44,29 @@ export function configure(ui){
    ui.record(next,name+' 表示設定')
   })
   button('ページを開いて編集',()=>{ui.close();ui.$('site').contentWindow.location.hash='#/'+id},area)
+  const styles={A:'/icons/A',B:'/icons/B',C:'/site/media/icons',old:'/site/media/studio'}
+  const prop=k=>k==='about'?'pic:profile':'pic:category/'+k
+  const icon=(style,k)=>({src:styles[style]+'/'+k+'.webp',alt:''})
+  el('h3','アイコンデザイン',area)
+  if(!ui.originals.has(prop(id)))ui.originals.set(prop(id),icon('C',id))
+  const choices=el('div','',area)
+  choices.className='icon-choices'
+  for(const style of Object.keys(styles)){
+   const value=icon(style,id)
+   const b=button(style==='old'?'旧アイコン':style,()=>{change(prop(id),value);render(id)},choices)
+   b.setAttribute('aria-pressed',(doc[prop(id)]?.src??icon('C',id).src)===value.src)
+   const img=el('img','',b);img.src=value.src;img.alt=''
+  }
+  button('自分で画像を指定',()=>ui.image(prop(id)),area)
+  el('h3','全カテゴリーをまとめて変更',area)
+  for(const style of Object.keys(styles)){
+   button(style==='old'?'旧アイコンに統一':style+'に統一',()=>{
+    const next={...ui.doc}
+    for(const k of Object.keys(names))next[prop(k)]=icon(style,k)
+    ui.record(next,'カテゴリーアイコン一括変更')
+    render(id)
+   },area)
+  }
   for(const [part,title] of [['chip','テーマカラー'],['tint','背景グラデーション']]){
    const k=part+':'+id
    labels.set(k,name+' '+title)
@@ -73,7 +97,7 @@ export function configure(ui){
   add.className='primary'
   for(const item of stories(ui,true).filter(s=>s.page===id)){
    const box=el('section','',area),k=id+'/'+item.id
-   const title=doc['text:'+k+'/title']?.text||item.title
+   const title=doc['text:'+k+'/title']?.text??item.title
    el('strong',title,box)
    for(const prefix of ['trash','class','links','hide'])labels.set(prefix+':'+k,title+' '+({trash:'削除',class:'分類',links:'関連作品',hide:'非表示'})[prefix])
    function toggle(prefix,on,off){
@@ -89,7 +113,7 @@ export function configure(ui){
    for(const w of [...ui.entries,{id:'studio',title:'Playful Studio'}]){
     const line=el('label','',details),check=el('input','',line)
     check.type='checkbox';check.checked=item.links.includes(w.id)
-    line.append(ui.doc['text:'+w.id+'/title']?.text||w.title)
+    line.append(ui.doc['text:'+w.id+'/title']?.text??w.title)
     check.onchange=()=>change('links:'+k,[...details.querySelectorAll('input:checked')].map(n=>n.value))
     check.value=w.id
    }
@@ -102,7 +126,7 @@ export function decorate(d,ui,field,photo,group,hide){
  const all=s=>[...d.querySelectorAll(s)]
  const page=d.location.hash.slice(2).split('/')[0]
  const entries=stories(ui)
- const visible=id=>!doc['hide:category/'+id]&&(id==='about'||(id==='games'&&!doc['auto:games'])||doc['always:'+id]||
+ const visible=id=>id==='works'||!doc['hide:category/'+id]&&(id==='about'||(id==='games'&&!doc['auto:games'])||doc['always:'+id]||
   ui.entries.some(w=>w.category===id&&!doc['hide:work/'+w.id])||entries.some(s=>s.page===id&&!doc['hide:'+id+'/'+s.id]))
  for(const n of all('[data-theme]')){
   for(const part of ['chip','tint'])n.style.setProperty('--'+part,doc[part+':'+n.dataset.theme]||'')

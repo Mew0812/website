@@ -23,7 +23,7 @@ export function useMotion() {
 }
 
 export function StudioIcon({ id }: { id: string }) {
-  return <img className="studio-icon" src={media('media/studio/' + id + '.webp')}
+  return <img className="studio-icon" src={media('media/icons/' + id + '.webp')}
     width="280" height="280" loading="lazy" alt="" />
 }
 

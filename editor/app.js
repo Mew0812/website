@@ -32,7 +32,7 @@ function toast(text){
 }
 function status(text){
  $('status').textContent=text
- $('status').className=text.includes('失敗')?'warn':''
+ $('status').className=/失敗|未保存/.test(text)?'warn':''
  $('undo').disabled=!undo.length
  $('redo').disabled=!redo.length
 }
@@ -55,7 +55,7 @@ function reloadGallery(){
 }
 function refresh(old){
  if(!frame)return
- const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:(?!about[/])|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:(?!about[/])|hide:works[/]|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
  if(gallery)reloadGallery();else frame.draw()
 }
 function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
@@ -278,7 +278,7 @@ site.onload=()=>{frame=connect(site.contentWindow,ui)}
 site.src='/site/'+location.hash
 window.addEventListener('hashchange',()=>{if(site.contentWindow.location.hash!==location.hash)site.contentWindow.location.hash=location.hash})
 $('start').onclick=()=>updateMode('edit')
-$('fold').onclick=()=>{$('fold').textContent=$('dock').classList.toggle('small')?'展開':'⌄'}
+$('fold').onclick=()=>{$('fold').textContent=$('dock').classList.toggle('small')?'展開':'収納'}
 $('width').onchange=e=>resize(+e.target.value)
 $('preview').onclick=()=>{updateMode('preview');save();site.focus()}
 $('exit').onclick=async()=>{frame.finish();if(await save())updateMode('view')}

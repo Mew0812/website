@@ -41,3 +41,6 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
 
 .editing .profile [data-guide]:empty::before {content:attr(data-guide);opacity:1;color:#78878e;pointer-events:none;font-size:.93rem;font-weight:400}
 .editing .profile-row {scroll-margin-block:100px}
+
+.editing body{padding-bottom:clamp(130px,22vh,210px)}
+.editing [data-field]{scroll-margin-block:110px}
