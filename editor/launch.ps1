@@ -1,8 +1,8 @@
 ﻿param([switch]$NoBrowser)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
-$url='http://127.0.0.1:4190/'
-$mutex=New-Object System.Threading.Mutex($false,'Local\PlayfulStudioEditor4190')
+$url='http://127.0.0.1:4192/'
+$mutex=New-Object System.Threading.Mutex($false,'Local\PlayfulStudioEditor4192')
 function Test-PlayfulServer {
  try {
   $reply=Invoke-RestMethod -Uri ($url+'health') -TimeoutSec 2 -MaximumRedirection 0
@@ -13,7 +13,7 @@ try {
  try {$held=$mutex.WaitOne(90000)} catch [System.Threading.AbandonedMutexException] {$held=$true}
  if(!$held){throw '前の起動処理を待っています。しばらくしてからやり直してください。'}
  if(!(Test-PlayfulServer)){
-  if([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 4190){throw '4190番ポートを別のアプリが使用しています。起動中のアプリを確認してください。'}
+  if([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port -contains 4192){throw '4192番ポートを別のアプリが使用しています。起動中のアプリを確認してください。'}
   $node="$env:ProgramFiles\nodejs\node.exe"
   if(!(Test-Path $node)){throw 'Node.js が見つかりません。Node.js 26 を確認してください。'}
   if(!(Test-Path "$root\node_modules\sharp")){throw '画像処理に必要なファイルが不足しています。Codexに依存関係の復元を依頼してください。'}

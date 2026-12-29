@@ -17,7 +17,7 @@ const bytes=async(req,max)=>{
  return Buffer.concat(parts)
 }
 export async function start(test=false){
- const port=test?4191:4190,host='127.0.0.1:'+port,origin='http://'+host
+ const port=test?4191:4192,host='127.0.0.1:'+port,origin='http://'+host
  const token=randomBytes(32).toString('hex')
  const dir=path.resolve(test?'review.local/test-editor-'+(process.env.STUDIO_TEST_ID?.match(/^\d+$/)?.[0]||'manual'):'.studio.local')
  const {entries,assets}=collect('macro-studio')

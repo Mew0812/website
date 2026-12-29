@@ -270,7 +270,7 @@ try{
   assert(!fs.existsSync('dist/editor')&&!fs.existsSync('dist/.studio.local'))
   for(const file of fs.readdirSync('dist/assets').filter(x=>x.endsWith('.js'))){
    const source=fs.readFileSync('dist/assets/'+file,'utf8')
-   assert(!/studio.sqlite|X-Session|api\/session|手動バックアップ|編集モード|ローカル編集|127\.0\.0\.1:4190|Model Studio|My Fitness|Macro Studio|Video Studio|Block Studio/.test(source))
+   assert(!/studio.sqlite|X-Session|api\/session|手動バックアップ|編集モード|ローカル編集|127\.0\.0\.1:4192|Model Studio|My Fitness|Macro Studio|Video Studio|Block Studio/.test(source))
   }
   const commit=execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim()
   const summary=fs.readFileSync('scripts/review-summary.txt','utf8')
