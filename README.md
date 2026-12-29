@@ -139,4 +139,8 @@ npm run work:preview -- macro-studio で5作品を同時に表示します。npm
 
 ローカル編集サイトではアプリ4作品、Windowsソフト4作品が表示されます。新着は制作日順の最大6件で、下の「すべての作品を見る」から #/all を開けます。ゲームは初期設定で常に表示し、未登録なら制作中の案内に切り替わります。イラストと動画は自動表示です。
 
-MyTodo・Myhabit・MyDiet の撮影と確認は [作品管理手順](WORKS.md) を参照してください。今回は npm run review -- --apps で画像と文章だけを生成します。
+My Todo・My Habit・My Diet の撮影と確認は [作品管理手順](WORKS.md) を参照してください。今回は npm run review -- --apps で画像と文章だけを生成します。
+
+## プロフィールと作品表示
+
+ローカル編集環境を起動し、[プロフィールを編集](http://127.0.0.1:4192/?edit=profile#/about) を開きます。すべて任意入力です。詳しくは [編集手順](EDITOR.md) を参照してください。npm run test:profile は独立した環境で表示・保存を検証します。npm run review -- --profile は静止画のみを作ります。比較元は前回のアプリレビューです。別の比較元は STUDIO_BEFORE_DIR で all.png と todo-pc.png を含むフォルダーを指定します。

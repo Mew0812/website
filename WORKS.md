@@ -83,3 +83,9 @@ editor/api.js が通信、server.mjs がループバック限定の配信とリ�
 3. 画像の内容、正式名称、重要な機能の変更、機密情報の有無を確認し、npm run work:adopt -- todo v番号 で新しい版にコピーします。work.json の edition、cover、screenshots、review.json の reviewOnly と確認済みの checkedMedia を目視確認後に更新します。採用済みフォルダーや手動差分は上書きしません。summary は一覧専用の短文です。
 4. npm run work:validate -- todo、npm run test:stills、npm run test:editor と npm run test:sections で検証します。編集サーバーを再起動して差分を確認します。再実行時は既存IDを使い、companions に同じIDを重ねません。
 5. コミット後に npm run review -- --apps を使います。比較元は 99d8ed8 の実績文と、補正を無効化した同一レイアウトのアイコンです。撮影対象を増やすときは editor/app-review.mjs の対象と件数テストも見直します。非公開の原本、ソース、DB、認証情報は共有しません。
+
+## 掲載名と画面表示
+
+掲載名の正本は各 work.json の title です。My Todo・My Habit・My Diet は capture.json の manifestName で撮影元アプリを照合します。source と ID は維持し、旧表記は review.json の aliases で検出します。自動更新は候補のみを作ります。手動編集の上書きは禁止です。
+
+一覧はサムネイル、カテゴリー、タイトル、最大3行の概要で構成します。日付・状態は詳細と管理に残します。技術情報は内部データだけに残し、前後作品リンクは生成しません。ギャラリー操作・関連作品は維持します。プロフィールは作品生成対象外です。本文・編集ガイド・掲載チェックを本番へ自動転送しません。

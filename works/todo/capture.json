@@ -29,5 +29,6 @@
       "設定"
     ]
   ],
-  "second": 4
+  "second": 4,
+  "manifestName": "MyTodo"
 }

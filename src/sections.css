@@ -38,13 +38,18 @@
 .story header {margin-bottom:16px}
 .story-icon {mix-blend-mode:multiply;width:clamp(56px,6vw,80px);aspect-ratio:1;object-fit:contain}
 .story h2 {font-size:clamp(1.08rem,1.65vw,1.38rem);text-wrap:balance}
-.story h3,.story-tools,.story small {font-size:.88rem;color:var(--category-ink)}
-.story h3,.story-tools {margin-top:16px}
-.story-tools {background:var(--tint);border-radius:14px;padding:10px 14px}
+.story h3,.story small {font-size:.88rem;color:var(--category-ink)}
+.story h3 {margin-top:16px}
 .story-link {margin-top:12px;font-size:.94rem;padding:6px;border-radius:14px;transition:background var(--fast)}
 .story-link:hover {background:var(--tint)}
 .story-link img {width:78px;aspect-ratio:1.65;object-fit:cover;border-radius:10px}
-.story-link span {margin-left:auto}
+.story-link .tag {font-size:.76rem;font-weight:700}
+.story-link strong {display:block;margin-top:4px;line-height:1.5}
+.story-link p {font-size:.86rem;color:var(--muted);line-height:1.6}
+.story-link img {width:clamp(76px,9vw,112px);aspect-ratio:1.6;flex:none}
+.story-link>div {min-width:0}
+.story-links:not(:empty) {margin-top:16px;border-top:1px solid #34476612}
+@media(max-width:430px){.story-link {gap:10px;padding-inline:0}}
 @media(min-width:801px) and (max-width:1120px){
  .category-grid .category-card:not(:only-child) .studio-icon {width:108px}
  .site-nav a,.work-menu summary {font-size:.9rem;padding-inline:8px}
@@ -86,7 +91,11 @@
 @media(prefers-reduced-motion:no-preference){
  html:not(.editing) [data-motion=true] .float-game {animation:float-game 6s ease-in-out infinite}
 }
-.work-grid .work-copy p {text-wrap:pretty;min-height:3.5em}
+.work-card .work-copy p,.story-link p {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.work-card .work-copy {padding-block:14px 13px}
+.work-card .work-copy h3 {margin:10px 0 5px}
+.work-card .work-meta {line-height:1.5}
+.editing .work-copy p:focus {display:block;overflow:visible}
 #all {margin-top:0}
 
 /* Four related products share a row; the home feed keeps its six-card grid. */
@@ -99,3 +108,23 @@
   #all .work-grid:has(> :nth-child(8):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
 .shot-caption {text-wrap:balance}
+
+.profile .page-banner {align-items:flex-start;background:linear-gradient(130deg,#d9f8ea,#f8fffc);text-align:left}
+.profile .studio-icon {mix-blend-mode:normal;height:auto;width:clamp(106px,18vw,185px);aspect-ratio:1;object-fit:cover;border-radius:50%;background:#ffffff8c}
+.profile-lead {min-width:0;flex:1}
+.profile-group {overflow-wrap:anywhere}
+#profile-groups .profile-group {background:#fffffff0;border-radius:26px;padding:clamp(18px,4vw,42px);box-shadow:0 10px 36px #2055730f;margin-bottom:24px}
+.profile-group h2 {color:#246859;font-size:1.25rem}
+#profile-basic h2 {margin-top:18px}
+.profile-row {padding:14px 0}
+.profile-row + .profile-row {border-top:1px solid #35786f21}
+.profile-row h3 {font-size:.9rem;color:#326757;margin:0 0 5px}
+.profile .profile-row p {margin:0;line-height:1.8;font-size:1rem;color:#30445a;white-space:pre-wrap}
+.profile-row[data-slot=name] p {font-size:1.45rem;font-weight:750}
+.profile-action,.contact-choice {display:inline-flex;align-items:center;gap:8px;background:#e5f9f1;color:#215f51;border-radius:18px;min-height:44px;padding:6px 14px;margin-top:10px;font-size:.88rem}
+.profile .privacy {display:block;margin:12px 0}
+@media(max-width:600px){
+ .profile .page-banner {flex-direction:column;align-items:center}
+ .profile-lead {width:100%}
+ .profile h1 {text-align:center}
+}

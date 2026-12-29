@@ -133,7 +133,16 @@ export function decorate(d,ui,field,photo,group,hide){
  for(const a of all('.story-link')){
   const id=a.dataset.work,w=ui.entries.find(w=>w.id===id)
   const k=id==='studio'?'brand':id+'/title'
-  a.querySelector('strong').textContent=doc['text:'+k]?.text||w?.title||'Playful Studio'
+  const display=(selector,key,fallback)=>{
+   const n=a.querySelector(selector)
+   const value=doc['text:'+key]?.text??fallback
+   if(n.textContent!==value)n.textContent=value
+  }
+  display('strong',k,w?.title??'Playful Studio')
+  display('p',w?id+'/short':'hero/body',w?w.summary??w.description:'AIと一緒に、さまざまな創作に挑戦する場所。')
+  const tag=a.querySelector('.tag')
+  tag.dataset.defaultName??=tag.textContent
+  if(w)display('.tag','category/'+w.category+'/title',tag.dataset.defaultName)
   const image=a.querySelector('img')
   const src=doc[id==='studio'?'pic:sky':'pic:'+id+'/cover']?.src||'/site/'+(w?.cover.src||'media/studio/sky.webp')
   if(image.getAttribute('src')!==src)image.src=src

@@ -33,5 +33,6 @@
       "食品セットを新規作成"
     ]
   ],
-  "second": 1
+  "second": 1,
+  "manifestName": "MyDiet"
 }

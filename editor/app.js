@@ -55,7 +55,7 @@ function reloadGallery(){
 }
 function refresh(old){
  if(!frame)return
- const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:(?!about[/])|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
  if(gallery)reloadGallery();else frame.draw()
 }
 function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
@@ -297,3 +297,4 @@ window.addEventListener('beforeunload',e=>{if(dirty||saving){e.preventDefault();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})
 window.addEventListener('unhandledrejection',e=>toast('処理に失敗しました。'+e.reason.message))
 status('保存済み')
+if(location.search==='?edit=profile'&&location.hash==='#/about')updateMode('edit')

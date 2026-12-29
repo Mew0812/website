@@ -38,3 +38,6 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
 .editing .hero{isolation:isolate}
 
 .editing .category-card,.editing .category-card *{animation:none!important;transition:none!important;transform:none!important}.editing [data-copy]:empty:before{content:"入力";opacity:.5}
+
+.editing .profile [data-guide]:empty::before {content:attr(data-guide);opacity:1;color:#78878e;pointer-events:none;font-size:.93rem;font-weight:400}
+.editing .profile-row {scroll-margin-block:100px}

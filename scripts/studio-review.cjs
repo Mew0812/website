@@ -183,7 +183,7 @@ async function capture(browser, url, viewport, folder) {
       await cards.first().waitFor()
       await save(width + '-' + id + '-list')
       const card = cards.first()
-      if (await card.locator('.sample').count()) samples.push(id)
+      if (await card.getAttribute('data-sample')) samples.push(id)
       const href = await card.locator('a').getAttribute('href')
       assert(href.startsWith('#/' + id + '/'))
       await visit(href, '.detail[data-theme="' + id + '"] .detail-heading')
@@ -246,6 +246,10 @@ async function publish(folder, name, files) {
 }
 
 async function run() {
+  if(process.argv.includes('--profile')){
+    execFileSync(process.execPath,[path.join(root,'editor/test-profile.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   if(process.argv.includes('--sections')||process.argv.includes('--apps')){
     execFileSync(process.execPath,[path.join(root,'editor/test-sections.mjs'),process.argv.includes('--apps')?'--apps':'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
     return

@@ -113,7 +113,7 @@ export function connect(win,ui){
   bar.hidden=true;hover=null
   d.documentElement.classList.toggle('editing',ui.editing)
   bind(d,ui,field,photo,group,hide)
-  for(const el of d.querySelectorAll('.work-copy p,.detail-heading>p,.shot-caption,.work-neighbors strong')){
+  for(const el of d.querySelectorAll('.work-copy p,.detail-heading>p,.shot-caption')){
    if(ui.doc[el.dataset.field])continue
    const key=el.dataset.field?.slice(5).split('/')[0]
    const w=ui.entries.find(entry=>entry.id===key)
@@ -181,7 +181,10 @@ export function connect(win,ui){
   if(!sel.rangeCount||!active?.n.contains(sel.anchorNode))return
   const r=sel.getRangeAt(0)
   r.deleteContents()
-  const t=d.createTextNode(text);r.insertNode(t);sel.collapse(t,t.length);input()
+  const t=d.createTextNode(text);r.insertNode(t)
+  // Keep the caret on a new last line even when the browser collapses a trailing newline.
+  if(text.endsWith('\n')&&active.n.textContent.endsWith('\n')&&!active.n.lastElementChild?.matches('br'))active.n.append(d.createElement('br'))
+  sel.collapse(t,t.length);input()
  }
  d.addEventListener('paste',e=>{
   if(!ui.editing)return

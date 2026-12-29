@@ -20,6 +20,7 @@ export function pictures(ui,key,file){
  for(const a of ui.library.filter(a=>a.src.startsWith('/site/media/'))){
   const name=a.name.split('.')[0]
   if(name==='hero')continue
+  if(name==='about')track('pic:about/avatar',a.src,'プロフィール')
   track('pic:'+(name.startsWith('sky')?name:name==='about'?'profile':'category/'+name),a.src,name.startsWith('sky')?'ホーム':'カテゴリー・プロフィール')
  }
  const picker=()=> {

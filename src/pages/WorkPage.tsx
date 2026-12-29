@@ -5,14 +5,6 @@ import { WorkCard } from '../components/WorkCard'
 import { sections, works } from '../data/catalog'
 import type { Work } from '../types'
 
-const toolLabels: Record<Work['category'], string> = {
-  games: '開発環境',
-  apps: '使用技術・AI',
-  art: '使用したAI',
-  movies: '使用ソフト・AI',
-  software: '使用技術・開発環境',
-  works: '使用したAI・開発ツール',
-}
 
 function Notes({ text }: { text: string }) {
   return <div className="software-notes">{text.split('\n').map(line => {
@@ -36,11 +28,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
   const category = sections.find((section) => section.id === work.category)
 
   const peers = works.filter(item => item.category === work.category)
-  const index = peers.indexOf(work)
-  const previous = peers[index - 1]
-  const next = peers[index + 1]
   const related = peers.filter(item => item !== work).slice(0, 3)
-  const link = (item: Work) => '#/' + item.category + '/' + encodeURIComponent(item.id)
   const back = returnTo ?? '#/' + work.category
 
   const desktop = work.category === 'software'
@@ -100,20 +88,12 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     {work.category==='games' && work.instructions && <section className="detail-section"><h2>遊び方</h2><p>{work.instructions}</p></section>}
     {desktop||mobile ? purpose : video}
     {work.highlights && <section className="detail-section"><h2>工夫した点</h2>{desktop ? <Notes text={work.highlights}/> : <p>{work.highlights}</p>}</section>}
-    {!!work.tools?.length && <section className="detail-section">
-      <h2>{toolLabels[work.category]}</h2>
-      {desktop ? <Notes text={work.tools.join('\n')}/> : <ul className="pills">{work.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>}
-    </section>}
     {work.category === 'art' && work.prompt && <section className="detail-section">
       <h2>使用したプロンプト</h2><p className="prompt">{work.prompt}</p>
     </section>}
     {!!work.history?.length && <section className="detail-section"><h2>更新履歴</h2>
       {desktop ? <Timeline items={work.history}/> : work.history.map(item => <p key={item.date + item.text}><time dateTime={item.date}>{item.date}</time>　{item.text}</p>)}
     </section>}
-    {peers.length > 1 && <nav className="work-neighbors" aria-label="同じカテゴリーの作品">
-      {previous && <a href={link(previous)}>前の作品<strong>{previous.title}</strong></a>}
-      {next && <a href={link(next)}>次の作品<strong>{next.title}</strong></a>}
-    </nav>}
     {related.length > 0 && <section className="detail-section">
       <h2>関連作品</h2>
       <div className="work-grid">{related.map(item => <WorkCard key={item.id} work={item} />)}</div>

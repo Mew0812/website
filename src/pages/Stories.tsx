@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { media, works, type Story } from '../data/catalog'
+import { media, sections, works, type Story } from '../data/catalog'
 
 function Related({id}:{id:string}){
   const w=works.find(item=>item.id===id)
   if (!w && id!=='studio') return null
   return <a className="story-link" data-work={id} href={w?'#/'+w.category+'/'+w.id:'#/'}>
     <img src={media(w?.cover.src??'media/studio/sky.webp')} alt="" loading="lazy"/>
-    <strong>{w?.title??'Playful Studio'}</strong><span aria-hidden>→</span>
+    <div>
+      <span className="tag" data-theme={w?.category??'about'}>{sections.find(c=>c.id===w?.category)?.name??'Webサイト'}</span>
+      <strong>{w?.title??'Playful Studio'}</strong>
+      <p>{w ? w.summary??w.description : 'AIと一緒に、さまざまな創作に挑戦する場所。'}</p>
+    </div>
   </a>
 }
 
@@ -25,7 +29,6 @@ export function Stories({items}:{items:Story[]}){
         {s.page==='works'&&<h3>課題</h3>}<p data-copy="intro">{s.intro}</p>
         <h3>{s.page==='works'?'取り組み':'できること'}</h3><p data-copy="action">{s.action}</p>
         {s.page==='works'&&<><h3>成果</h3><p data-copy="result">{s.result}</p></>}
-        <div className="story-tools"><b>使用技術</b> <span data-copy="tools">{s.tools}</span></div>
         <div className="story-links" aria-label="関連作品">{s.links.map(id=><Related key={id} id={id}/>)}</div>
       </article>)}</div>
   </>

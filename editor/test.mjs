@@ -200,7 +200,7 @@ async function scenario(){
  await f.locator('.work-card a[href="#/apps/todo"] img').click()
  await hit('画像ライブラリ・候補')
  await p.locator('#body select').first().selectOption({label:'候補'})
- await p.locator('.tiles button').filter({hasText:'MyTodo　A.webp'}).click()
+ await p.locator('.tiles button').filter({hasText:'My Todo　A.webp'}).click()
  await hit('この画像を使う');await hit('変更を反映')
  await p.waitForFunction(()=>studio.doc['pic:todo/cover']?.selected.endsWith('A.webp'))
  await p.evaluate(()=>studio.record({...studio.doc,
@@ -217,7 +217,7 @@ async function scenario(){
  assert.deepEqual(await p.evaluate(()=>studio.doc),mobile)
  await navigate('#/apps')
  assert.equal(await f.locator('.work-card').count(),4)
- assert.equal(await f.locator('.work-card h3').first().textContent(),'MyTodo')
+ assert.equal(await f.locator('.work-card h3').first().textContent(),'My Todo')
  assert.equal(await f.locator('.work-card img').first().getAttribute('src'),mobile['pic:todo/cover'].src)
  await navigate('#/');await edit()
  console.log('generated candidate refresh kept manual title, thumbnail, order OK')

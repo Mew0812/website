@@ -1,3 +1,4 @@
+import {profile} from './profile.js'
 import {decorate} from './sections.js'
 // Bind displayed content to stable editorial keys. Original text stays in the site bundle.
 export function bind(d,ui,field,photo,group,hide){
@@ -65,26 +66,20 @@ export function bind(d,ui,field,photo,group,hide){
  }
  group(cats,'categories','カテゴリー')
  for(const n of all('.studio-icon')){
+  if(n.closest('.profile'))continue
   const k=n.closest('[data-theme]')?.dataset.theme
   photo(n,k==='about'?'profile':'category/'+k,k==='about'?'プロフィール画像':'カテゴリー画像')
  }
  const banner=one('.page-banner')
- if(banner){
-  text('.eyebrow',page==='about'?'about/eyebrow':'category/'+page+'/label','カテゴリーの見出し',false,banner)
-  text('h1',page==='about'?'brand':'category/'+page+'/title','ページ名',false,banner)
+ if(banner&&page!=='about'){
+  text('.eyebrow','category/'+page+'/label','カテゴリーの見出し',false,banner)
+  text('h1','category/'+page+'/title','ページ名',false,banner)
   text('h2','category/'+page+'/message','準備中の見出し',false,banner)
   text('p:last-of-type','category/'+page+'/intro','ページの紹介',true,banner)
  }
- if(page==='about'){
-  text('.detail > p','about/profile','自己紹介',true)
-  const sections=all('.detail > section')
-  ordered(all('.detail > p,.detail > section'),'about','プロフィール')
-  for(const n of sections){
-   const k='about/'+n.dataset.slot
-   text('h2',k+'/heading','プロフィールの見出し',false,n)
-   const items=all('li',n);ordered(items,k,'プロフィール項目')
-   for(const item of items)field(item,k+'/'+item.dataset.slot,'プロフィール項目')
-  }
+ if(page==='about'&&one('.profile')){
+  text('.profile h1','category/about/title','プロフィール見出し')
+  profile(d,ui,field,photo,group,hide)
  }
  mixed(one('#all-title'),'heading/all','全作品の見出し')
  text('.all-link','allButton','全作品のボタン')
@@ -97,18 +92,11 @@ export function bind(d,ui,field,photo,group,hide){
    text('h3',k+'/title',w.title+' 作品名',false,n)
    text('.work-copy p',k+'/short',w.title+' 一覧用紹介文',true,n)
    text('.tag','category/'+w.category+'/title','カテゴリー名',false,n)
-   hide(one('time',n),k+'/date',w.title+' 制作日')
-   hide(one('.work-meta span:not(.tag,.sample)',n),k+'/status',w.title+' 開発状況')
    hide(n,'work/'+k,w.title+' カード')
    if(ui.doc['hide:category/'+w.category])hide(n,'category/'+w.category,'カテゴリー '+w.category)
    photo(one('img',n),k+'/cover',w.title+' サムネイル')
   }
   group(cards,'cards/'+(work?'related/'+id:page&&page!=='home'?page:'home'),'作品')
- }
- for(const a of all('.work-neighbors a')){
-  const k=a.hash.split('/').pop()
-  text('strong',k+'/title','作品名',false,a)
-  hide(a,'work/'+k,'作品へのリンク')
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
  decorate(d,ui,field,photo,group,hide)

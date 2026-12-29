@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
 async function capture(source,out,config,work){
  const id=work.id
  const mod={todo:'data/storage',habit:'storage',diet:'model'}[id]
- assert.equal(JSON.parse(fs.readFileSync(path.join(source,'public/manifest.webmanifest'))).short_name,work.title)
+ assert.equal(JSON.parse(fs.readFileSync(path.join(source,'public/manifest.webmanifest'))).short_name,config.manifestName)
  const seed=fs.readFileSync(path.join(__dirname,'seed.js'),'utf8')
  const bundle=await build({stdin:{contents:seed+'\nimport * as store from "./src/'+mod+'"; if(!sessionStorage.mock){await '+id+'(store);sessionStorage.mock=1}; await import("./src/main.tsx")',resolveDir:source},conditions:['style'],bundle:true,jsx:'automatic',format:'esm',write:false,outdir:'memory',define:{'import.meta.env':JSON.stringify({BASE_URL:'/',PROD:false}),'process.env.NODE_ENV':'"production"'}})
  const files=new Map(bundle.outputFiles.map(f=>['/'+path.basename(f.path),Buffer.from(f.contents)]))

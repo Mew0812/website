@@ -24,7 +24,7 @@ export async function start(test=false){
  const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8'))
  const store=await storage(dir,entries)
  const files=new Map()
- for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','fields.js','images.js','api.js','frame.css']){
+ for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
@@ -69,7 +69,7 @@ export async function start(test=false){
    }
    if(req.method!=='GET')fail(405,'非対応の操作です')
    if(url==='/favicon.ico'){res.writeHead(204);return res.end()}
-   const key=url==='/'?'/index.html':url==='/site/'?'/site/index.html':url
+   const key=url==='/'||url==='/?edit=profile'?'/index.html':url==='/site/'?'/site/index.html':url
    const file=store.library.get(key)?.file||(key.startsWith('/site/')?assets.get(key.slice(6)):null)
    const body=files.get(key)
    if(!body&&!file)fail(404,'対象がありません')

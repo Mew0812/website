@@ -187,7 +187,7 @@ try{
  for(const file of fs.readdirSync('dist/assets').filter(n=>n.endsWith('.js'))){
   const js=fs.readFileSync('dist/assets/'+file,'utf8')
   for(const item of catalog.filter(s=>s.publication==='draft'))assert(!js.includes(item.intro))
-  assert(!/studio.sqlite|MyTodo|Myhabit|MyDiet|My Fitness|Macro Studio|Video Studio|Block Studio|Model Studio/.test(js))
+  assert(!/studio.sqlite|My ?Todo|My ?[Hh]abit|My ?Diet|My Fitness|Macro Studio|Video Studio|Block Studio|Model Studio/.test(js))
  }
  if(review){
   if(apps)await appReview(out,catalog,execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim())

@@ -54,7 +54,7 @@ async function main(){
     const pkg=desktop?{name:work.title,dependencies:{}}:JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8'))
     const releases=desktop ? git('log','--format=%as %s').split('\n').filter(line=>/\b\d+\.\d+\.\d+\b/.test(line)).slice(0,30) : undefined
     const info={revision,releases,version:desktop?.version(source,settings),first:git('log','--reverse','--format=%as').split('\n')[0],last:git('log','-1','--format=%as'),
-      name:pkg.name,dependencies:Object.keys(pkg.dependencies),changes:git('log','--oneline',settings.revision+'..HEAD'),status:git('status','--short')}
+      name:work.title,dependencies:Object.keys(pkg.dependencies),changes:git('log','--oneline',settings.revision+'..HEAD'),status:git('status','--short')}
     const file=path.join('review.local',id+'-'+revision+(desktop||settings.adapter==='mobile'?'-'+Date.now():'')+'-source.json')
     fs.mkdirSync('review.local',{recursive:true})
     if(!fs.existsSync(file))write(file,info)
