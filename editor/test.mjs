@@ -197,7 +197,7 @@ async function scenario(){
  assert.deepEqual(await p.evaluate(()=>studio.doc['pic:model-studio/card/main']),saved['pic:model-studio/card/main'])
  assert.equal(await f.locator('.work-card h3').first().textContent(),'Block Studio')
  await navigate('#/apps')
- await f.locator('.work-card a[href="#/apps/diet"] [data-layer=main] img').click()
+ await f.locator('.work-card a[href="#/apps/diet"] [data-layer=main] img').click({position:{x:60,y:90}})
  await hit('画像ライブラリ・候補')
  await p.locator('#body select').first().selectOption({label:'候補'})
  await p.locator('.tiles button').filter({hasText:'My Diet　B.webp'}).click()

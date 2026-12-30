@@ -9,8 +9,8 @@ const review=process.argv.includes('--review')
 const id=process.env.STUDIO_TEST_ID=String(Date.now())
 const out='review.local/runs/'+new Date().toLocaleString('sv-SE',{timeZone:'Asia/Tokyo'}).replace(' ','_').replaceAll(':','-')+'_JST_cards_'+id
 if(review){fs.mkdirSync(out,{recursive:true});console.log(out)}
-const server=await start(true)
-const origin='http://127.0.0.1:4191/'
+const server=await start(true,4193)
+const origin='http://127.0.0.1:4193/'
 const results=[]
 async function run(engine){
  const chrome=engine===chromium
@@ -50,6 +50,44 @@ async function run(engine){
   await p.evaluate(()=>document.querySelector('#start').style.visibility='')
  }
  assert.equal(await cards.count(),8)
+ if(!review){
+  for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
+   await p.setViewportSize({width,height:900})
+   await wait(100)
+   const issue=await f.locator('#all .work-grid').evaluate(grid=>{
+    const all=[...grid.children],rect=n=>n.getBoundingClientRect()
+    const expected=rect(all[0]).width,center=rect(grid).left+rect(grid).width/2
+    for(let count=1;count<=all.length;count++){
+     all.forEach((n,i)=>n.toggleAttribute('data-gone',i>=count))
+     const last=rect(all[count-1])
+     if(Math.abs(last.width-expected)>1)return 'width '+count
+     if((count%2||innerWidth<900)&&Math.abs(last.left+last.width/2-center)>1)return 'center '+count
+    }
+    for(const n of all){
+     const box=rect(n),text=n.querySelector('p'),original=text.textContent
+     for(const content of [original,'長い紹介文が折り返された場合も操作部分に重ならないことを確認します。'.repeat(4)]){
+      text.toggleAttribute("data-custom",content!==original)
+      text.textContent=content
+      const copy=rect(text)
+      for(const layer of n.querySelectorAll('[data-layer]')){
+       const r=rect(layer)
+       if(r.right>copy.left && r.bottom>copy.top && r.top<copy.bottom && r.left<copy.right)return n.dataset.product+' overlap '+layer.dataset.layer+' '+(copy.bottom-r.top)+' '+content.length
+       if(layer.dataset.layer!=='main'&&(r.left<box.left-1||r.right>box.right+1||r.bottom>rect(n).bottom+1))return n.dataset.product+' clip '+layer.dataset.layer
+      }
+     }
+     text.removeAttribute("data-custom")
+     text.textContent=original
+    }
+   })
+   assert(!issue,width+' '+issue)
+  }
+  await go('')
+  for(const width of [390,768,1440]){
+   await p.setViewportSize({width,height:900})
+   assert(await f.locator('.all-link').evaluate(n=>Math.abs(n.getBoundingClientRect().left+n.offsetWidth/2-n.ownerDocument.documentElement.clientWidth/2)<2))
+  }
+  await go('all')
+ }
  await p.setViewportSize({width:1440,height:960})
  const card=f.locator('#all [data-product="model-studio"]')
  const main=card.locator('[data-layer=main] img')
@@ -75,6 +113,7 @@ async function run(engine){
  await p.click('#redo');assert((await value())>0)
  await main.hover();await wait()
  await f.locator('[title="カード調整"]').click()
+ await p.locator('#body').getByText('メイン画面',{exact:true}).click()
  const ranges=p.locator('#body input[type=range]')
  await ranges.nth(2).focus();await p.keyboard.press('ArrowLeft')
  await ranges.nth(3).focus();await p.keyboard.press('ArrowRight')
@@ -85,7 +124,16 @@ async function run(engine){
  await p.locator('#body').getByText('再表示',{exact:true}).click()
  await p.mouse.move(1,1);await wait()
  await shot('editor')
+ await p.locator('#body').getByText('メイン画面',{exact:true}).click()
+ await p.selectOption('#width','390')
+ await p.getByText('スマホ用の配置',{exact:false}).waitFor()
+ await ranges.nth(2).focus();await p.keyboard.press('ArrowRight')
  await p.click('#close')
+ await wait()
+ assert.equal(await main.evaluate(n=>getComputedStyle(n.parentElement).getPropertyValue('--zoom').trim()),'1')
+ await p.selectOption('#width','0')
+ await wait()
+ assert.equal(await main.evaluate(n=>getComputedStyle(n.parentElement).getPropertyValue('--zoom').trim()),'0.99')
  await card.locator('p').fill('表示テスト')
  await p.keyboard.press('Control+s')
  await p.waitForFunction(()=>document.querySelector('#status').textContent==='保存済み')

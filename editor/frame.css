@@ -47,3 +47,13 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
 
 .editing .visual-card [data-layer] img{touch-action:none;cursor:grab}
 .editing .visual-card [data-layer] img:active{cursor:grabbing}
+
+.visual-card [data-layer]{
+ --dx:var(--wide-dx,0%);--dy:var(--wide-dy,0%);--zoom:var(--wide-zoom,1);--tilt:var(--wide-tilt,var(--angle))
+}
+@media(max-width:599px){
+ .visual-card [data-layer]{
+  --dx:var(--small-dx,var(--wide-dx,0%));--dy:var(--small-dy,var(--wide-dy,0%));
+  --zoom:var(--small-zoom,var(--wide-zoom,1));--tilt:var(--small-tilt,var(--wide-tilt,var(--angle)))
+ }
+}

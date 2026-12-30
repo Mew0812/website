@@ -14,7 +14,8 @@ function validate(doc,library){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
    case 'layout':{
-    const [,part,name]=k.split('/')
+    const [,part,raw]=k.split('/')
+    const name=raw.replace(/^small(?=dx$|dy$|zoom$|tilt$)/,'')
     check(/^layout:[a-z0-9-]+\/[a-z]+\/[a-z]+$/.test(k))
     if(part==='bg'&&['from','to'].includes(name))check(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))
     else{

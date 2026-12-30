@@ -156,3 +156,5 @@ My Todo・My Habit・My Diet の撮影と確認は [作品管理手順](WORKS.md
 ホームの新着は最大6件です。全作品・アプリ・ソフトウェアは幅900px以上で2列、狭い画面では1列です。関連作品も同じ素材を使います。カードの編集は EDITOR.md、素材仕様は WORKS.md を参照してください。
 
 `npm run test:cards` で複製環境を検証します。コミット後に `npm run review -- --cards` で動画なしの比較資料を作成できます。STUDIO_CARDS_BEFORE に旧全作品一覧のPNGを指定できます。既定は2026年12月30日0時34分のローカル資料です。Chromeが起動できない場合は STUDIO_CHROMIUM を msedge に設定します。
+
+作品一覧では表示中の件数が奇数なら2列の最終行を中央に揃えます。配置の確認画像は npm run review -- --space --layout で複製環境から生成できます。Spaceへの掲載は撮影後に別途確認してください。

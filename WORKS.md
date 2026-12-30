@@ -103,3 +103,5 @@ My Todo の review.json の lockedCover は B.webp です。更新候補の作�
 作品フォルダーに card.json（start・end は背景の色、copy は紹介文の初期値、checked は scripts/catalog.mjs の検証値）と card/main.webp、panel.webp、object.webp を揃えます。順に実画面、強調部分、透過装飾です。検証値は素材確認後に更新します。設定がなければ従来形式です。下書きのカード素材を public には置きません。
 
 位置の初期値は src/cards.css、編集差分は layout:作品ID/部位/項目、画像は pic:作品ID/card/部位で管理します。タイトルと紹介文は既存の title と short の手動値を優先します。旧カバーは保持します。Model Studio の椅子は別途制作した参考モデル、My Todo の買い物行は強調用、Video Studio の再生部分はデモ素材のモバイル再生表示です。
+
+幅900px以上の作品グリッドでは表示中の最終奇数カードを1列分の幅で中央に配置。スマホ用の配置は layout:作品ID/部位/smalldx、smalldy、smallzoom、smalltilt の差分として保存します。再生成時も編集値が優先されます。カードの強調部分には撮影済みデモの行・列を抜粋して使用します。

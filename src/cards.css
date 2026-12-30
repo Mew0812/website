@@ -1,5 +1,5 @@
 /* Layout uses the space available inside each link, including in related lists. */
-.work-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+.work-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
 @media(max-width:899px){.work-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}}
 .related-visual {display:block;padding:0;background:none;max-width:620px;margin:16px auto}
 .visual-card {container-type:inline-size;position:relative;isolation:isolate;border-radius:var(--radius);color:#181d44;box-shadow:0 9px 24px #31345914}
@@ -19,19 +19,17 @@
 .visual-card [data-layer] {position:absolute;left:calc(var(--left) + var(--dx,0%));width:var(--size);transform:rotate(var(--tilt,var(--angle))) scale(var(--zoom,1));transition:translate .34s ease,scale .36s ease;filter:drop-shadow(0 1.7cqw 1.65cqw #19193835)}
 .visual-card .work-cover img {display:block;width:100%;height:auto;object-fit:contain;border-radius:inherit}
 .visual-card [data-layer=main] {--left:3%;--size:46%;--angle:5deg;top:calc(8% + var(--dy,0%));border-radius:2cqw;background:#fff;box-shadow:0 0 0 .27cqw #ffffffdf,0 .8cqw .5cqw #38387836}
-.visual-card .device[data-layer] {--size:44%;--left:5%;top:calc(6% + var(--dy,0%));border-radius:6cqw;background:#161721;padding:2.4cqw .73cqw 1cqw;box-shadow:0 0 0 .28cqw #363549,0 0 0 .54cqw #b7b5cb,-.95cqw .4cqw .35cqw #4a4666;min-height:106%}
+.visual-card .device[data-layer] {--size:44%;--left:5%;top:calc(6% + var(--dy,0%));border-radius:6cqw;background:#161721;padding:2.4cqw .73cqw 1cqw;box-shadow:0 0 0 .28cqw #363549,0 0 0 .54cqw #b7b5cb,-.95cqw .4cqw .35cqw #4a4666;min-height:84cqw}
 .visual-card .device:after {content:"";position:absolute;top:1.1cqw;left:39%;width:22%;height:1.7cqw;background:#060612;border-radius:2cqw}
 .visual-card .device img{border-radius:3.9cqw 3.9cqw 0 0}
 .visual-card [data-layer=panel]{--left:16%;--size:40%;--angle:-5deg;bottom:calc(6% - var(--dy,0%));border-radius:2.1cqw;box-shadow:0 0 0 .33cqw #fff9,0 .65cqw .7cqw #25204425}
-.visual-card [data-layer=object]{--left:64%;--size:32%;--angle:0deg;bottom:calc(3% - var(--dy,0%));filter:drop-shadow(0 1.5cqw 1cqw #30235923)}
+.visual-card [data-layer=object]{--left:64%;--size:32%;--angle:0deg;bottom:calc(2.2cqw - var(--dy,0%));filter:drop-shadow(0 1.5cqw 1cqw #30235923)}
 .visual-card[data-product=todo] .device,.visual-card[data-product=fitness] .device {--angle:-5deg;--left:4%}
 .visual-card[data-product=todo] [data-layer=panel]{--left:3%;--size:48%;top:calc(62% + var(--dy,0%));bottom:auto}
 .visual-card:is([data-product=diet],[data-product=fitness]) .device{background:#f7f7f4}
-.visual-card[data-product=diet] [data-layer=panel]{--left:15%;--size:42%}
 .visual-card[data-product=model-studio] [data-layer=panel]{--size:34%;--left:16%;background:linear-gradient(155deg,#363256,#17182d);box-shadow:0 0 0 .35cqw #fff9,0 0 2cqw #ffcc9a}
 .visual-card[data-product=video-studio] [data-layer=main]{--angle:0deg;--left:2.6%;--size:47%;top:calc(8% + var(--dy,0%));background:#141823}
 .visual-card[data-product=video-studio] [data-layer=panel]{--angle:0deg;--left:2.6%;--size:47%;top:calc(8% + 29cqw + var(--dy,0%));bottom:auto;border-radius:0 0 2cqw 2cqw;box-shadow:none}
-.visual-card[data-product=block-studio] [data-layer=panel]{--size:39%;--left:14%}
 .visual-card[data-product=habit] [data-layer=panel]{--left:13%;--size:43%}
 @container(max-width:400px){
  .visual-card>a{min-height:79cqw}
@@ -51,13 +49,36 @@
 
 .visual-card .work-copy p:is([data-custom],:focus){white-space:pre-wrap}
 .visual-card[data-product=fitness] .device{--size:41%;--left:3%;top:calc(4% + var(--dy,0%))}
-.visual-card[data-product=todo] .device {--left:5%}
+.visual-card[data-product=todo] .device {--left:4.8%}
 @container(max-width:400px){
  .visual-card .work-copy {padding-bottom:34cqw}
- .visual-card[data-product=model-studio] [data-layer=panel]{--size:31%}
  .visual-card[data-theme=software] .work-copy p {text-wrap:balance}
 }
 
-.visual-card[data-product=fitness] [data-layer=panel]{--left:26%;--size:28%;top:calc(41cqw + var(--dy,0%));bottom:auto}
-.visual-card[data-product=macro-studio] [data-layer=panel]{--size:48%;--left:7%;top:calc(43cqw + var(--dy,0%));bottom:auto}
-.visual-card[data-product=block-studio] [data-layer=panel]{top:calc(45cqw + var(--dy,0%));bottom:auto}
+
+/* Use DOM order after manual sorting, excluding hidden siblings. */
+@media(min-width:900px){
+ .work-grid>.work-card:nth-child(odd of .work-card:not([data-gone])):nth-last-child(1 of .work-card:not([data-gone])){
+   grid-column:1/-1;justify-self:center;width:calc((100% - var(--gap))/2)
+ }
+}
+#latest .all-link{display:flex;justify-content:center;margin:clamp(20px,3vw,34px) auto 0;min-height:48px;max-width:100%}
+.work-grid[data-theme]{grid-auto-rows:auto}
+.visual-card:is([data-product=block-studio],[data-product=macro-studio],[data-product=model-studio]) .work-copy{padding-top:5.5cqw;padding-bottom:44cqw}
+.visual-card:is([data-product=block-studio],[data-product=macro-studio],[data-product=model-studio]) [data-layer=object]{--left:61%;--size:37%;bottom:calc(3cqw - var(--dy,0%))}
+.visual-card[data-product=block-studio] [data-layer=panel]{--size:50%;--left:8%;--angle:-4deg;bottom:calc(4cqw - var(--dy,0%))}
+.visual-card[data-product=macro-studio] [data-layer=panel]{--size:58%;--left:3%;--angle:-4deg;bottom:calc(5cqw - var(--dy,0%));padding:.9cqw;background:white}
+.visual-card[data-product=model-studio] [data-layer=panel]{--size:40%;--left:17%;bottom:calc(3cqw - var(--dy,0%));filter:drop-shadow(0 2cqw 1.5cqw #6132164d)}
+.visual-card[data-product=fitness] [data-layer=panel]{--left:22%;--size:35%;bottom:calc(4cqw - var(--dy,0%));background:#fff2ba;padding-block:.7cqw;overflow:hidden}
+.visual-card[data-product=fitness] [data-layer=object]{--left:62%;--size:35%;bottom:calc(3cqw - var(--dy,0%))}
+.visual-card[data-product=diet] [data-layer=panel]{--left:24%;--size:30%;bottom:calc(4cqw - var(--dy,0%))}
+.visual-card:is([data-product=diet],[data-product=fitness]) .work-copy{padding-bottom:44cqw}
+@container(max-width:430px){
+ .visual-card[data-product=block-studio] [data-layer=panel]{--size:53%;--left:6%}
+ .visual-card[data-product=macro-studio] [data-layer=panel]{--size:60%;--left:2.4%}
+ .visual-card[data-product=model-studio] [data-layer=panel]{--size:42%;--left:15%}
+ .visual-card[data-product=fitness] [data-layer=panel]{--size:37%;--left:21%}
+ .visual-card[data-product=diet] [data-layer=panel]{--size:31%;--left:21%}
+}
+
+.visual-card .work-copy:has(p:is([data-custom],:focus)){padding-bottom:43cqw}

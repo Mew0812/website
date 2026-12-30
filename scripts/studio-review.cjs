@@ -232,7 +232,7 @@ async function capture(browser, url, viewport, folder) {
 
 async function run() {
   if(process.argv.includes('--space')){
-    execFileSync(process.execPath,[path.join(root,'editor/space-review.mjs')],{cwd:root,stdio:'inherit',windowsHide:true})
+    execFileSync(process.execPath,[path.join(root,'editor/space-review.mjs'),...process.argv.slice(2)],{cwd:root,stdio:'inherit',windowsHide:true})
     return
   }
   if(process.argv.includes('--cards')){
