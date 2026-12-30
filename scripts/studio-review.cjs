@@ -230,23 +230,11 @@ async function capture(browser, url, viewport, folder) {
   }
 }
 
-async function publish(folder, name, files) {
-  const destination = process.env.STUDIO_REVIEW_DIR
-  if (!destination) return folder
-  const parent = await fs.realpath(destination)
-  assert.equal(path.basename(parent), 'Playful Studio Review', 'Google Drive の専用フォルダを指定してください')
-  const target = path.join(parent, name)
-  await fs.mkdir(target)
-  for (const file of files) {
-    const source = path.join(folder, file)
-    const copy = path.join(target, file)
-    await fs.copyFile(source, copy, fs.constants.COPYFILE_EXCL)
-    assert.equal((await fs.stat(copy)).size, (await fs.stat(source)).size)
-  }
-  return target
-}
-
 async function run() {
+  if(process.argv.includes('--space')){
+    execFileSync(process.execPath,[path.join(root,'editor/space-review.mjs')],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   if(process.argv.includes('--cards')){
     execFileSync(process.execPath,[path.join(root,'editor/test-cards.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
     return
@@ -314,7 +302,7 @@ async function run() {
   const files = results.flatMap(result => result.files)
   if(stills){
     await require('./stills/report.cjs')({folder,focus,files,commit,root})
-    const target=await publish(folder,name,files)
+    const target = folder
     console.log({folder,target,total:files.length})
     return
   }
@@ -379,8 +367,8 @@ async function run() {
   await fs.writeFile(path.join(folder, 'READY.txt'), name + '\n' + commit + '\n' + files.length + ' files + READY.txt\n' + (failures.join('\n') || 'OK') + '\n', { flag: 'wx' })
   files.push('READY.txt')
   console.log({ folder, pages, videos: videos.length, failures, total: files.length })
-  const target = await publish(folder, name, files)
-  console.log(target === folder ? 'Drive 連携での転送待ち' : '同期フォルダに保存済み ' + target)
+  const target = folder
+  console.log('ローカル保存済み。Space 掲載は別途確認してください。',target)
 }
 run().catch(error => {
   console.error(error)

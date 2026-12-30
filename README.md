@@ -97,7 +97,7 @@ Node.js と Google Chrome または Microsoft Edge を利用します。`npm ci`
 
 出力先は `review.local/runs/日時_JST_識別子/` です。トップ、各カテゴリーの一覧と最新の代表作、About、展開メニュー、作品0件のトップを幅1440px・390pxで保存します。作品のないカテゴリーだけ撮影用サンプルで補います。1440pxのメニュー画像はコンパクトなヘッダーを再現します。ロゴと装飾はブラウザで描画したPNG、背景とアイコンはWebPです。変更内容と確認結果を review.md に記録し、最後に READY.txt を作成します。
 
-PC版 Google ドライブを使う場合は、同期済みの「Playful Studio Review」の絶対パスを環境変数 `STUDIO_REVIEW_DIR` に指定してから実行してください。同期先で新しい日時フォルダを作り、各ファイルのサイズ確認後に READY.txt をコピーします。クラウドへの反映は別途確認します。未設定時にはローカルに保存し、Codex が Google Drive 連携で転送します。手元で npm コマンドだけを使う場合、未設定時の処理はローカル保存までです。
+共有先は [Playful Studio｜サイト確認](https://chatgpt.com/space/page_6b34e196cbb081918ec2fee071201baa) です。npm run review -- --space は複製環境の画像をローカルに作成します。プロフィールは初期表示のみ撮影します。撮影と共有は別工程です。Codex が画像を確認し、Pages 連携で画像本体と結果を掲載して読み戻します。旧 STUDIO_REVIEW_DIR は無効です。
 
 ### サムネイルと操作動画
 
@@ -105,7 +105,7 @@ PC版 Google ドライブを使う場合は、同期済みの「Playful Studio R
 
 `npm run review` は静止画とともに1440px・390pxのトップと詳細を計4本録画します。390pxはブラウザー上のスマートフォン相当表示です。録画は通常の動きで対象ページだけを収録し、外部通信を遮断します。詳細動画はギャラリーのあるサンプルを先頭に表示し、拡大・画像切り替え・一覧復帰を確認します。
 
-初回は必要に応じて `npx playwright-core install ffmpeg` でPlaywrightの録画用バイナリを用意します。システムのFFmpegで無音H.264 MP4に変換し、変換できなければWebMを保存します。動画ごとに失敗を記録し、ほかの撮影を継続します。最後に review.md と READY.txt の結果を確認し、Drive連携時も画像・動画・記録の照合後に READY.txt を転送します。
+初回は必要に応じて `npx playwright-core install ffmpeg` でPlaywrightの録画用バイナリを用意します。システムのFFmpegで無音H.264 MP4に変換し、変換できなければWebMを保存します。動画ごとに失敗を記録し、ほかの撮影を継続します。最後に review.md と READY.txt の結果を確認します。
 
 ## 作品の自動掲載
 
