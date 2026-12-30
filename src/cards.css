@@ -58,6 +58,6 @@
  .visual-card[data-theme=software] .work-copy p {text-wrap:balance}
 }
 
-.visual-card[data-product=fitness] [data-layer=panel]{--left:17%;--size:29%;top:calc(45cqw + var(--dy,0%));bottom:auto}
+.visual-card[data-product=fitness] [data-layer=panel]{--left:26%;--size:28%;top:calc(41cqw + var(--dy,0%));bottom:auto}
 .visual-card[data-product=macro-studio] [data-layer=panel]{--size:48%;--left:7%;top:calc(43cqw + var(--dy,0%));bottom:auto}
 .visual-card[data-product=block-studio] [data-layer=panel]{top:calc(45cqw + var(--dy,0%));bottom:auto}
