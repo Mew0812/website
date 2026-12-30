@@ -212,6 +212,10 @@ export function connect(win,ui){
   insert(e.clipboardData.getData('text/plain').replace(/\r?\n/g,active.n.dataset.rich==='yes'?'\n':' '))
  })
  d.addEventListener('keydown',e=>{
+  if(d.querySelector('.job-modal[open]')){
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault()
+   return
+  }
   if(composing||e.isComposing||e.keyCode===229)return
   if(active&&e.key==='Escape'){
    e.preventDefault()

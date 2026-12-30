@@ -66,7 +66,7 @@ async function run(engine){
  const links=await p.evaluate(()=>studio.entries.map(w=>[w.id,w.category+'/'+w.id]))
  assert.equal(links.length,8)
  if(review){
-  for(const k of ['','all','apps','software','about','works']){
+  for(const k of process.argv.includes('--gallery')?['works']:['','all','apps','software','about','works']){
    await go(k)
    for(const w of [1440,390])await full(k||'home',w)
   }
@@ -79,17 +79,66 @@ async function run(engine){
   }
   settings['order:job/c']=['one','two']
   for(const [index,name] of ['apps','software'].entries())settings['pic:job/c/'+['one','two'][index]]={src:'/site/media/icons/'+name+'.webp',alt:'検証用素材'}
-  await open()
-  await go('works')
-  for(const w of [1440,390])await full('demo-jobs',w)
-  await p.evaluate(()=>document.querySelector('#start').click())
-  for(const w of [1440,390])await full('demo-edit',w)
-  await f.locator('#jobs button').first().click()
+  settings['order:job/b']=['one']
+  settings['pic:job/b/one']={src:'/site/media/icons/works.webp',alt:'検証用素材'}
+  const galleryReview=process.argv.includes('--gallery')
   for(const w of [1440,390]){
-   await resize(w,1650)
-   await shot('demo-add-'+w)
+   await open()
+   await go('works')
+   await full('demo-jobs',w)
+   const viewport=()=>resize(w,w===390?844:980)
+   const cards=f.locator('#jobs .job')
+   const multi=cards.last(),viewer=multi.locator('job-gallery')
+   await shot('single-'+w,cards.nth(1))
+   await shot('multiple-'+w,multi)
+   await viewer.locator(':scope .viewer>.gallery-controls [aria-label=次の画像]').click()
+   await shot('second-'+w,multi)
+   await viewport()
+   await viewer.locator('.zoom-image').click()
+   await shot('zoom-'+w)
+   await p.keyboard.press('Escape')
+   await p.evaluate(()=>document.querySelector('#start').click())
+   const modal=f.locator('.job-modal')
+   await f.locator('#jobs button').first().click()
+   await shot('add-'+w)
+   await modal.locator('[aria-label=閉じる]').click()
+   await multi.getByText('編集',{exact:true}).click()
+   await shot('edit-'+w)
+   await modal.locator('details').evaluateAll(items=>items.forEach(n=>n.open=true))
+   await wait()
+   await modal.locator('.job-scroll').evaluate(n=>n.scrollTop=n.scrollHeight)
+   await shot('attachments-'+w)
+   await modal.locator('.job-thumbs button').filter({hasText:'←'}).last().click()
+   await modal.locator('[role=switch]').uncheck()
+   await shot('reorder-'+w)
+   await modal.getByText('プレビュー',{exact:true}).click()
+   await shot('preview-'+w)
+   await f.locator('.job-preview header button').click()
+   // Tall viewport only for a complete overview of all expanded groups.
+   await resize(w,2200)
+   await modal.evaluate(n=>{
+    n.style.height='auto'
+    n.style.maxHeight='none'
+    n.style.marginTop='0'
+    n.querySelector('.job-scroll').scrollTop=0
+   })
+   await shot('expanded-'+w,modal)
+   p.once('dialog',dlg=>dlg.accept())
+   await modal.getByText('キャンセル',{exact:true}).click()
+   await modal.waitFor({state:'detached'})
   }
-  await p.click('#close')
+  if(galleryReview){
+   settings=doc
+   await open()
+   await go('software/macro-studio')
+   for(const w of [1440,390]){
+    await resize(w,1800)
+    await shot('dates-'+w,f.locator('.detail-heading'))
+    await shot('timeline-'+w,f.locator('.detail-section:has(.release)'))
+   }
+   assert.deepEqual(errors,[])
+   return
+  }
  }else{
    for(const w of widths){
     await resize(w)
@@ -144,7 +193,7 @@ async function run(engine){
  for(const [key,route] of links){
   await go(route)
   assert(!/関連作品|下書き/.test(await f.locator('main').innerText()))
-  assert(await f.locator('.detail time[datetime]').evaluateAll(nodes=>nodes.every(n=>n.textContent===n.dateTime.replaceAll('-',','))))
+  assert(await f.locator('.detail time[datetime]').evaluateAll(nodes=>nodes.every(n=>n.textContent===n.dateTime.replaceAll('-','.'))))
   assert.equal(await f.locator('.work-intro .detail-art').first().locator('img').count(),3)
   if(review){
    for(const w of [1440,390]){

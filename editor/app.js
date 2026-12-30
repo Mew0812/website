@@ -255,7 +255,20 @@ function keys(e){
  e.preventDefault()
  if(key==='s'){frame.finish();save()}else step(key==='z'&&!e.shiftKey)
 }
+// Modal edits are a single revision. Do not queue an automatic retry after cancellation.
+async function commitForm(base,next,label){
+ if(!await save()||doc!==base)throw Error('保存内容が変わりました。入力内容を控えて再確認してください。')
+ if(JSON.stringify(doc)===JSON.stringify(next))return
+ const group=crypto.randomUUID()
+ const result=await api('save',{revision,doc:next,label,group,page:namespace()})
+ revision=result.revision
+ undo.push(base);redo.length=0;activeGroup=null
+ doc=next
+ status('保存済み')
+ refresh(base)
+}
 const ui=window.studio={
+ commitForm,
  overrides:()=>overrides(false),$,el,open,close,button,toast,save,keys,entries,originals,labels,change,record,
  get doc(){return doc},get editing(){return mode==='edit'},
  get library(){return library},set library(value){library=value},

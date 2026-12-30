@@ -163,8 +163,8 @@ async function check(engine){
   await go(page)
   if(page==='works'){
    await f.locator('#jobs button').first().click()
-   await p.fill('[name=title]','複製環境の項目')
-   await p.click('.job-form .primary')
+   await f.locator('[name=title]').fill('複製環境の項目')
+   await f.locator('.job-form .primary').click()
    const job=f.locator('.job')
    await job.getByText('表示する',{exact:true}).click()
    await job.getByText('非表示にする').click()

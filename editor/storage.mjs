@@ -146,7 +146,7 @@ export async function storage(dir,catalog){
    const meta=await input.metadata()
    if(!formats.includes(meta.format)||meta.pages>1||meta.format==='heif'&&meta.compression!=='av1')throw Error()
    data=await input.rotate().resize(3000,3000,{fit:'inside',withoutEnlargement:true}).webp({quality:92}).toBuffer()
-  }catch{fail(400,'静止画像（PNG・JPEG・WebP・AVIF、4000万画素以内）を指定してください')}
+  }catch{fail(400,'読み込めません。4000万画素以内のPNG・JPEG・WebP・AVIFの静止画像を指定してください。HEICはJPEGに変換してください。')}
   const {src,file}=keep(data,name)
   if(!library.has(src))await register(src,file,'登録画像','',name)
   return {src,library:list()}

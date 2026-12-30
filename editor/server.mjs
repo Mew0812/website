@@ -32,7 +32,7 @@ export async function start(test=false,testPort=4191){
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
   build:{write:false},define:{'import.meta.env.VITE_INLINE_EDITOR':'true',__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
   plugins:[{name:'inline-gallery',enforce:'pre',transform(code,id){
-   if(id.endsWith('/src/components/ImageViewer.tsx'))return code.replace('{thumbnails && multiple && <div className="shot-strip">','{multiple && <div data-extra={!thumbnails} className="shot-strip">')
+   if(id.endsWith('/src/components/ImageViewer.tsx'))return code.replace('{thumbnails && multiple && <div className="shot-strip">','{!compact && multiple && <div data-extra={!thumbnails} className="shot-strip">')
    if(id.endsWith('/src/data/catalog.ts'))return code
     .replace(/export const stories: Story\[\] = .*/, 'export const stories: Story[] = (window.parent as any).studio.stories()')
     .replace(/visibleSections = sections\.filter\([\s\S]*?\n\)/,'visibleSections = sections')

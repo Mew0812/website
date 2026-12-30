@@ -57,3 +57,71 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
   --zoom:var(--small-zoom,var(--wide-zoom,1));--tilt:var(--small-tilt,var(--wide-tilt,var(--angle)))
  }
 }
+
+/* Commission editing is contained in the site frame so previews use site styles. */
+html:has(.job-modal[open]),body:has(.job-modal[open]){overflow:hidden;overscroll-behavior:none}
+.job-modal,.job-preview{position:fixed;margin:auto;inset:0;width:min(680px,96vw);max-width:none;max-height:96dvh;border:0;border-radius:24px;padding:0;color:#202e50;background:#fffdf7;box-shadow:0 26px 80px #15234335;text-align:left}
+.job-modal{height:min(900px,calc(var(--vh,100dvh) - 32px));bottom:auto;margin-top:max(16px,calc((var(--vh,100dvh) - 900px)/2));overflow:hidden}
+:is(.job-modal,.job-preview)::backdrop{background:#18254166;backdrop-filter:blur(5px)}
+.job-form{display:grid;height:100%;grid-template-rows:auto minmax(0,1fr) auto}
+.job-scroll{overflow:auto;overscroll-behavior:contain;padding:16px 22px;scroll-padding:16px}
+.job-form>header,.job-preview>header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#fff0b6,#fffdf5);padding:10px 20px;border-bottom:1px solid #eadcb8}
+.job-form h2{font-size:1.28rem;margin:0}
+.job-form button,.job-preview>header button{background:white;min-width:44px;min-height:44px;border-radius:14px;border:1px solid #dfdfdf;color:#253457;font-weight:700;padding:6px 12px}
+.job-form header button{font-size:22px}
+.job-form button:hover,.job-preview>header button:hover{background:#fff5cf}
+.job-form button:disabled{opacity:.45}
+.job-form details{border:1px solid #eee5ce;box-shadow:0 4px 13px #734f1309;background:#fff;border-radius:18px;padding:0 18px;margin-bottom:12px}
+.job-form details[open]{padding-bottom:16px}
+.job-form summary,.job-bottom label{display:flex;gap:10px;align-items:center;font-size:1rem;font-weight:750;min-height:54px;cursor:pointer;list-style:none}
+.job-form summary::-webkit-details-marker{display:none}
+.job-form summary:after{content:'＋';color:#926314;font-size:1.1rem;margin-left:auto}
+.job-form details[open] summary:after{content:'−'}
+.job-form svg{width:30px;height:30px;flex:none;background:#fff3c5;padding:5px;border-radius:10px;stroke:#916312;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.job-form small{font-size:12px;color:#795310}
+.job-form label small{background:#fff3ce;padding:2px 7px;border-radius:10px;margin-left:7px}
+.job-scroll label{display:block;font-size:14px;font-weight:650;min-width:0}
+.job-scroll label+label,.job-dates,.job-dates+label,.job-thumbs+label{margin-top:12px}
+.job-dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.job-dates label+label{margin:0}
+.job-scroll :is(input:not([hidden]),textarea){display:block;width:100%;min-width:0;min-height:46px;box-sizing:border-box;margin-top:5px;padding:10px 12px;font:400 16px/1.5 var(--font);color:#213250;border:1px solid #d9deea;background:#fcfdff;border-radius:12px}
+.job-scroll textarea{overflow:hidden;resize:none}
+.job-scroll :is(input,textarea):focus{outline:3px solid #ffcf5644;border-color:#ce931d;background:white}
+.job-form .job-drop{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;padding:16px;border:2px dashed #dfba60;background:#fffaf0;color:#795310;margin-bottom:8px}
+.job-form .dropping{background:#ffe9a0}
+.job-thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(157px,100%),1fr));gap:10px;margin-top:6px}
+.job-thumbs>div{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.job-thumbs button{padding:5px;font-size:14px}
+.job-thumbs button:first-child{width:100%;position:relative;cursor:grab}
+.job-thumbs img{width:100%;height:104px;object-fit:contain;pointer-events:none}
+.job-thumbs span{position:absolute;top:4px;left:5px;font-size:12px;border-radius:8px;background:#ffe9a0;padding:2px 7px}
+.job-bottom{padding:6px 22px max(14px,env(safe-area-inset-bottom));background:white;box-shadow:0 -5px 20px #4442150c;border-top:1px solid #eadcb8}
+.job-bottom label{min-height:42px}
+.job-bottom input{appearance:none;width:48px;height:28px;margin:0 0 0 auto;background:#738199;border-radius:18px;cursor:pointer}
+.job-bottom input:before{content:'';display:block;margin:4px;width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 5px #0002}
+.job-bottom input:checked{background:#177963}
+.job-bottom input:checked:before{transform:translateX(20px)}
+.job-bottom strong{font-size:14px;min-width:4em}
+.job-bottom small{display:block;line-height:1.45}
+.job-bottom output:not(:empty){display:block;color:#ab3326;font-size:14px;max-height:60px;overflow:auto}
+.job-form footer{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:8px;margin-top:10px}
+.job-form .primary{background:#ffdc77;color:#523600;border-color:#e8b845;box-shadow:0 4px 10px #b48a2429}
+.job-preview{width:min(960px,96vw);overscroll-behavior:contain}
+.job-preview>header{position:sticky;top:0;z-index:1}
+.job-preview>div{padding:0 12px}
+.job-preview>div>img{margin:10px auto;max-height:70dvh;object-fit:contain}
+@media(max-width:600px){
+ .job-modal{width:100vw;height:var(--vh,100dvh);max-height:none;margin-top:0;border-radius:0}
+ .job-scroll{padding:12px}
+ .job-form details{padding-inline:12px}
+ .job-bottom{padding-inline:10px}
+ .job-form footer{gap:4px;font-size:14px}
+ .job-form footer button{padding:4px}
+ .job-dates{grid-template-columns:1fr}
+}
+@media(max-height:580px){
+ .job-form>header{padding-block:2px}
+ .job-bottom{padding-block:3px}
+ .job-form footer{margin-top:3px}
+}
+@media(max-width:380px){.job-thumbs{grid-template-columns:1fr}}

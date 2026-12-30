@@ -96,7 +96,7 @@ My Todo の review.json の lockedCover は B.webp です。更新候補の作�
 
 表示用のC案は public/media/icons、A・B・旧案は editor/icons、旧プロフィールは public/media/studio/about.webp を兼用します。旧画像の編集用URLは維持します。手動の pic、text、order、hide、chip などはSQLiteの履歴で作品データとは分けます。空文字の手動値も優先します。比較は「設定」の手動編集の保護・比較から行います。
 
-実績は add:works の手動項目だけを扱います。旧9件は editor/stories.json に保管し、サーバーの初期値と公開データから除きます。新しい実績はカテゴリー設定で追加し、公開は別途確認します。スキルとプロフィールの本文を自動更新しません。
+旧 add:works は互換用です。新規登録は受注実績ページの編集画面から行います。
 
 ## 作品カードの仕様
 
@@ -134,3 +134,5 @@ features は「機能名｜短い説明｜任意の詳細」の形式で、詳�
 ## 受注実績の仕様
 
 登録順は order:jobs、手動順は order:manualJobs、各項目と画像は job/識別子 配下の既存のテキスト・画像・順序キーで管理します。share:job/識別子 が真のものだけ閲覧対象です。自動掲載と公開ビルドはこのローカル領域を読みません。表示日は src/date.js で変換し、並べ替え・datetime はISO形式を使います。機能アイコンは featureIcons で順番に指定し、手動の見出し変更から独立させます。
+
+受注実績の閲覧・プレビューは作品と共通の ImageViewer を利用します。gallery の表示位置とフォームの未保存値は履歴に含めず、保存成功時だけ1版を追加します。日付は YYYY.MM.DD で表示し、保存値と datetime はISO形式です。
