@@ -1,3 +1,4 @@
+import {bindCard} from './cards.js'
 import {profile} from './profile.js'
 import {decorate} from './sections.js'
 // Bind displayed content to stable editorial keys. Original text stays in the site bundle.
@@ -84,7 +85,7 @@ export function bind(d,ui,field,photo,group,hide){
  }
  mixed(one('#all-title'),'heading/all','全作品の見出し')
  text('.all-link','allButton','全作品のボタン')
- for(const container of all('.work-grid,.masonry')){
+ for(const container of all('.work-grid,.masonry,.related-visual')){
   const cards=all(':scope > .work-card',container)
   for(const n of cards){
    const k=one('a',n).hash.split('/').pop()
@@ -95,9 +96,10 @@ export function bind(d,ui,field,photo,group,hide){
    text('.tag','category/'+w.category+'/title','カテゴリー名',false,n)
    hide(n,'work/'+k,w.title+' カード')
    if(ui.doc['hide:category/'+w.category])hide(n,'category/'+w.category,'カテゴリー '+w.category)
-   photo(one('img',n),k+'/cover',w.title+' サムネイル')
+   if(w.card)bindCard(n,w,ui,photo)
+   else photo(one('img',n),k+'/cover',w.title+' サムネイル')
   }
-  group(cards,'cards/'+(work?'related/'+id:page&&page!=='home'?page:'home'),'作品')
+  if(!container.matches('.related-visual'))group(cards,'cards/'+(work?'related/'+id:page&&page!=='home'?page:'home'),'作品')
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
  decorate(d,ui,field,photo,group,hide)

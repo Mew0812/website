@@ -97,3 +97,9 @@ My Todo の review.json の lockedCover は B.webp です。更新候補の作�
 表示用のC案は public/media/icons、A・B・旧案は editor/icons、旧プロフィールは public/media/studio/about.webp を兼用します。旧画像の編集用URLは維持します。手動の pic、text、order、hide、chip などはSQLiteの履歴で作品データとは分けます。空文字の手動値も優先します。比較は「設定」の手動編集の保護・比較から行います。
 
 実績は add:works の手動項目だけを扱います。旧9件は editor/stories.json に保管し、サーバーの初期値と公開データから除きます。新しい実績はカテゴリー設定で追加し、公開は別途確認します。スキルとプロフィールの本文を自動更新しません。
+
+## 作品カードの仕様
+
+作品フォルダーに card.json（start・end は背景の色、copy は紹介文の初期値、checked は scripts/catalog.mjs の検証値）と card/main.webp、panel.webp、object.webp を揃えます。順に実画面、強調部分、透過装飾です。検証値は素材確認後に更新します。設定がなければ従来形式です。下書きのカード素材を public には置きません。
+
+位置の初期値は src/cards.css、編集差分は layout:作品ID/部位/項目、画像は pic:作品ID/card/部位で管理します。タイトルと紹介文は既存の title と short の手動値を優先します。旧カバーは保持します。Model Studio の椅子は別途制作した参考モデル、My Todo の買い物行は強調用、Video Studio の再生部分はデモ素材のモバイル再生表示です。

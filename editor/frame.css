@@ -44,3 +44,6 @@ html:not(.editing) .shot-strip[data-extra=true]{display:none}
 
 .editing body{padding-bottom:clamp(130px,22vh,210px)}
 .editing [data-field]{scroll-margin-block:110px}
+
+.editing .visual-card [data-layer] img{touch-action:none;cursor:grab}
+.editing .visual-card [data-layer] img:active{cursor:grabbing}

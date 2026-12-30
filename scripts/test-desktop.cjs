@@ -24,7 +24,7 @@ async function run(){
   try {
     for(const engine of [webkit,chromium]){
       const fallback=process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'
-      const browser=await engine.launch(engine===chromium?{channel:'chrome'}:
+      const browser=await engine.launch(engine===chromium?{channel:process.env.STUDIO_CHROMIUM||'chrome'}:
         fs.existsSync(engine.executablePath())?{}:{executablePath:fallback})
       try{
         for(const width of [390,320,375,430,768,1024,1280,1440,1920]){

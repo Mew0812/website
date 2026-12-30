@@ -36,7 +36,7 @@ async function inspect(id) {
   try {
     if (id) await server.listen()
     const url = server.resolvedUrls.local[0]
-    browser = await chromium.launch({channel:'chrome'})
+    browser = await chromium.launch({channel:process.env.STUDIO_CHROMIUM||'chrome'})
     const p = await browser.newPage()
     p.setDefaultTimeout(12000)
     const errors = []

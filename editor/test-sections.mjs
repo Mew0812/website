@@ -18,7 +18,7 @@ const catalog=JSON.parse(fs.readFileSync('editor/stories.json'))
 const origin='http://127.0.0.1:4191/'
 async function check(engine){
  const chrome=engine===chromium
- const b=await engine.launch(chrome?{channel:'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
+ const b=await engine.launch(chrome?{channel:process.env.STUDIO_CHROMIUM||'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
  try{
  const p=await b.newPage({viewport:{width:1440,height:940}})
  p.setDefaultTimeout(7000)
@@ -168,6 +168,7 @@ async function check(engine){
   const size=await f.locator('.story').count()
   await p.locator('#body .primary').click()
   await f.locator('.story').nth(size).waitFor()
+  await f.locator('.story h2').last().click()
   await f.locator('.story h2').last().fill('複製環境の項目');await p.keyboard.press('Control+Enter')
   if(page==='works'){
    await p.click('#sections')

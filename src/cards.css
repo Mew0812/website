@@ -1,0 +1,63 @@
+/* Layout uses the space available inside each link, including in related lists. */
+.work-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+@media(max-width:899px){.work-grid{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}}
+.related-visual {display:block;padding:0;background:none;max-width:620px;margin:16px auto}
+.visual-card {container-type:inline-size;position:relative;isolation:isolate;border-radius:var(--radius);color:#181d44;box-shadow:0 9px 24px #31345914}
+.visual-card>a {
+  position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:start;
+  grid-template-columns:53% 47%;padding:0;min-height:74cqw;
+  background:radial-gradient(ellipse at 78% 29%,#ffffff9c,transparent 52%),linear-gradient(var(--direction,128deg),var(--from),var(--to) 68%,var(--from));
+  box-shadow:inset 0 1px 2px #fffd,inset 0 -2px 9px #636d9712
+}
+.visual-card>a::before {content:"";position:absolute;width:135%;height:66%;left:-8%;bottom:-39%;border-radius:50%;transform:rotate(-13deg);box-shadow:0 -1px 3px #fffa,0 -9px 38px #ffffff8a;pointer-events:none}
+.visual-card .work-cover {position:absolute;inset:0;aspect-ratio:auto;overflow:visible;background:none;border-radius:0}
+.visual-card .work-copy {position:relative;grid-column:2;padding:7cqw 2.6cqw 35cqw 0;pointer-events:none}
+.visual-card .work-copy h3 {font:1000 8.25cqw/.99 var(--font);letter-spacing:-.04em;color:#151942;padding-block:.16em;margin:-.16em 0 calc(2.3cqw - .16em);overflow-wrap:anywhere}
+.visual-card[data-theme=software] .work-copy h3 {max-width:4.3em;font-size:7.65cqw;line-height:1.01}
+.visual-card .work-copy p {display:block;overflow:visible;white-space:normal;font-size:clamp(13px,3.15cqw,20px);font-weight:750;line-height:1.52;color:#242947;word-break:auto-phrase;line-break:strict;text-wrap:pretty;overflow-wrap:anywhere;margin:0}
+.visual-card .work-copy :is(h3,p){pointer-events:auto}
+.visual-card [data-layer] {position:absolute;left:calc(var(--left) + var(--dx,0%));width:var(--size);transform:rotate(var(--tilt,var(--angle))) scale(var(--zoom,1));transition:translate .34s ease,scale .36s ease;filter:drop-shadow(0 1.7cqw 1.65cqw #19193835)}
+.visual-card .work-cover img {display:block;width:100%;height:auto;object-fit:contain;border-radius:inherit}
+.visual-card [data-layer=main] {--left:3%;--size:46%;--angle:5deg;top:calc(8% + var(--dy,0%));border-radius:2cqw;background:#fff;box-shadow:0 0 0 .27cqw #ffffffdf,0 .8cqw .5cqw #38387836}
+.visual-card .device[data-layer] {--size:44%;--left:5%;top:calc(6% + var(--dy,0%));border-radius:6cqw;background:#161721;padding:2.4cqw .73cqw 1cqw;box-shadow:0 0 0 .28cqw #363549,0 0 0 .54cqw #b7b5cb,-.95cqw .4cqw .35cqw #4a4666;min-height:106%}
+.visual-card .device:after {content:"";position:absolute;top:1.1cqw;left:39%;width:22%;height:1.7cqw;background:#060612;border-radius:2cqw}
+.visual-card .device img{border-radius:3.9cqw 3.9cqw 0 0}
+.visual-card [data-layer=panel]{--left:16%;--size:40%;--angle:-5deg;bottom:calc(6% - var(--dy,0%));border-radius:2.1cqw;box-shadow:0 0 0 .33cqw #fff9,0 .65cqw .7cqw #25204425}
+.visual-card [data-layer=object]{--left:64%;--size:32%;--angle:0deg;bottom:calc(3% - var(--dy,0%));filter:drop-shadow(0 1.5cqw 1cqw #30235923)}
+.visual-card[data-product=todo] .device,.visual-card[data-product=fitness] .device {--angle:-5deg;--left:4%}
+.visual-card[data-product=todo] [data-layer=panel]{--left:3%;--size:48%;top:calc(62% + var(--dy,0%));bottom:auto}
+.visual-card:is([data-product=diet],[data-product=fitness]) .device{background:#f7f7f4}
+.visual-card[data-product=diet] [data-layer=panel]{--left:15%;--size:42%}
+.visual-card[data-product=model-studio] [data-layer=panel]{--size:34%;--left:16%;background:linear-gradient(155deg,#363256,#17182d);box-shadow:0 0 0 .35cqw #fff9,0 0 2cqw #ffcc9a}
+.visual-card[data-product=video-studio] [data-layer=main]{--angle:0deg;--left:2.6%;--size:47%;top:calc(8% + var(--dy,0%));background:#141823}
+.visual-card[data-product=video-studio] [data-layer=panel]{--angle:0deg;--left:2.6%;--size:47%;top:calc(8% + 29cqw + var(--dy,0%));bottom:auto;border-radius:0 0 2cqw 2cqw;box-shadow:none}
+.visual-card[data-product=block-studio] [data-layer=panel]{--size:39%;--left:14%}
+.visual-card[data-product=habit] [data-layer=panel]{--left:13%;--size:43%}
+@container(max-width:400px){
+ .visual-card>a{min-height:79cqw}
+ .visual-card .work-copy{padding-top:6cqw;padding-bottom:32cqw}
+ .visual-card [data-layer=object]{--size:28%;--left:68%}
+ .visual-card[data-theme=software] .work-copy h3{font-size:8.35cqw}
+ .visual-card .work-copy p{font-weight:700;line-height:1.45}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ html:not(.editing) [data-motion=true] .visual-card:hover{transform:translateY(-4px);box-shadow:var(--raised)}
+ html:not(.editing) [data-motion=true] .visual-card:hover [data-layer=main]{scale:1.018}
+ html:not(.editing) [data-motion=true] .visual-card:not([data-product=video-studio]):hover [data-layer=panel]{translate:0 -1cqw;scale:1.04}
+ html:not(.editing) [data-motion=true] .visual-card:hover [data-layer=object]{translate:0 -.8cqw;scale:1.035;transition-delay:45ms}
+}
+[data-motion=false] .visual-card:is(:hover,:active),.editing .visual-card:is(:hover,:active){transform:none}
+@media(prefers-reduced-motion:reduce){.visual-card:is(:hover,:active){transform:none}}
+
+.visual-card .work-copy p:is([data-custom],:focus){white-space:pre-wrap}
+.visual-card[data-product=fitness] .device{--size:41%;--left:3%;top:calc(4% + var(--dy,0%))}
+.visual-card[data-product=todo] .device {--left:5%}
+@container(max-width:400px){
+ .visual-card .work-copy {padding-bottom:34cqw}
+ .visual-card[data-product=model-studio] [data-layer=panel]{--size:31%}
+ .visual-card[data-theme=software] .work-copy p {text-wrap:balance}
+}
+
+.visual-card[data-product=fitness] [data-layer=panel]{--left:17%;--size:29%;top:calc(45cqw + var(--dy,0%));bottom:auto}
+.visual-card[data-product=macro-studio] [data-layer=panel]{--size:48%;--left:7%;top:calc(43cqw + var(--dy,0%));bottom:auto}
+.visual-card[data-product=block-studio] [data-layer=panel]{top:calc(45cqw + var(--dy,0%));bottom:auto}

@@ -46,3 +46,6 @@ button:focus-visible,select:focus-visible{outline:3px solid #617ee2}
 .icon-choices [aria-pressed=true]{border-color:#4773d1;background:#e5f1ff}
 #dock :is(#undo,#redo){font-size:19px;line-height:1.1;min-width:38px}
 #dock{bottom:calc(10px + env(safe-area-inset-bottom))}
+
+#body .layer-control{display:grid;grid-template-columns:65px minmax(0,1fr) 80px;gap:6px;align-items:center;margin:8px 0}
+#body .layer-control input{width:100%;padding:2px}

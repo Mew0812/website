@@ -16,7 +16,7 @@ const errors=[]
 const origin='http://127.0.0.1:4191/'
 async function check(engine){
  const chrome=engine===chromium
- const b=await engine.launch(chrome?{channel:'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
+ const b=await engine.launch(chrome?{channel:process.env.STUDIO_CHROMIUM||'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
  try{
  const p=await b.newPage({reducedMotion:"reduce",viewport:{width:1440,height:940}})
  p.setDefaultTimeout(7000)
@@ -92,8 +92,16 @@ async function check(engine){
     const lines=new Map()
     for(const card of n.querySelectorAll('.work-card')){
      if(!card.offsetHeight)continue
-     if(card.querySelector('time,.work-meta>:not(.tag)'))return 'metadata'
-     const pos=['.work-cover','.tag','h3','.work-copy p'].map(s=>card.querySelector(s).getBoundingClientRect().top-card.getBoundingClientRect().top)
+     if(card.querySelector('time,.work-meta,.tag'))return 'metadata'
+     if(card.classList.contains('visual-card')){
+      const copy=card.querySelector('.work-copy p').getBoundingClientRect()
+      const title=card.querySelector('h3').getBoundingClientRect()
+      const icon=card.querySelector('[data-layer=object]').getBoundingClientRect()
+      if(copy.bottom>icon.top+1||title.right>card.getBoundingClientRect().right+1)return card.dataset.product+' text overlap'
+      if(card.closest('#all')&&getComputedStyle(card.parentElement).gridTemplateColumns.split(' ').length!==(innerWidth>=900?2:1))return 'column count'
+      continue
+     }
+     const pos=['.work-cover','h3','.work-copy p'].map(s=>card.querySelector(s).getBoundingClientRect().top-card.getBoundingClientRect().top)
      pos.push(card.offsetHeight,card.querySelector('.work-cover').offsetHeight)
      const old=lines.get(card.offsetTop)
      if(old&&old.some((a,i)=>Math.abs(a-pos[i])>1))return [old,pos]

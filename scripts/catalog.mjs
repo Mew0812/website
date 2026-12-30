@@ -76,6 +76,22 @@ function collect(draftId){
       if(w.publication==='published')throw Error(issue)
       console.warn(issue)
     }
+    const config=path.join(root,id,'card.json')
+    if(fs.existsSync(config)){
+      const {start,end,copy,checked}=JSON.parse(fs.readFileSync(config,'utf8'))
+      assert([start,end].every(c=>/^#[a-f0-9]{6}$/i.test(c))&&typeof copy==='string'&&!sensitive.test(copy))
+      const hash=createHash('sha256')
+      const card={start,end,copy}
+      for(const layer of ['main','panel','object']){
+        const file='works/'+id+'/card/'+layer+'.webp'
+        const src=path.join(root,id,'card',layer+'.webp')
+        hash.update(fs.readFileSync(src))
+        assets.set(file,src)
+        card[layer]=file
+      }
+      assert.equal(hash.digest('hex'),checked,id+' カード素材の再確認が必要です')
+      w.card=card
+    }
     delete w.edition
     entries.push(w)
   }

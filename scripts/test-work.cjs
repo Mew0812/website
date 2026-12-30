@@ -35,7 +35,7 @@ async function test(){
   try{
     for(const engine of [chromium,webkit]){
       const fallback=process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'
-      const browser=await engine.launch(engine===chromium?{channel:'chrome'}:
+      const browser=await engine.launch(engine===chromium?{channel:process.env.STUDIO_CHROMIUM||'chrome'}:
         fs.existsSync(engine.executablePath())?{}:{executablePath:fallback})
       try{
         const p=await browser.newPage({hasTouch:true})

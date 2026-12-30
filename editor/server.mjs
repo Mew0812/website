@@ -24,7 +24,7 @@ export async function start(test=false){
  const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8')).filter(item=>item.page!=='works')
  const store=await storage(dir,entries)
  const files=new Map()
- for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','fields.js','images.js','api.js','frame.css']){
+ for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',

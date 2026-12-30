@@ -156,6 +156,10 @@ export function decorate(d,ui,field,photo,group,hide){
  group(cards,'stories/'+page,names[page])
  for(const a of all('.story-link')){
   const id=a.dataset.work,w=ui.entries.find(w=>w.id===id)
+  if(a.classList.contains('related-visual')){
+   a.toggleAttribute('data-gone',!!w&&(!visible(w.category)||!!doc['hide:work/'+id]))
+   continue
+  }
   const k=id==='studio'?'brand':id+'/title'
   const display=(selector,key,fallback)=>{
    const n=a.querySelector(selector)

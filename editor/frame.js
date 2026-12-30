@@ -1,3 +1,4 @@
+import {enableDrag,settings as cardSettings} from './cards.js'
 import {bind} from './fields.js'
 const colors=/^#[0-9a-f]{6}$/i
 function paint(n,value,editing){
@@ -24,6 +25,7 @@ function paint(n,value,editing){
 export function connect(win,ui){
  const d=win.document,style=d.createElement('link')
  style.rel='stylesheet';style.href='/frame.css';d.head.append(style)
+ enableDrag(d,ui)
  const bar=d.createElement('div')
  bar.id='studio-tools';bar.hidden=true;d.body.append(bar)
  const format=ui.$('format')
@@ -310,6 +312,8 @@ export function connect(win,ui){
     drag={item,start:e.clientY,x:e.clientX}
    }
   }
+  const visual=n.closest('.visual-card')
+  if(visual)add('配置','カード調整',()=>cardSettings(ui,visual,n.closest('[data-layer]')?.dataset.layer))
   if(n.dataset.picture)add('✎ 画像','画像を変更',()=>ui.image(n.dataset.picture))
   const k=n.dataset.picture?.startsWith('pic:shot/')?'hide:'+n.dataset.picture.slice(4):n.dataset.imageHide?'hide:'+n.dataset.imageHide:n.dataset.hide
   function eye(key,title){

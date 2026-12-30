@@ -13,6 +13,7 @@ export function pictures(ui,key,file){
   usage.get(actual).add(page)
  }
  for(const w of ui.entries){
+  if(w.card)for(const part of ['main','panel','object'])track('pic:'+w.id+'/card/'+part,'/site/'+w.card[part],w.title+' カード')
   track('pic:'+w.id+'/cover','/site/'+w.cover.src,'Home・一覧・'+w.title)
   for(const s of w.screenshots||[])track('pic:shot/'+w.id+'/'+s.src.split('/').pop(),'/site/'+s.src,w.title)
   if(w.introVideo)track('pic:'+w.id+'/poster','/site/'+w.introVideo.poster,w.title)

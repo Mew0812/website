@@ -9,9 +9,9 @@ async function run(){
  const url=server.resolvedUrls.local[0]
  try{
   for(const engine of [chromium,webkit]){
-   const browser=await engine.launch(engine===chromium?{channel:'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
+   const browser=await engine.launch(engine===chromium?{channel:process.env.STUDIO_CHROMIUM||'chrome'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
    try{
-    for(const width of [390,320,375,430,768,1024,1440,1920]){
+    for(const width of [390,320,375,430,768,1024,1280,1440,1920]){
      const p=await browser.newPage({viewport:{width,height:940},isMobile:width<768,hasTouch:true,reducedMotion:'reduce'})
      p.setDefaultTimeout(7000)
      const errors=[]
@@ -27,7 +27,7 @@ async function run(){
      await p.locator('.all-link').click()
      await check('#all')
      assert.equal(await p.locator('.work-card').count(),8)
-     if(width>=1080)assert.equal(await p.locator('#all .work-grid').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),4)
+     assert.equal(await p.locator('#all .work-grid').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),width>=900?2:1)
      for(const w of sorted){
       await p.goto(url+'#/'+w.category)
       await check('.page-banner')

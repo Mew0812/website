@@ -1,8 +1,10 @@
+import {WorkCard} from '../components/WorkCard'
 import { useState } from 'react'
 import { media, sections, works, type Story } from '../data/catalog'
 
 function Related({id}:{id:string}){
   const w=works.find(item=>item.id===id)
+  if (w?.card) return <div className="story-link related-visual" data-work={id}><WorkCard work={w}/></div>
   if (!w && id!=='studio') return null
   return <a className="story-link" data-work={id} href={w?'#/'+w.category+'/'+w.id:'#/'}>
     <img src={media(w?.cover.src??'media/studio/sky.webp')} alt="" loading="lazy"/>

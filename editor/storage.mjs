@@ -13,6 +13,16 @@ function validate(doc,library){
  for(const [k,v] of Object.entries(doc)){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
+   case 'layout':{
+    const [,part,name]=k.split('/')
+    check(/^layout:[a-z0-9-]+\/[a-z]+\/[a-z]+$/.test(k))
+    if(part==='bg'&&['from','to'].includes(name))check(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))
+    else{
+     const range=part==='bg'?name==='direction'&&[0,360]:['main','panel','object'].includes(part)&&({dx:[-80,80],dy:[-80,80],zoom:[25,200],tilt:[-45,45]})[name]
+     check(range&&Number.isInteger(v)&&v>=range[0]&&v<=range[1])
+    }
+    break
+   }
    case 'chip':case 'tint':check(/^#[0-9a-f]{6}$/i.test(v));break
    case 'links':check(Array.isArray(v)&&v.every(validKey));break
    case 'class':check(['個人開発','業務改善','自動化','制作実績','受注実績'].includes(v));break
@@ -67,6 +77,10 @@ export async function storage(dir,catalog){
   }
  }
  for(const w of catalog){
+  if(w.card)for(const part of ['main','panel','object']){
+   const src=w.card[part]
+   await register('/site/'+src,src,'カード',w.title)
+  }
   const dir=path.dirname(w.cover.src)
   const candidates=fs.readdirSync(dir).filter(x=>/^[ABC]\.webp$/.test(x))
   for(const src of new Set([w.cover.src,...(w.screenshots||[]).map(s=>s.src),w.introVideo?.poster,...candidates.map(n=>dir.replaceAll('\\','/')+'/'+n)].filter(Boolean))){

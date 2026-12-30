@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { media, sections } from '../data/catalog'
+import { useState, type CSSProperties } from 'react'
+import { media } from '../data/catalog'
 import type { Work, WorkImage } from '../types'
 import { StudioIcon } from './Studio'
 
@@ -8,13 +8,30 @@ export function Picture({ image }: { image: WorkImage }) {
     height={image.height} loading="lazy" decoding="async" />
 }
 
+function VisualCard({ work }: { work: Work }) {
+  const card = work.card!
+  const phone = work.category === 'apps'
+  return <article className="work-card visual-card" data-product={work.id} data-theme={work.category}
+    style={{'--from':card.start,'--to':card.end} as CSSProperties}>
+    <a href={'#/' + work.category + '/' + encodeURIComponent(work.id)}>
+      <div className="work-cover" aria-hidden="true">
+        {(['main','panel','object'] as const).map(layer =>
+          <div key={layer} data-layer={layer} className={layer==='main'&&phone?'device':undefined}>
+            <img loading="lazy" decoding="async" alt="" src={media(card[layer])} draggable={false}/>
+          </div>)}
+      </div>
+      <div className="work-copy"><h3>{work.title}</h3><p>{card.copy}</p></div>
+    </a>
+  </article>
+}
+
 export function WorkCard({ work }: { work: Work }) {
   const [failed, setFailed] = useState(false)
+  if(work.card)return <VisualCard work={work} />
   const { cover } = work
   const fallback = failed || !cover.src || (!cover.src2x && Math.min(cover.width, cover.height) < 160)
   const fit = cover.fit ?? (['apps', 'software', 'works'].includes(work.category) ? 'contain' : 'cover')
   const limitSize = !cover.src2x && !cover.presentation
-  const category = sections.find((section) => section.id === work.category)
   return <article className="work-card" data-sample={work.sample||undefined} data-theme={work.category}>
     <a href={'#/' + work.category + '/' + encodeURIComponent(work.id)}>
       <div className="work-cover" data-fit={fit} data-icon={fallback || cover.presentation === 'icon'}>
@@ -29,9 +46,6 @@ export function WorkCard({ work }: { work: Work }) {
             }} />}
       </div>
       <div className="work-copy">
-        <div className="work-meta">
-          <span className="tag">{category?.name}</span>
-        </div>
         <h3>{work.title}</h3>
         <p>{work.summary ?? work.description}</p>
       </div>

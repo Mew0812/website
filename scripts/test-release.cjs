@@ -32,7 +32,7 @@ for(const id of ['video-studio','model-studio','block-studio','todo','habit','di
   assert(!collect().entries.some(w=>w.id===id))
   fs.writeFileSync(file,JSON.stringify({...item,publication:'published'}))
   const files=[...collect().assets.keys()].filter(f=>f.startsWith('works/'+id+'/'))
-  assert.equal(files.length,item.screenshots.length+1)
+  assert.equal(files.length,item.screenshots.length+1+3)
   assert(!files.some(f=>/poster|comparison|mp4/.test(f)))
 }
 const run=args=>execFileSync(process.execPath,args,{cwd,stdio:'inherit'})

@@ -98,15 +98,6 @@
 .editing .work-copy p:focus {display:block;overflow:visible}
 #all {margin-top:0}
 
-/* Four related products share a row; the home feed keeps its six-card grid. */
-@media(min-width:801px){
-  .work-grid:is([data-theme="apps"],[data-theme="software"]):has(> :nth-child(4):last-child),
-  #all .work-grid:has(> :nth-child(8):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) }
-}
-@media(min-width:1080px){
-  .work-grid:is([data-theme="apps"],[data-theme="software"]):has(> :nth-child(4):last-child),
-  #all .work-grid:has(> :nth-child(8):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)) }
-}
 .shot-caption {text-wrap:balance}
 
 .profile .page-banner {align-items:flex-start;background:linear-gradient(130deg,#d9f8ea,#f8fffc);text-align:left}

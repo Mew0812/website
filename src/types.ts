@@ -28,6 +28,7 @@ export interface WorkBase {
   title: string
   date: string
   cover: WorkImage
+  card?: Record<"main"|"panel"|"object"|"start"|"end"|"copy",string>
   summary?: string
   description: string
   updatedAt?: string
