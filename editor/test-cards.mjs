@@ -94,7 +94,11 @@ async function run(engine){
  const panel=card.locator('[data-layer=panel]')
  await p.emulateMedia({reducedMotion:'no-preference'})
  await wait(750)
- await main.hover();await wait(530)
+ await main.hover()
+ await panel.evaluate(async n=>{
+  getComputedStyle(n).scale
+  await Promise.allSettled(n.getAnimations().map(a=>a.finished))
+ })
  assert.equal(await panel.evaluate(n=>getComputedStyle(n).scale),'1.04')
  await shot('hover')
  await f.locator('.motion-switch').click()

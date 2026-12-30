@@ -1,8 +1,8 @@
 import { FeatureIcon } from '../components/Icon'
 import { ImageViewer } from '../components/ImageViewer'
 import { MoviePlayer } from '../components/MoviePlayer'
-import { WorkCard } from '../components/WorkCard'
-import { sections, works } from '../data/catalog'
+import { CardHero } from '../components/WorkCard'
+import { sections } from '../data/catalog'
 import type { Work } from '../types'
 
 
@@ -27,8 +27,6 @@ function Timeline({ items }: { items: NonNullable<Work['history']> }) {
 export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) {
   const category = sections.find((section) => section.id === work.category)
 
-  const peers = works.filter(item => item.category === work.category)
-  const related = peers.filter(item => item !== work).slice(0, 3)
   const back = returnTo ?? '#/' + work.category
 
   const desktop = work.category === 'software'
@@ -52,7 +50,6 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
         <h1>{work.title}</h1>
         {work.tagline && <strong className="tagline">{work.tagline}</strong>}
         <div className="work-meta">
-          {work.publication === 'draft' && <span className="sample">下書き</span>}
           {work.status && <span className="tag">{work.status}</span>}
           {work.version && <span>バージョン {work.version}</span>}
           {work.devices && <span>{work.devices}</span>}
@@ -67,7 +64,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
       </header>
       {work.category === 'movies'
         ? <MoviePlayer title={work.title} cover={work.cover} video={work.video} />
-        : <ImageViewer images={[work.cover]} />}
+        : work.card ? <CardHero work={work} /> : <ImageViewer images={[work.cover]} />}
     </div>
     {desktop ? video : !mobile && purpose}
     {!!work.features?.length && <section className="detail-section">
@@ -93,10 +90,6 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </section>}
     {!!work.history?.length && <section className="detail-section"><h2>更新履歴</h2>
       {desktop ? <Timeline items={work.history}/> : work.history.map(item => <p key={item.date + item.text}><time dateTime={item.date}>{item.date}</time>　{item.text}</p>)}
-    </section>}
-    {related.length > 0 && <section className="detail-section">
-      <h2>関連作品</h2>
-      <div className="work-grid">{related.map(item => <WorkCard key={item.id} work={item} />)}</div>
     </section>}
   </article>
 }

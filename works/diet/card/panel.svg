@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1180" viewBox="0 0 265 295" font-family="Meiryo, Hiragino Sans, sans-serif">
+<rect x="0" y="0" width="265" height="295" fill="white" rx="0" stroke="none"/>
+<text x="20" y="64" font-size="28" fill="#192641" font-weight="600">ご飯</text>
+<text x="20" y="105" font-size="23" fill="#465b77" font-weight="600">234 kcal</text>
+<rect x="178" y="30" width="80" height="80" fill="#e9f1ff" rx="18" stroke="#cee0f2"/>
+<text x="197" y="86" font-size="46" fill="#255fd1" font-weight="600">★</text>
+<text x="20" y="204" font-size="28" fill="#192641" font-weight="600">卵</text>
+<text x="20" y="245" font-size="23" fill="#465b77" font-weight="600">76 kcal</text>
+<rect x="178" y="170" width="80" height="80" fill="#e9f1ff" rx="18" stroke="#cee0f2"/>
+<text x="197" y="226" font-size="46" fill="#255fd1" font-weight="600">★</text>
+<rect x="15" y="149" width="235" height="2" fill="#dbe3ef" rx="0" stroke="none"/>
+</svg>

@@ -158,3 +158,9 @@ My Todo・My Habit・My Diet の撮影と確認は [作品管理手順](WORKS.md
 `npm run test:cards` で複製環境を検証します。コミット後に `npm run review -- --cards` で動画なしの比較資料を作成できます。STUDIO_CARDS_BEFORE に旧全作品一覧のPNGを指定できます。既定は2026年12月30日0時34分のローカル資料です。Chromeが起動できない場合は STUDIO_CHROMIUM を msedge に設定します。
 
 作品一覧では表示中の件数が奇数なら2列の最終行を中央に揃えます。配置の確認画像は npm run review -- --space --layout で複製環境から生成できます。Spaceへの掲載は撮影後に別途確認してください。
+
+## 新着の比較と作品詳細
+
+[標準の2列](http://127.0.0.1:4192/) と [比較用の3列](http://127.0.0.1:4192/?latest=3) を別のタブで開けます。比較版はホームの新着だけが幅1160px以上で3列、760〜1159pxで2列、760px未満で1列になります。一覧は共通です。カテゴリーは左詰めです。
+
+npm run test:detail は複製環境のA・B両案、全8件の拡大、詳細の表示項目を検証します。npm run review -- --space --detail で連絡先をマスクした確認画像を撮影します。STUDIO_DETAIL_BEFORE と STUDIO_DETAIL_AFTER は比較用の同名PNGだけを置いた専用フォルダーに限ります。転送前に個人情報の写り込みを確認します。

@@ -6,7 +6,7 @@ import {build} from 'vite'
 import {collect} from '../scripts/catalog.mjs'
 import {storage,fail} from './storage.mjs'
 
-const types={'.css':'text/css','.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png','.mp4':'video/mp4','.jpg':'image/jpeg'}
+const types={'.svg':'image/svg+xml','.css':'text/css','.html':'text/html','.js':'text/javascript','.webp':'image/webp','.woff2':'font/woff2','.png':'image/png','.mp4':'video/mp4','.jpg':'image/jpeg'}
 const bytes=async(req,max)=>{
  const parts=[]
  let count=0
@@ -69,7 +69,7 @@ export async function start(test=false,testPort=4191){
    }
    if(req.method!=='GET')fail(405,'非対応の操作です')
    if(url==='/favicon.ico'){res.writeHead(204);return res.end()}
-   const key=url==='/'||url==='/?edit=profile'?'/index.html':url==='/site/'?'/site/index.html':url
+   const key=url==='/'||url==='/?edit=profile'||url==='/?latest=3'?'/index.html':url==='/site/'||url==='/site/?latest=3'?'/site/index.html':url
    const file=store.library.get(key)?.file||(key.startsWith('/site/')?assets.get(key.slice(6)):null)
    const body=files.get(key)
    if(!body&&!file)fail(404,'対象がありません')

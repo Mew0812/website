@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1552" viewBox="0 0 325 388" font-family="Meiryo, Hiragino Sans, sans-serif" fill="#23344e" font-weight="600" font-size="16">
+<rect width="325" height="388" fill="white"/><rect width="325" height="55" fill="#edf2fa"/><rect x="10" y="8" width="120" height="36" fill="#205ca7"/><text x="24" y="32" fill="white">▶ 再生 F6</text><text x="145" y="32" font-size="14">Ⅱ 一時停止／再開 F7</text>
+<text x="10" y="92" font-size="21">入荷リストにまとめて入力</text>
+<rect x="5" y="107" width="101" height="32" stroke="#a0b2cb" fill="white"/><text x="10" y="128" font-size="13">操作を追加 ▾</text>
+<rect x="111" y="107" width="101" height="32" stroke="#a0b2cb" fill="white"/><text x="116" y="128" font-size="13">挿入・ループ ▾</text>
+<rect x="217" y="107" width="101" height="32" stroke="#a0b2cb" fill="white"/><text x="222" y="128" font-size="13">画像・分岐 ▾</text>
+<g transform="translate(0 150)" fill="#634b87"><rect x="9" width="317" height="44" fill="#faf7ff" stroke="#b7c7dd"/><text x="28" y="19">≡　1　 文字列</text><text x="28" y="37" font-size="13">ブルーノート・待機 0.35 秒・商品名</text></g>
+<g transform="translate(0 198)" fill="#634b87"><rect x="9" width="317" height="44" fill="#faf7ff" stroke="#b7c7dd"/><text x="28" y="19">≡　2　 Tabキー</text><text x="28" y="37" font-size="13">Tab・待機 0.35 秒</text></g>
+<g transform="translate(0 246)" fill="#634b87"><rect x="9" width="317" height="44" fill="#faf7ff" stroke="#b7c7dd"/><text x="28" y="19">≡　3　 文字列</text><text x="28" y="37" font-size="13">12・待機 0.35 秒・数量</text></g>
+<g transform="translate(0 294)" fill="#634b87"><rect x="9" width="317" height="44" fill="#faf7ff" stroke="#b7c7dd"/><text x="28" y="19">≡　4　 Tabキー</text><text x="28" y="37" font-size="13">Tab・待機 0.35 秒</text></g>
+<g transform="translate(0 342)" fill="#634b87"><rect x="9" width="317" height="44" fill="#faf7ff" stroke="#b7c7dd"/><text x="28" y="19">≡　5　 文字列</text><text x="28" y="37" font-size="13">入力済み・待機 0.35 秒・入力状況</text></g>
+</svg>

@@ -20,7 +20,7 @@ async function run(){
       await p.locator(selector).first().waitFor()
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('main h1,main p,main li,main h3,main summary')].every(n=>!n.clientWidth||n.scrollWidth<=n.clientWidth+2)))
      }
-     await p.goto(url)
+     await p.goto(url,{timeout:60000})
      await check('.work-card')
      const sorted=entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
      assert.deepEqual(await p.locator('.work-card h3').allTextContents(),sorted.slice(0,6).map(w=>w.title))

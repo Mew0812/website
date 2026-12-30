@@ -78,11 +78,13 @@ export function connect(win,ui){
   const value=ui.doc[k]||ui.originals.get(k)
   if(n.getAttribute('src')!==value.src)n.src=value.src
   n.alt=value.alt
+  if(n.srcset&&!n.dataset.sources)n.dataset.sources=n.srcset
   if(ui.doc[k])n.removeAttribute('srcset')
+  else if(n.dataset.sources&&!n.srcset)n.srcset=n.dataset.sources
   if(key.startsWith('shot/'))n.toggleAttribute('data-dim',ui.editing&&!!ui.doc['hide:'+key])
   if(key.startsWith('shot/'))ui.labels.set('hide:'+key,label+' '+key.split('/').pop())
   if(!key.startsWith('shot/')){
-   const target=n.closest('.viewer,.hero-art')||n
+   const target=n.closest('.viewer:not(.card-hero),.hero-art')||n
    hide(target,k,label)
    n.dataset.imageHide=k
   }

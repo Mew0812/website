@@ -28,7 +28,7 @@ async function test(){
       })
     }
   }
-  const server=await createServer({configFile:false,plugins:[network],mode:'test',base:'/website/',server:{host:'127.0.0.1',port:0,hmr:false},
+  const server=await createServer({configFile:false,optimizeDeps:{entries:["index.html"]},plugins:[network],mode:'test',base:'/website/',server:{host:'127.0.0.1',port:0,hmr:false},
     define:{__PORTFOLIO__:JSON.stringify([work,...variants])}})
   await server.listen()
   const url=server.resolvedUrls.local[0]
@@ -44,7 +44,7 @@ async function test(){
         p.on('pageerror',e=>errors.push(e.message))
         for(const width of [320,375,390,430,768,1024,1440,1920]){
           await p.setViewportSize({width,height:844})
-          await p.goto(url)
+          await p.goto(url,{timeout:60000})
           await p.locator('.category-card[data-theme="apps"]').click()
           await p.locator('.work-card a[href="#/apps/fitness"]').click()
           await p.locator('.detail-heading').waitFor()

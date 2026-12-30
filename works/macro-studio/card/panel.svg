@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="928" height="424" viewBox="0 0 232 106" font-family="Meiryo, Hiragino Sans, sans-serif">
+<rect x="0" y="0" width="232" height="26.5" fill="#e3f7ef" rx="0" stroke="#bed6d3"/>
+<text x="10" y="19" font-size="14" fill="#175e54" font-weight="600">1  ◇  条件分岐開始</text>
+<rect x="0" y="26.5" width="232" height="26.5" fill="#f2edff" rx="0" stroke="#bed6d3"/>
+<text x="10" y="45.5" font-size="14" fill="#5b3984" font-weight="600">2  ▣  画像認識・左クリック</text>
+<rect x="0" y="53" width="232" height="26.5" fill="#fff2db" rx="0" stroke="#bed6d3"/>
+<text x="10" y="72" font-size="14" fill="#735315" font-weight="600">3  ◇  条件不成立</text>
+<rect x="0" y="79.5" width="232" height="26.5" fill="#f7faff" rx="0" stroke="#bed6d3"/>
+<text x="10" y="98.5" font-size="14" fill="#354d68" font-weight="600">4  ◷  待機</text>
+</svg>

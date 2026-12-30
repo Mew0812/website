@@ -55,7 +55,7 @@ function reviewCatalog() {
 
 async function openBrowser() {
   try {
-    return await chromium.launch({ channel: 'chrome' })
+    return await chromium.launch({ channel: process.env.STUDIO_CHROMIUM || 'chrome' })
   } catch (error) {
     if (!error.message.includes('not found') && !error.message.includes("doesn't exist")) throw error
     return chromium.launch({ channel: 'msedge' })
@@ -231,6 +231,10 @@ async function capture(browser, url, viewport, folder) {
 }
 
 async function run() {
+  if(process.argv.includes('--space')&&process.argv.includes('--detail')){
+    execFileSync(process.execPath,[path.join(root,'editor/detail-review.mjs'),'--review'],{cwd:root,stdio:'inherit',windowsHide:true})
+    return
+  }
   if(process.argv.includes('--space')){
     execFileSync(process.execPath,[path.join(root,'editor/space-review.mjs'),...process.argv.slice(2)],{cwd:root,stdio:'inherit',windowsHide:true})
     return
@@ -264,7 +268,7 @@ async function run() {
   await fs.mkdir(localRoot, { recursive: true })
   await fs.mkdir(folder)
   const server = await createServer({
-    root, mode: 'review', configFile: false, logLevel: 'error',
+    root, mode: 'review', configFile: false, logLevel: 'error', optimizeDeps:{entries:['index.html']},
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null },
     define: { 'import.meta.env.VITE_INCLUDE_SAMPLES': 'false', 'import.meta.env.VITE_HERO_VIDEO': 'undefined' },
     plugins: [require('./catalog.mjs').portfolio(focus.id), ...(stills?[]:[reviewCatalog()])],

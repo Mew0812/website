@@ -78,16 +78,25 @@ function collect(draftId){
     }
     const config=path.join(root,id,'card.json')
     if(fs.existsSync(config)){
-      const {start,end,copy,checked}=JSON.parse(fs.readFileSync(config,'utf8'))
+      const {start,end,copy,checked,mainWidth}=JSON.parse(fs.readFileSync(config,'utf8'))
       assert([start,end].every(c=>/^#[a-f0-9]{6}$/i.test(c))&&typeof copy==='string'&&!sensitive.test(copy))
       const hash=createHash('sha256')
       const card={start,end,copy}
       for(const layer of ['main','panel','object']){
-        const file='works/'+id+'/card/'+layer+'.webp'
-        const src=path.join(root,id,'card',layer+'.webp')
+        const name=layer+(fs.existsSync(path.join(root,id,'card',layer+'.svg'))?'.svg':'.webp')
+        const file='works/'+id+'/card/'+name
+        const src=path.join(root,id,'card',name)
         hash.update(fs.readFileSync(src))
         assets.set(file,src)
         card[layer]=file
+      }
+      if(mainWidth){
+        assert(Number.isInteger(mainWidth)&&mainWidth>540)
+        const src=path.join(root,id,'card','small.webp')
+        card.small='works/'+id+'/card/small.webp'
+        card.mainWidth=mainWidth
+        hash.update(fs.readFileSync(src))
+        assets.set(card.small,src)
       }
       assert.equal(hash.digest('hex'),checked,id+' カード素材の再確認が必要です')
       w.card=card

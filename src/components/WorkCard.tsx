@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { media } from '../data/catalog'
 import type { Work, WorkImage } from '../types'
 import { StudioIcon } from './Studio'
@@ -8,18 +8,45 @@ export function Picture({ image }: { image: WorkImage }) {
     height={image.height} loading="lazy" decoding="async" />
 }
 
-function VisualCard({ work }: { work: Work }) {
+function CardLayers({work}: {work: Work}) {
   const card = work.card!
   const phone = work.category === 'apps'
-  return <article className="work-card visual-card" data-product={work.id} data-theme={work.category}
-    style={{'--from':card.start,'--to':card.end} as CSSProperties}>
-    <a href={'#/' + work.category + '/' + encodeURIComponent(work.id)}>
+  return (
       <div className="work-cover" aria-hidden="true">
         {(['main','panel','object'] as const).map(layer =>
           <div key={layer} data-layer={layer} className={layer==='main'&&phone?'device':undefined}>
-            <img loading="lazy" decoding="async" alt="" src={media(card[layer])} draggable={false}/>
+            <img loading="lazy" decoding="async" alt="" src={media(card[layer])} draggable={false}
+              srcSet={layer==='main' && card.small ? media(card.small)+' 540w, '+media(card.main)+' '+card.mainWidth+'w' : undefined}
+              sizes={layer==='main' && card.small ? 'auto, (max-width:899px) 46vw, 290px' : undefined}/>
           </div>)}
       </div>
+  )
+}
+
+export function CardHero({work}: {work: Work}) {
+  const modal = useRef<HTMLDialogElement>(null)
+  const card = work.card!
+  const artwork = <div className="visual-card detail-art" data-product={work.id} data-theme={work.category}
+      style={{'--from':card.start,'--to':card.end} as CSSProperties}>
+    <div className="art-canvas"><CardLayers work={work}/></div>
+  </div>
+  return <div className="viewer card-hero">
+    {artwork}
+    <button type="button" className="zoom-image" aria-label={work.title+'の画像を拡大'} onClick={()=>modal.current?.showModal()}><span>画像を拡大</span></button>
+    <dialog ref={modal} className="lightbox art-modal" aria-label="拡大画像" onClick={e=>{if(e.target===e.currentTarget)modal.current?.close()}}>
+      <button type="button" className="lightbox-close" aria-label="閉じる" onClick={()=>modal.current?.close()}>×</button>
+      {artwork}
+    </dialog>
+  </div>
+}
+
+function VisualCard({ work }: { work: Work }) {
+  const card = work.card!
+
+  return <article className="work-card visual-card" data-product={work.id} data-theme={work.category}
+    style={{'--from':card.start,'--to':card.end} as CSSProperties}>
+    <a href={'#/' + work.category + '/' + encodeURIComponent(work.id)}>
+      <CardLayers work={work} />
       <div className="work-copy"><h3>{work.title}</h3><p>{card.copy}</p></div>
     </a>
   </article>

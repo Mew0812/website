@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1612" height="1412" viewBox="0 0 403 353" font-family="Meiryo, Hiragino Sans, sans-serif">
+<rect x="0" y="0" width="403" height="353" fill="#192332" rx="0" stroke="none"/>
+<rect x="0" y="0" width="403" height="50" fill="#1e2b3f" rx="0" stroke="none"/>
+<text x="46" y="34" font-size="23" fill="white" font-weight="600">サイト名</text>
+<text x="280" y="34" font-size="23" fill="white" font-weight="600">状態</text>
+<path d="M0 50H403M239 0V50" stroke="#53647a"/><text x="14" y="83" font-size="22" fill="white" font-weight="600">Sky Chat</text>
+<text x="250" y="83" font-size="21" fill="#81f6c5" font-weight="600">ブロック中</text>
+<text x="14" y="126" font-size="22" fill="white" font-weight="600">Garden Stories</text>
+<text x="250" y="126" font-size="21" fill="#81f6c5" font-weight="600">利用可能</text>
+<text x="14" y="169" font-size="22" fill="white" font-weight="600">Pocket News</text>
+<text x="250" y="169" font-size="21" fill="#81f6c5" font-weight="600">利用可能</text>
+<text x="14" y="212" font-size="22" fill="white" font-weight="600">Puzzle Time</text>
+<text x="250" y="212" font-size="21" fill="#81f6c5" font-weight="600">ブロック中</text>
+<text x="14" y="255" font-size="22" fill="white" font-weight="600">Weekend Café</text>
+<text x="250" y="255" font-size="21" fill="#81f6c5" font-weight="600">利用可能</text>
+<text x="14" y="298" font-size="22" fill="white" font-weight="600">Cloud Cinema</text>
+<text x="250" y="298" font-size="21" fill="#81f6c5" font-weight="600">利用可能</text>
+<text x="14" y="341" font-size="22" fill="white" font-weight="600">Blue Bird</text>
+<text x="250" y="341" font-size="21" fill="#81f6c5" font-weight="600">ブロック中</text>
+</svg>

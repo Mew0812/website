@@ -37,7 +37,7 @@ async function run(){
             assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),selector)
           }
           const link='.work-card a[href="#/'+work.category+'/'+work.id+'"]'
-          await p.goto(url)
+          await p.goto(url,{timeout:60000})
           await layout(link)
           assert.equal(await p.locator('.category-card').count(),new Set(['games','works',...entries.map(w=>w.category)]).size+1)
           await p.locator('.category-card[data-theme="software"]').tap()

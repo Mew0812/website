@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="612" viewBox="0 0 223 153" font-family="Meiryo, Hiragino Sans, sans-serif">
+<rect x="0" y="0" width="223" height="153" fill="white" rx="0" stroke="none"/>
+<text x="13" y="23" font-size="17" fill="#192641" font-weight="600">1日の利用上限</text>
+<rect x="13" y="31" width="197" height="41" fill="white" rx="5" stroke="#788599"/>
+<text x="26" y="58" font-size="19" fill="#192641" font-weight="600">30</text>
+<text x="13" y="98" font-size="17" fill="#192641" font-weight="600">利用時間の単位</text>
+<rect x="13" y="106" width="197" height="41" fill="white" rx="5" stroke="#788599"/>
+<text x="26" y="133" font-size="19" fill="#192641" font-weight="600">分</text>
+<path d="M181 122l7 7 7-7" fill="none" stroke="#152035" stroke-width="2"/></svg>

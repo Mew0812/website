@@ -117,7 +117,8 @@ export function bind(d,ui,field,photo,group,hide){
   field(item,id+'/'+k,({version:'バージョン',devices:'対応環境',status:'開発状況'})[k])
   hide(item,id+'/'+k,({version:'バージョン',devices:'対応環境',status:'開発状況'})[k])
  }
- for(const n of all('.work-intro img'))photo(n,id+'/cover',work.title+' サムネイル')
+ for(const n of all('.work-intro .detail-art'))bindCard(n,work,ui,photo)
+ for(const n of all('.work-intro .viewer:not(.card-hero) img'))photo(n,id+'/cover',work.title+' サムネイル')
  photo(one('.intro-start img'),id+'/poster','動画ポスター')
  const sections=all('.detail > .detail-section')
  for(const n of sections){

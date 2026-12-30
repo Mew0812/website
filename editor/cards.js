@@ -39,7 +39,7 @@ let scopeListener
 export function settings(ui,card,part='main'){
  const id=card.dataset.product
  const {button,el,change}=ui
- ui.open('カード調整 ・ '+card.querySelector('h3').textContent)
+ ui.open('カード調整 ・ '+(card.querySelector('h3')?.textContent??ui.entries.find(w=>w.id===id).title))
  for(const [key,name] of Object.entries(parts)){
   const b=button(name,()=>settings(ui,card,key))
   if(key===part)b.className='primary'

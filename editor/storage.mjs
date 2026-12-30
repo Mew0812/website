@@ -81,6 +81,8 @@ export async function storage(dir,catalog){
   if(w.card)for(const part of ['main','panel','object']){
    const src=w.card[part]
    await register('/site/'+src,src,'カード',w.title)
+   const previous=src.replace(/\.svg$/,'.webp')
+   if(previous!==src&&fs.existsSync(previous))await register('/site/'+previous,previous,'カード',w.title+'（旧素材）')
   }
   const dir=path.dirname(w.cover.src)
   const candidates=fs.readdirSync(dir).filter(x=>/^[ABC]\.webp$/.test(x))
