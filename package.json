@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "edit": "node editor/server.mjs",
+    "test:jobs": "node editor/test-jobs.mjs",
     "test:detail": "node editor/detail-review.mjs",
     "test:cards": "node editor/test-cards.mjs",
     "test:profile": "node editor/test-profile.mjs",

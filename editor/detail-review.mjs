@@ -70,18 +70,26 @@ async function run(engine){
    await go(k)
    for(const w of [1440,390])await full(k||'home',w)
   }
-  await go('all')
-  for(const w of [1440,390]){
-   await resize(w,2400)
-   const todo=f.locator('#all [data-product=todo]:visible')
-   if(await todo.count())await shot('todo-after-'+w,todo)
+  // Only synthetic commissions in the isolated editor. Never persist these in the live store.
+  settings={'order:jobs':['a','b','c']}
+  for(const [i,title] of ['在庫管理ツールの作成','集計表の整理','画像の一括変換'].entries()){
+   const key='job/'+settings['order:jobs'][i]
+   settings['share:'+key]=true
+   for(const [k,text] of Object.entries({title:'【検証用】'+title,delivered:'2026-10-0'+(3-i),client:'直接依頼',type:['ソフトウェア開発','データ整理','作業自動化'][i],action:['入出庫の記録と在庫の一覧をまとめました。','表記を揃え、月別に集計しました。','複数の画像を指定サイズに変換する処理を作成しました。'][i]}))settings['text:'+key+'/'+k]={text,marks:[]}
   }
-  await go('')
+  settings['order:job/c']=['one','two']
+  for(const [index,name] of ['apps','software'].entries())settings['pic:job/c/'+['one','two'][index]]={src:'/site/media/icons/'+name+'.webp',alt:'検証用素材'}
+  await open()
+  await go('works')
+  for(const w of [1440,390])await full('demo-jobs',w)
+  await p.evaluate(()=>document.querySelector('#start').click())
+  for(const w of [1440,390])await full('demo-edit',w)
+  await f.locator('#jobs button').first().click()
   for(const w of [1440,390]){
-   await resize(w,2900)
-   await shot('latest-'+w,f.locator('#latest'))
-   await shot('categories-'+w,f.locator('#categories'))
+   await resize(w,1650)
+   await shot('demo-add-'+w)
   }
+  await p.click('#close')
  }else{
    for(const w of widths){
     await resize(w)
@@ -115,10 +123,13 @@ async function run(engine){
  })
  for(const w of review?[1440,390]:widths) {
   await resize(w)
-  if(!review)continue
-  await shot('copy-before-'+w,mail)
+  await copy.scrollIntoViewIfNeeded()
+  const before=await copy.boundingBox()
+  if(review)await shot('copy-before-'+w,mail)
   await copy.click()
-  assert.equal(await copy.textContent(),'コピーしました')
+  assert.equal(await copy.textContent(),'完了')
+  assert.deepEqual(await copy.boundingBox(),before)
+  if(!review)continue
   await shot('copy-after-'+w,mail)
   await wait(2050)
   assert.equal(await copy.textContent(),'コピー')
@@ -127,18 +138,31 @@ async function run(engine){
  assert.equal(await mail.evaluate(n=>n.ownerDocument.defaultView.copied),address)
  await mail.evaluate(n=>n.ownerDocument.defaultView.navigator.clipboard.writeText=async()=>{throw Error()})
  await copy.click()
- assert.match(await copy.textContent(),/手動/)
+ assert.match(await mail.innerText(),/手動/)
  settings=review?doc:{}
  await open()
  for(const [key,route] of links){
   await go(route)
   assert(!/関連作品|下書き/.test(await f.locator('main').innerText()))
+  assert(await f.locator('.detail time[datetime]').evaluateAll(nodes=>nodes.every(n=>n.textContent===n.dateTime.replaceAll('-',','))))
   assert.equal(await f.locator('.work-intro .detail-art').first().locator('img').count(),3)
   if(review){
    for(const w of [1440,390]){
     await full('detail-'+key,w)
+    await shot('features-'+key+'-'+w,f.locator('.software-features'))
+    if(['todo','macro-studio'].includes(key)){
+     const target=f.locator(key==='todo'?'.detail-heading':'.software-features')
+     await shot('wrap-'+key+'-'+w,target)
+     const old=await target.evaluateHandle(n=>{
+      const style=n.ownerDocument.createElement('style')
+      style.textContent='main .tagline, main .software-features *{text-wrap:wrap!important;word-break:normal!important;line-break:auto!important}main .software-features strong{display:inline!important;padding:0!important}'
+      n.ownerDocument.head.append(style)
+      return style
+     })
+     await shot('plain-'+key+'-'+w,target)
+     await old.evaluate(n=>n.remove())
+    }
     if(key==='macro-studio'){
-     await shot('features-'+w,f.locator('.software-features'))
      await shot('timeline-'+w,f.locator('.detail-section:has(.release)'))
     }
    }

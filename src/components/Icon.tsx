@@ -1,6 +1,19 @@
 import type { IconName } from '../types'
 
 const paths: Record<IconName, string> = {
+  clipboard: 'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6m-6 4h6',
+  checklist: 'M3 6l2 2 4-5M3 16l2 2 4-5M12 6h9M12 16h9',
+  star: 'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z',
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  calendar: 'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 15l3 3 6-5',
+  unlock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0M12 15v2',
+  search: 'M17 10A7 7 0 1 1 3 10a7 7 0 0 1 14 0M15 15l6 6',
+  controls: 'M3 7h7m4 0h7M3 17h12m4 0h2M10 5h4v4h-4zM15 15h4v4h-4z',
+  phone: 'M6 2h12v20H6zM11 18h2',
+  broadcast: 'M3 12q9-10 18 0M6 16q6-7 12 0M10 20q2-3 4 0',
+  calculator: 'M5 2h14v20H5zM8 6h8M9 12h1m4 0h1M9 17h1m4 0h1',
+  cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',
   chart: 'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
   games: 'M4 7h16l2 12-6-3H8l-6 3zM6 11h4m-2-2v4m8-2h1',
   skills: 'M3 21 14 10a5 5 0 0 1 6-6l-4 4 2 2 4-4a5 5 0 0 1-6 6L5 23z',
@@ -22,22 +35,9 @@ const paths: Record<IconName, string> = {
   close: 'm6 6 12 12M18 6 6 18',
 }
 
-const featurePaths: Partial<Record<IconName,string>> = {
-  play:'M4 3h24a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M13 10l9 6-9 5z',
-  folder:'M2 24V6h10l4 4h12v4H6z M2 26l4-12h25l-4 12z',
-  edit:'M16 4H4v24h24V16H16z M12 21l1-6L25 3l5 5-12 12z',
-  branch:'M16 1l7 6-7 6-7-6z M16 13v4M7 22v-5h18v5M2 22h10v8H2z M20 22h10v8H20z',
-  debug:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M19 19l11 11M10 7l7 5-7 5z',
-  film:'M2 5h28v22H2z M2 11h28M7 5l3 6m6-6 3 6m5-6 3 6M13 15l7 4-7 4z',
-  shield:'M16 2L3 7v7q0 11 13 16 13-5 13-16V7z M10 15l4 4 8-8',
-}
-
 export function FeatureIcon({ name }: { name: IconName }) {
-  if (!featurePaths[name]) return <Icon name={name}/>
-  return <svg viewBox="-1 -1 34 34" aria-hidden="true">
-    <path d={featurePaths[name]} fill="var(--chip)" fillRule="evenodd" stroke="currentColor"
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
+  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+    strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>
 }
 
 export function Icon({ name }: { name: IconName }) {

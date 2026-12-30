@@ -64,29 +64,36 @@ function emailCopy(d,row){
  const button=d.createElement('button')
  button.type='button'
  button.className='email-copy'
+ const hint=d.createElement('small')
+ hint.setAttribute('role','alert')
  const status=d.createElement('span')
  status.setAttribute('role','status')
  button.append(status)
- row.append(button)
- let timer
+ row.append(button,hint)
+ let timer,attempt=0
  const show=(text,done=false)=>{
   button.classList.toggle('copied',done)
   status.textContent=text
  }
  show('コピー')
  button.onclick=async()=>{
+  const current=++attempt
   clearTimeout(timer)
+  hint.textContent=''
+  show('コピー')
   try{
    await d.defaultView.navigator.clipboard.writeText(body.textContent.trim())
-   show('コピーしました',true)
+   if(current!==attempt)return
+   show('完了',true)
    timer=setTimeout(()=>show('コピー'),2000)
   }catch{
+   if(current!==attempt)return
    const range=d.createRange()
    range.selectNodeContents(body)
    const selection=d.getSelection()
    selection.removeAllRanges()
    selection.addRange(range)
-   show('手動でコピーしてください')
+   hint.textContent='手動でコピーしてください'
   }
  }
 }

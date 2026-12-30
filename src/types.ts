@@ -71,4 +71,4 @@ export interface GameWork extends WorkBase { category: "games"; genre?: string; 
 
 export type Work = GameWork | AppWork | ArtWork | MovieWork | SoftwareWork | PortfolioWork
 export type Category = Work['category']
-export type IconName = 'chart' | Category | 'skills' | 'about' | 'spark' | 'chevron' | 'play' | 'close' | 'folder' | 'edit' | 'branch' | 'debug' | 'film' | 'shield'
+export type IconName = 'clipboard' | 'checklist' | 'star' | 'globe' | 'clock' | 'calendar' | 'unlock' | 'search' | 'controls' | 'phone' | 'broadcast' | 'calculator' | 'cube' | 'chart' | Category | 'skills' | 'about' | 'spark' | 'chevron' | 'play' | 'close' | 'folder' | 'edit' | 'branch' | 'debug' | 'film' | 'shield'

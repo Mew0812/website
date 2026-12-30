@@ -215,7 +215,7 @@ async function scenario(){
  server=await start(true)
  await launch(chromium)
  assert.deepEqual(await p.evaluate(()=>studio.doc),mobile)
- await navigate('#/works');await f.locator('.game-soon').waitFor()
+ await navigate('#/works');await f.locator('.orders').waitFor()
  await navigate('#/apps')
  assert.equal(await f.locator('.work-card').count(),4)
  assert.equal(await f.locator('.work-card h3').first().textContent(),'My Todo')

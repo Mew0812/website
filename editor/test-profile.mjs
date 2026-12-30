@@ -78,7 +78,7 @@ async function check(engine){
  for(const page of ['', 'all','apps','software','games','skills','works',...details,'about']){
   await go(page)
   if(finalCheck&&page==='works'){
-   await f.locator('.game-soon').waitFor()
+   await f.locator('.orders').waitFor()
    assert.equal(await f.locator('.story').count(),0)
   }
   const content=await f.locator('main').evaluate(n=>[n.innerText,n.ownerDocument.title,...Array.from(n.querySelectorAll('img'),i=>i.alt),n.ownerDocument.querySelector('meta[property="og:title"]')?.content].join(' '))

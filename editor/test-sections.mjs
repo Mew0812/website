@@ -78,7 +78,7 @@ async function check(engine){
   await go(page)
   assert.equal(await f.locator('.story').count(),total)
   await full(page)
-  if(page==='works')assert.equal(await f.locator('.game-soon h2').innerText(),'ただいま準備中です')
+  if(page==='works')assert.equal(await f.locator('.orders h1').innerText(),'受注実績')
   if(total){
    await f.locator('.story-link[data-work="macro-studio"]').first().click()
    await f.locator('.detail-heading').waitFor()
@@ -161,8 +161,22 @@ async function check(engine){
  await p.click('#start')
  for(const page of ['skills','works']){
   await go(page)
-  const title=f.locator('.story h2').first()
-  if(page==='skills')await title.click();else await f.locator('.game-soon').waitFor()
+  if(page==='works'){
+   await f.locator('#jobs button').first().click()
+   await p.fill('[name=title]','複製環境の項目')
+   await p.click('.job-form .primary')
+   const job=f.locator('.job')
+   await job.getByText('表示する',{exact:true}).click()
+   await job.getByText('非表示にする').click()
+   p.once('dialog',dialog=>dialog.accept())
+   await job.getByText('削除',{exact:true}).click()
+   await job.waitFor({state:'detached'})
+   await p.click('#undo')
+   await job.waitFor()
+   assert.equal(await job.locator('h2').innerText(),'複製環境の項目')
+   continue
+  }
+  await f.locator('.story h2').first().click()
   await p.click('#sections')
   await shot(page+'-edit')
   const size=await f.locator('.story').count()
@@ -174,18 +188,9 @@ async function check(engine){
   await heading.fill('複製環境の項目')
   await heading.press('Control+Enter')
   await p.waitForFunction(k=>studio.doc[k]?.text==='複製環境の項目',await heading.getAttribute('data-field'))
-  if(page==='works'){
-   await p.click('#sections')
-   await p.locator('#body section').last().getByText('非表示',{exact:true}).click()
-   await f.locator('.game-soon').waitFor()
-   await p.click('#sections')
-   await p.locator('#body section').last().getByText('再表示',{exact:true}).click()
-   await f.locator('.story').first().waitFor()
-  }
   await p.click('#sections')
   await p.getByRole('button',{name:'削除',exact:true}).last().click()
   await f.locator('.story').nth(size).waitFor({state:'detached'})
-  if(page==='works')await f.locator('.game-soon').waitFor()
   await p.click('#sections')
   await p.getByRole('button',{name:'復元',exact:true}).last().click()
   await f.locator('.story').nth(size).waitFor()

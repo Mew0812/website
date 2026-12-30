@@ -1,3 +1,4 @@
+import { displayDate } from '../date'
 import { FeatureIcon } from '../components/Icon'
 import { ImageViewer } from '../components/ImageViewer'
 import { MoviePlayer } from '../components/MoviePlayer'
@@ -15,10 +16,16 @@ function Notes({ text }: { text: string }) {
 
 // Legacy single-sentence entries keep their original editable body.
 const labels: Record<string, [string, IconName][]> = {
-  todo: [['タスク管理','edit'],['チェックリスト','shield'],['分類と並び替え','folder'],['重要・完了タスク','spark']],
-  habit: [['習慣の登録','edit'],['実施の記録','shield'],['達成状況','chart'],['一覧の整理','folder']],
+  todo: [['タスク管理','clipboard'],['チェックリスト','checklist'],['分類と並び替え','folder'],['重要・完了タスク','star']],
+  habit: [['習慣の登録','calendar'],['実施の記録','checklist'],['達成状況','chart'],['一覧の整理','folder']],
   diet: [['栄養の集計','chart'],['セット入力','folder'],['目標の切り替え','branch'],['食事の振り返り','chart']],
-  fitness: [['種目の選択','folder'],['セットの記録','edit'],['履歴の編集','edit'],['トレーニング量','chart'],['バックアップ','shield']],
+  fitness: [['種目の選択','folder'],['セットの記録','edit'],['履歴の編集','calendar'],['トレーニング量','chart'],['バックアップ','shield']],
+}
+
+const icons:Record<string,IconName[]> = {
+  'block-studio':['globe','games','clock','calendar','unlock','shield','chart'],
+  'video-studio':['folder','search','star','play','controls','phone','broadcast'],
+  'model-studio':['art','checklist','calculator','cube','folder','clock'],
 }
 
 function Features({work}: {work: Work}) {
@@ -28,7 +35,7 @@ function Features({work}: {work: Work}) {
     const name = body ? first : label || first
     const detail = body || (label ? first : '')
     return <li key={index} data-legacy={body ? undefined : label ? 'body' : 'title'}>
-      <span className="feature-number" aria-hidden="true"><FeatureIcon name={work.featureIcons?.[index] ?? icon}/></span>
+      <span className="feature-number" aria-hidden="true"><FeatureIcon name={icons[work.id]?.[index] ?? work.featureIcons?.[index] ?? icon}/></span>
       {more ? <details><summary><strong>{name}</strong><span>{detail}</span></summary><p>{more}</p></details>
         : <><strong>{name}</strong><div>{detail}</div></>}
     </li>
@@ -39,7 +46,7 @@ function Timeline({ items }: { items: NonNullable<Work['history']> }) {
   const rows = [...items].sort((a,b) => b.date.localeCompare(a.date)).map(({date,text},i) => {
     const version = text.match(/^\d+\.\d+\.\d+\s+/)?.[0]
     return <div key={date+text} className="release">
-      {version && <strong>v{version.trim()}</strong>} <time dateTime={date}>{date}</time> {!i && <span className="tag">最新版</span>}
+      {version && <strong>v{version.trim()}</strong>} <time dateTime={date}>{displayDate(date)}</time> {!i && <span className="tag">最新版</span>}
       <p>{text.slice(version?.length ?? 0)}</p>
     </div>
   })
@@ -65,8 +72,8 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
       <header className="detail-heading">
         <div className="work-meta"><span className="tag">{category?.name}</span>
           {work.sample && <span className="sample">サンプル</span>}
-          <time dateTime={work.date} aria-label={'制作日 ' + work.date}>{work.date.replaceAll('-', '.')}</time>
-          {work.updatedAt && <span>最終更新日 <time dateTime={work.updatedAt}>{work.updatedAt.replaceAll('-', '.')}</time></span>}
+          <time dateTime={work.date} aria-label={'制作日 ' + displayDate(work.date)}>{displayDate(work.date)}</time>
+          {work.updatedAt && <span>最終更新日 <time dateTime={work.updatedAt}>{displayDate(work.updatedAt)}</time></span>}
           {work.category === 'movies' && <span>{work.duration}</span>}
         </div>
         <h1>{work.title}</h1>

@@ -33,7 +33,7 @@ export function configure(ui){
   const name=names[id]
   const flag='hide:'+key,force='always:'+id
   labels.set(force,name+' 常に表示')
-  if(id==='works')el('p','実績は常に表示されます。掲載する項目がない間は準備中のページになります。',area)
+  if(id==='works')el('p','実績は常に表示されます。ページ上で受注実績を追加できます。',area)
   else select(area,{auto:'自動表示',always:'常に表示',off:'非表示'},doc[flag]?'off':doc[force]||['about','games'].includes(id)&&!doc['auto:'+id]?'always':'auto',v=>{
    const next={...ui.doc}
    delete next[flag];delete next[force]
@@ -82,6 +82,7 @@ export function configure(ui){
    button('標準に戻す',()=>change(k,null),area)
   }
   el('p','名称・説明・画像はページ上でクリックして変更できます。順番はホームのカードをドラッグしてください。',area)
+  if(id==='works'&&!stories(ui,true).some(s=>s.page===id))return
   if(!['skills','works'].includes(id))return
   const add=button(name+'を追加',()=>{
    const k='add:'+id+'/n'+crypto.randomUUID()
@@ -95,6 +96,7 @@ export function configure(ui){
    change(k,true);ui.close()
   },area)
   add.className='primary'
+  if(id==='works')add.remove()
   for(const item of stories(ui,true).filter(s=>s.page===id)){
    const box=el('section','',area),k=id+'/'+item.id
    const title=doc['text:'+k+'/title']?.text??item.title

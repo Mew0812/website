@@ -73,7 +73,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     setMenuOpen(false)
-    const title = page==='all' ? 'すべての作品' : work?.title ?? sections.find((section) => section.id === page)?.name
+    const title = page==='works' && !work ? '受注実績' : page==='all' ? 'すべての作品' : work?.title ?? sections.find((section) => section.id === page)?.name
     document.title = title ? title + ' | Playful Studio' : 'Playful Studio'
     const description = work?.description ?? 'AIと一緒に、さまざまな創作に挑戦する場所。Playful Studioの個人ポートフォリオ。'
     const meta = (property: string, content: string) => {

@@ -49,3 +49,8 @@ button:focus-visible,select:focus-visible{outline:3px solid #617ee2}
 
 #body .layer-control{display:grid;grid-template-columns:65px minmax(0,1fr) 80px;gap:6px;align-items:center;margin:8px 0}
 #body .layer-control input{width:100%;padding:2px}
+
+#body .job-form label{display:block;margin:10px 0;font-weight:600}
+.job-form :is(textarea,input:not([type=checkbox])){display:block;width:100%;padding:9px;font:inherit;border-radius:10px;border:1px solid #ccd4e4}
+.job-form img{width:78px;vertical-align:middle}
+.job-form small{color:#805900}

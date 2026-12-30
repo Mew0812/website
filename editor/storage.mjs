@@ -28,7 +28,7 @@ function validate(doc,library){
    case 'links':check(Array.isArray(v)&&v.every(validKey));break
    case 'class':check(['個人開発','業務改善','自動化','制作実績','受注実績'].includes(v));break
    case 'extra':check(/^extra:(basic|activities|personal|job|contact)[/]n[0-9a-f-]{36}$/.test(k)&&typeof v==='string'&&!!v.trim()&&v.length<=80);break
-   case 'share':check(/^share:about[/][a-z0-9-]+$/.test(k)&&v===true);break
+   case 'share':check(/^share:(about|job)[/][a-z0-9-]+$/.test(k)&&v===true);break
    case 'add':check(/^add:(skills|works)\/n[0-9a-f-]{36}$/.test(k)&&v===true);break
    case 'trash':case 'always':case 'auto':
    case 'hide':check(v===true);break

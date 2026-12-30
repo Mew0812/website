@@ -131,3 +131,30 @@
 .email-copy:hover{background:#c6f4e2}
 .email-copy::before{content:"";width:12px;height:14px;border:2px solid;border-radius:3px;box-shadow:-3px -3px 0 -1px #e1faf0,-4px -4px}
 .email-copy.copied::before{height:7px;border-width:0 0 2px 2px;transform:rotate(-45deg);border-radius:0;box-shadow:none}
+
+.email-copy{box-sizing:border-box;width:116px;height:44px;justify-content:center;white-space:nowrap;padding:0 8px}
+.email-copy.copied{background:#bdeedb}
+.email-copy+small:empty{display:none}
+.email-copy+small{flex-basis:100%}
+:is(main,footer) :is(h1,h2,h3,p,strong,summary,button,.button,.shot-caption,.tagline,.software-features li){line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
+main :is(h1,h2,h3,.tagline,.software-features strong,.shot-caption,.work-copy p,.button),.software-features li :is(div,span,p){text-wrap:balance;word-break:auto-phrase}
+.software-features strong{display:block;line-height:1.5}
+.software-features summary strong{padding-right:4px}
+.orders{max-width:960px;margin:auto;text-align:center;color:#242844}
+.orders>header{display:flex;align-items:center;justify-content:center;gap:18px;border-radius:28px;background:linear-gradient(120deg,#fff1be,#fffdf5 55%,#ffefbd);padding:22px 10px;box-shadow:0 10px 30px #98712110}
+.orders header .studio-icon{width:clamp(68px,10vw,112px)}
+.orders h1{margin:0;font-size:clamp(1.65rem,4vw,2.5rem)}
+.orders>.button,.orders button{margin-top:20px}
+.orders button{background:#fff4cc;color:#614306;font-weight:700;border:1px solid #efcd73;border-radius:14px;padding:9px 15px;min-height:44px;cursor:pointer;margin:8px 4px}
+.orders button:hover{background:#ffe79e}
+#jobs:not(:empty){margin-top:22px}
+.job{background:linear-gradient(140deg,#fffbef,#fff 32%);border:1px solid #f3e5bc;box-shadow:0 8px 22px #54412c0e;border-radius:24px;margin:18px 0;padding:clamp(18px,4vw,36px);text-align:left;overflow-wrap:anywhere}
+.job h2{font-size:clamp(1.25rem,3vw,1.65rem);margin:0;line-height:1.5}
+.job h3{color:#836010;font-size:.95rem;margin:16px 0 2px}
+.job p{margin:0;white-space:pre-wrap;line-height:1.8}
+.job .facts{display:flex;flex-wrap:wrap;gap:8px 16px;color:#765309;font-size:.92rem;margin-top:12px}
+.job .facts:empty{display:none}
+.job-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:12px}
+.job img{width:100%;max-height:360px;object-fit:contain;border-radius:16px;margin-top:16px}
+.job a{display:inline-block;margin-top:12px;text-decoration:underline}
+.job-controls{margin-top:16px;border-top:1px solid #eddba8}

@@ -27,6 +27,8 @@ export async function start(test=false,testPort=4191){
  for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
+ files.set('/jobs.js',fs.readFileSync(path.join(import.meta.dirname,'jobs.js')))
+ files.set('/date.js',fs.readFileSync('src/date.js'))
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
   build:{write:false},define:{'import.meta.env.VITE_INLINE_EDITOR':'true',__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
   plugins:[{name:'inline-gallery',enforce:'pre',transform(code,id){

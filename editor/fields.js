@@ -1,3 +1,4 @@
+import {jobs} from './jobs.js'
 import {bindCard} from './cards.js'
 import {profile} from './profile.js'
 import {decorate} from './sections.js'
@@ -107,6 +108,7 @@ export function bind(d,ui,field,photo,group,hide){
   }
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
+ jobs(d,ui,field)
  decorate(d,ui,field,photo,group,hide)
  if(!work)return
  const head=one('.detail-heading')
@@ -147,7 +149,7 @@ export function bind(d,ui,field,photo,group,hide){
   if(n.dataset.slot==='history'){
    const records=all('.release,:scope > p',n)
    records.forEach((r,i)=>{
-    const key=k+'/'+(one('strong',r)?.textContent||one('time',r)?.textContent+'-'+i)
+    const key=k+'/'+(one('strong',r)?.textContent||one('time',r)?.dateTime+'-'+i)
     if(one('p',r))text('p',key,'更新内容',true,r)
     else mixed(r,key,'更新内容')
     hide(r,key,'更新履歴 '+(i+1))

@@ -120,7 +120,7 @@ function summary(key,value,parent){
  if(value==null)value=originals.get(key)
  if(key.startsWith('pic:')&&value?.src){
   const img=el('img','',parent);img.src=value.src;img.alt=value.alt||''
- }else el('p',value?.text??(value===true?'非表示':Array.isArray(value)?value.join(' → '):value??'自動生成の状態'),parent)
+ }else el('p',value?.text??(value===true?(key.startsWith('share:')?'表示':'非表示'):Array.isArray(value)?value.join(' → '):value??'自動生成の状態'),parent)
 }
 async function restore(next,label){
  if(!await save())return

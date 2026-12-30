@@ -178,9 +178,9 @@ async function capture(browser, url, viewport, folder) {
     await save(width + '-menu')
     await page.reload({ waitUntil: 'domcontentloaded' })
     for (const id of sections) {
-      await visit('#/' + id, '.page-banner[data-theme="' + id + '"]')
+      await visit('#/' + id, id==='works'?'.orders':'.page-banner[data-theme="' + id + '"]')
       const cards = page.locator('.work-card')
-      if(!await cards.count()&&await page.locator('.game-soon,.story').count()){await save(width+'-'+id+'-list');continue}
+      if(!await cards.count()&&await page.locator('.game-soon,.story,.orders').count()){await save(width+'-'+id+'-list');continue}
       await cards.first().waitFor()
       await save(width + '-' + id + '-list')
       const card = cards.first()
