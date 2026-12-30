@@ -42,7 +42,7 @@ async function run(){
       }
       assert.equal(await p.locator('video,.intro-player,.detail-heading a').count(),0)
       assert.equal(await p.locator('.detail-section h2').first().textContent(),'主な機能')
-      if(w.category==='apps')assert.equal(await p.locator('.detail-section p time').count(),w.history?.length??0)
+      if(w.category==='apps')assert.equal(await p.locator('.detail-section .release time').count(),w.history?.length??0)
       else {
       if(w.history.length>3)await p.locator('.detail-section summary').last().click()
       assert.equal(await p.locator('.release:visible').count(),w.history.length)

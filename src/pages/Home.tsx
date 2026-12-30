@@ -29,10 +29,10 @@ export function Home({ motion }: { motion: boolean }) {
         </a>)}
       </div>
     </section>
-    {works.length > 0 && <section className="home-section" id="latest" data-columns={location.search === '?latest=3' ? 3 : 2} aria-labelledby="latest-title">
+    {works.length > 0 && <section className="home-section" id="latest" aria-labelledby="latest-title">
       <Heading id="latest-title" title="新着作品" />
       {works.every(work => work.sample) && <p className="section-note">表示中の作品はサンプルです</p>}
-      <div className="work-grid">{works.slice(0, 6).map(work => <WorkCard key={work.id} work={work} />)}</div>
+      <div className="work-grid">{(import.meta.env.VITE_INLINE_EDITOR ? works : works.slice(0, 6)).map(work => <WorkCard key={work.id} work={work} />)}</div>
       {works.length > 6 && <a className="button primary all-link" href="#/all">すべての作品を見る</a>}
     </section>}
   </>

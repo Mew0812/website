@@ -17,7 +17,7 @@ function CardLayers({work}: {work: Work}) {
           <div key={layer} data-layer={layer} className={layer==='main'&&phone?'device':undefined}>
             <img loading="lazy" decoding="async" alt="" src={media(card[layer])} draggable={false}
               srcSet={layer==='main' && card.small ? media(card.small)+' 540w, '+media(card.main)+' '+card.mainWidth+'w' : undefined}
-              sizes={layer==='main' && card.small ? 'auto, (max-width:899px) 46vw, 290px' : undefined}/>
+              sizes={layer==='main' && card.small ? '(max-width:899px) 46vw, 290px' : undefined}/>
           </div>)}
       </div>
   )

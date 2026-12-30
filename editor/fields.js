@@ -100,6 +100,11 @@ export function bind(d,ui,field,photo,group,hide){
    else photo(one('img',n),k+'/cover',w.title+' サムネイル')
   }
   if(!container.matches('.related-visual'))group(cards,'cards/'+(work?'related/'+id:page&&page!=='home'?page:'home'),'作品')
+  if(container.closest('#latest')){
+   const visible=all(':scope > .work-card:not([data-gone])',container)
+   for(const card of visible.slice(6))card.setAttribute('data-gone','')
+   container.closest('#latest').toggleAttribute('data-gone',!visible.length)
+  }
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
  decorate(d,ui,field,photo,group,hide)
@@ -133,8 +138,9 @@ export function bind(d,ui,field,photo,group,hide){
    const name=k+'/'+item.dataset.slot
    if(!item.children.length||item.dataset.field)field(item,name,h.textContent,true)
    else{
-    text('strong',name+'/title','項目名',false,item)
-    text(':scope > div,summary span',name+'/body','説明文',true,item)
+    const legacy=item.dataset.legacy
+    text('strong',legacy==='title'?name:name+'/title','項目名',false,item)
+    text(':scope > div,summary span',legacy==='body'?name:name+'/body','説明文',true,item)
     text('p',name+'/note','詳しい説明',true,item)
    }
   }

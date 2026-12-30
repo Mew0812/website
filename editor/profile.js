@@ -57,6 +57,40 @@ function manage(ui,group){
  input.focus()
 }
 
+function emailCopy(d,row){
+ const body=row.querySelector('p')
+ const email=body.textContent.trim()
+ if(!email||row.querySelector('.email-copy'))return
+ const button=d.createElement('button')
+ button.type='button'
+ button.className='email-copy'
+ const status=d.createElement('span')
+ status.setAttribute('role','status')
+ button.append(status)
+ row.append(button)
+ let timer
+ const show=(text,done=false)=>{
+  button.classList.toggle('copied',done)
+  status.textContent=text
+ }
+ show('コピー')
+ button.onclick=async()=>{
+  clearTimeout(timer)
+  try{
+   await d.defaultView.navigator.clipboard.writeText(body.textContent.trim())
+   show('コピーしました',true)
+   timer=setTimeout(()=>show('コピー'),2000)
+  }catch{
+   const range=d.createRange()
+   range.selectNodeContents(body)
+   const selection=d.getSelection()
+   selection.removeAllRanges()
+   selection.addRange(range)
+   show('手動でコピーしてください')
+  }
+ }
+}
+
 export function profile(d,ui,field,photo,group,hide){
  const basic=d.querySelector('#profile-basic'),rest=d.querySelector('#profile-groups')
  if(!basic||!rest)return
@@ -122,6 +156,7 @@ export function profile(d,ui,field,photo,group,hide){
    hide(row,k,name)
    field(row.querySelector('h3'),k+'/label',name+'の項目名')
    field(row.querySelector('p'),k,name,true)
+   if(!editing&&key==='email')emailCopy(d,row)
    const checkbox=row.querySelector('input')
    if(checkbox)checkbox.checked=!!doc['share:'+k]
   }

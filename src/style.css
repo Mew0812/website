@@ -474,12 +474,13 @@ body:has(.intro-player[data-expanded="true"]) { overflow:hidden; }
   --tint: color-mix(in srgb,var(--accent) 9%,white);
   --category-ink: var(--accent);
 }
+.detail[data-accent="pink"] { --accent:#a43866 }
 .detail[data-accent="mint"] { --accent:#137065 }
 .detail[data-accent="navy"] { --accent:#243f72 }
 .detail[data-accent="blue"] { --accent:#245fb0 }
 .detail-section ul.software-features {
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  align-items:start;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
 }
 .software-features li {
   position:relative;
@@ -494,7 +495,8 @@ body:has(.intro-player[data-expanded="true"]) { overflow:hidden; }
 }
 .feature-number svg { width:26px }
 .detail[data-accent] summary { cursor:pointer; min-height:44px; color:var(--accent); font-weight:700; }
-.software-features summary { list-style:none; }
+.editing .software-features summary::after {pointer-events:none}
+.software-features summary { list-style:none; padding-right:18px }
 .software-features summary::-webkit-details-marker { display:none }
 .software-features summary::before { content:"＋"; position:absolute; right:14px; top:18px; font-size:1.25rem }
 .software-features details[open] summary::before { content:"−" }

@@ -28,7 +28,7 @@ export async function start(test=false,testPort=4191){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
-  build:{write:false},define:{__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
+  build:{write:false},define:{'import.meta.env.VITE_INLINE_EDITOR':'true',__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
   plugins:[{name:'inline-gallery',enforce:'pre',transform(code,id){
    if(id.endsWith('/src/components/ImageViewer.tsx'))return code.replace('{thumbnails && multiple && <div className="shot-strip">','{multiple && <div data-extra={!thumbnails} className="shot-strip">')
    if(id.endsWith('/src/data/catalog.ts'))return code
@@ -69,7 +69,7 @@ export async function start(test=false,testPort=4191){
    }
    if(req.method!=='GET')fail(405,'非対応の操作です')
    if(url==='/favicon.ico'){res.writeHead(204);return res.end()}
-   const key=url==='/'||url==='/?edit=profile'||url==='/?latest=3'?'/index.html':url==='/site/'||url==='/site/?latest=3'?'/site/index.html':url
+   const key=url==='/'||url==='/?edit=profile'?'/index.html':url==='/site/'?'/site/index.html':url
    const file=store.library.get(key)?.file||(key.startsWith('/site/')?assets.get(key.slice(6)):null)
    const body=files.get(key)
    if(!body&&!file)fail(404,'対象がありません')

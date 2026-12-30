@@ -1,6 +1,7 @@
 import type { IconName } from '../types'
 
 const paths: Record<IconName, string> = {
+  chart: 'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
   games: 'M4 7h16l2 12-6-3H8l-6 3zM6 11h4m-2-2v4m8-2h1',
   skills: 'M3 21 14 10a5 5 0 0 1 6-6l-4 4 2 2 4-4a5 5 0 0 1-6 6L5 23z',
   folder: 'M3 6h7l2 2h9v12H3zM3 11h18',

@@ -123,3 +123,11 @@
 .studio-icon[src*="/icons/"],.story-icon[src*="/icons/"] {mix-blend-mode:normal}
 @media(hover:hover){.category-grid .category-card:hover .studio-icon {transform:translateY(-3px) scale(1.04)}}
 @media(max-width:600px){.game-soon p{font-size:.94rem}.category-grid .category-card{border-radius:21px}.site-footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+
+.profile-row[data-slot=email]{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.profile-row[data-slot=email] h3{flex-basis:100%}
+.profile-row[data-slot=email] p{min-width:0;overflow-wrap:anywhere;user-select:text}
+.email-copy{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px;border:1px solid #a6dfcd;border-radius:16px;background:#e1faf0;color:#155949;font-weight:700;cursor:pointer;transition:background var(--fast)}
+.email-copy:hover{background:#c6f4e2}
+.email-copy::before{content:"";width:12px;height:14px;border:2px solid;border-radius:3px;box-shadow:-3px -3px 0 -1px #e1faf0,-4px -4px}
+.email-copy.copied::before{height:7px;border-width:0 0 2px 2px;transform:rotate(-45deg);border-radius:0;box-shadow:none}

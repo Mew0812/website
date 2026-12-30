@@ -3,7 +3,7 @@ import { ImageViewer } from '../components/ImageViewer'
 import { MoviePlayer } from '../components/MoviePlayer'
 import { CardHero } from '../components/WorkCard'
 import { sections } from '../data/catalog'
-import type { Work } from '../types'
+import type { Work, IconName } from '../types'
 
 
 function Notes({ text }: { text: string }) {
@@ -13,11 +13,33 @@ function Notes({ text }: { text: string }) {
   })}</div>
 }
 
+// Legacy single-sentence entries keep their original editable body.
+const labels: Record<string, [string, IconName][]> = {
+  todo: [['タスク管理','edit'],['チェックリスト','shield'],['分類と並び替え','folder'],['重要・完了タスク','spark']],
+  habit: [['習慣の登録','edit'],['実施の記録','shield'],['達成状況','chart'],['一覧の整理','folder']],
+  diet: [['栄養の集計','chart'],['セット入力','folder'],['目標の切り替え','branch'],['食事の振り返り','chart']],
+  fitness: [['種目の選択','folder'],['セットの記録','edit'],['履歴の編集','edit'],['トレーニング量','chart'],['バックアップ','shield']],
+}
+
+function Features({work}: {work: Work}) {
+  return <ul className="software-features">{work.features?.map((feature, index) => {
+    const [first, body, more] = feature.split('｜')
+    const [label, icon] = labels[work.id]?.[index] ?? ['', 'spark']
+    const name = body ? first : label || first
+    const detail = body || (label ? first : '')
+    return <li key={index} data-legacy={body ? undefined : label ? 'body' : 'title'}>
+      <span className="feature-number" aria-hidden="true"><FeatureIcon name={work.featureIcons?.[index] ?? icon}/></span>
+      {more ? <details><summary><strong>{name}</strong><span>{detail}</span></summary><p>{more}</p></details>
+        : <><strong>{name}</strong><div>{detail}</div></>}
+    </li>
+  })}</ul>
+}
+
 function Timeline({ items }: { items: NonNullable<Work['history']> }) {
   const rows = [...items].sort((a,b) => b.date.localeCompare(a.date)).map(({date,text},i) => {
     const version = text.match(/^\d+\.\d+\.\d+\s+/)?.[0]
     return <div key={date+text} className="release">
-      {version && <strong>v{version.trim()}</strong>} <time>{date}</time> {!i && <span className="tag">最新版</span>}
+      {version && <strong>v{version.trim()}</strong>} <time dateTime={date}>{date}</time> {!i && <span className="tag">最新版</span>}
       <p>{text.slice(version?.length ?? 0)}</p>
     </div>
   })
@@ -36,7 +58,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </section>)
   const mobile = work.category==='apps' && !work.introVideo
   const purpose = (work.purpose && <section className="detail-section"><h2>{mobile?'開発のきっかけ':'制作目的'}</h2>{desktop ? <Notes text={work.purpose}/> : <p>{work.purpose}</p>}</section>)
-  return <article className="detail" data-accent={desktop ? work.theme ?? "lavender" : undefined} data-theme={work.category}>
+  return <article className="detail" data-accent={('theme' in work ? work.theme : undefined) ?? ({habit:'mint', diet:'pink', todo:'lavender'} as Record<string,string>)[work.id] ?? (desktop ? 'lavender' : 'blue')} data-theme={work.category}>
     <nav aria-label="パンくずリスト" className="breadcrumbs"><a className="back-list" href={back}>一覧に戻る</a><a href="#/">ホーム</a>
       <span aria-hidden="true">/</span><a href={'#/' + work.category}>{category?.name}</a></nav>
     <div className="work-intro">
@@ -68,13 +90,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
     </div>
     {desktop ? video : !mobile && purpose}
     {!!work.features?.length && <section className="detail-section">
-      <h2>{work.category==='games'?'ゲームの特徴':'主な機能'}</h2><ul className={desktop ? 'software-features' : undefined}>{work.features.map((feature, index) => {
-        const [name, detail, more] = feature.split('｜')
-        return <li key={feature}>{desktop && detail ? <>
-          <span className="feature-number" aria-hidden="true">{work.featureIcons?.[index] ? <FeatureIcon name={work.featureIcons[index]} /> : index + 1}</span>
-          {more ? <details><summary><strong>{name}</strong><span>{detail}</span></summary><p>{more}</p></details> : <><strong>{name}</strong><div>{detail}</div></>}
-        </> : feature}</li>
-      })}</ul>
+      <h2>{work.category==='games'?'ゲームの特徴':'主な機能'}</h2><Features work={work}/>
     </section>}
 
     {!!work.screenshots?.length && <section className="detail-section">
@@ -89,7 +105,7 @@ export function WorkPage({ work, returnTo }: { work: Work; returnTo?: string }) 
       <h2>使用したプロンプト</h2><p className="prompt">{work.prompt}</p>
     </section>}
     {!!work.history?.length && <section className="detail-section"><h2>更新履歴</h2>
-      {desktop ? <Timeline items={work.history}/> : work.history.map(item => <p key={item.date + item.text}><time dateTime={item.date}>{item.date}</time>　{item.text}</p>)}
+      <Timeline items={work.history}/>
     </section>}
   </article>
 }

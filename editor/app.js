@@ -275,7 +275,7 @@ const ui=window.studio={
 }
 for(const b of document.querySelectorAll("[data-mark=color]"))b.style.color=b.value
 site.onload=()=>{frame=connect(site.contentWindow,ui)}
-site.src='/site/'+(location.search==='?latest=3'?'?latest=3':'')+location.hash
+site.src='/site/'+location.hash
 window.addEventListener('hashchange',()=>{if(site.contentWindow.location.hash!==location.hash)site.contentWindow.location.hash=location.hash})
 $('start').onclick=()=>updateMode('edit')
 $('fold').onclick=()=>{$('fold').textContent=$('dock').classList.toggle('small')?'展開':'収納'}
