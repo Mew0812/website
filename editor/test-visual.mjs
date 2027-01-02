@@ -49,10 +49,17 @@ for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]
  await f.locator('[title="デザイン調整"]').click()
  await p.locator('[title="ピンク"]').first().click()
  await p.click('#close')
- await text.selectText()
+ await text.click();await p.waitForTimeout(350);await p.keyboard.press('Control+a')
  await p.click('[data-mark="s"]')
  await text.locator('s').waitFor()
  assert.ok(await p.evaluate(()=>studio.save()))
+ await p.selectOption('#width','320')
+ await p.click('#preview')
+ await p.click('#return-edit')
+ await p.selectOption('#width','0')
+ await p.reload()
+ await f.locator('.extra-body s').first().waitFor()
+ assert.ok(await p.evaluate(()=>Object.keys(studio.doc).some(k=>k.startsWith('symbol:'))))
  console.log(engine.name(),'trash restore purge OK')
  }finally{await b.close();s.close()}
 }

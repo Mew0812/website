@@ -37,6 +37,7 @@ function toast(text){
  notice=setTimeout(()=>$('toast').hidden=true,3600)
 }
 function status(text){
+ delete $('status').dataset.auto
  $('status').textContent=text
  $('status').className=/失敗|未保存/.test(text)?'warn':''
  $('undo').disabled=!undo.length
@@ -47,6 +48,7 @@ function updateMode(next){
  close()
  const changed=(mode==='edit')!==(next==='edit')
  mode=next
+ $('return-edit').hidden=mode!=='preview'
  $('start').hidden=mode!=='view'
  $('dock').hidden=mode!=='edit'
  $('format').hidden=true
@@ -80,10 +82,36 @@ function change(key,value,group,quiet=false){
  if(value==null)delete next[key];else next[key]=value
  record(next,labels.get(key)||key,group,quiet)
 }
+// A separate rescue copy per active tab. SQLite remains the source of truth.
+const rescuePrefix='playful:pending:',rescueKey=rescuePrefix+crypto.randomUUID()
+const lock=key=>navigator.locks?.request(key,()=>new Promise(resolve=>window.addEventListener('pagehide',resolve,{once:true})))
+lock(rescueKey)
+function checkpoint(){
+ try{
+  if(dirty)localStorage.setItem(rescueKey,JSON.stringify({revision,doc,time:Date.now()}))
+  else localStorage.removeItem(rescueKey)
+ }catch{toast('ブラウザの一時退避ができません。保存状態を確認してください')}
+}
+async function recover(){
+ if(!navigator.locks)return
+ const keys=Object.keys(localStorage).filter(k=>k.startsWith(rescuePrefix)&&k!==rescueKey)
+ for(const k of keys){
+  await navigator.locks.request(k,{ifAvailable:true},async available=>{
+   if(!available)return
+   const pending=JSON.parse(localStorage.getItem(k)||'null')
+   if(!pending||pending.revision!==revision||dirty)return
+   if(JSON.stringify(pending.doc)===JSON.stringify(doc)){localStorage.removeItem(k);return}
+   if(confirm(new Date(pending.time).toLocaleString('ja-JP')+' の未保存の編集を復旧して保存しますか？')){
+    record(pending.doc,'未保存内容を復旧')
+    if(await save())localStorage.removeItem(k)
+   }
+  })
+ }
+}
 function queue(info){
- meta=info;dirty=true
+ meta=info;dirty=true;checkpoint()
  status('未保存');clearTimeout(timer)
- timer=setTimeout(save,950)
+ timer=setTimeout(async()=>{if(await save()&&!dirty)$('status').dataset.auto='true'},950)
 }
 async function save(){
  clearTimeout(timer)
@@ -97,6 +125,7 @@ async function save(){
    const result=await api('save',{revision,doc:sent,...info})
    revision=result.revision
    dirty=sent!==doc||meta!==info
+   checkpoint()
    status(dirty?'未保存':'保存済み')
    if(dirty)timer=setTimeout(save,200)
    return true
@@ -258,7 +287,7 @@ function keys(e){
  if(!(e.ctrlKey||e.metaKey))return
  const key=e.key.toLowerCase()
  if(!['z','y','s'].includes(key))return
- if(e.target.matches('input,textarea')&&key!=='s')return
+ if(e.target.matches('input,textarea,select')&&key!=='s')return
  e.preventDefault()
  if(key==='s'){frame.finish();save()}else step(key==='z'&&!e.shiftKey)
 }
@@ -295,7 +324,9 @@ const ui=window.studio={
  }
 }
 for(const b of document.querySelectorAll("[data-mark=color]"))b.style.color=b.value
-site.onload=()=>{frame=connect(site.contentWindow,ui)}
+let firstLoad=true
+site.onload=()=>{frame=connect(site.contentWindow,ui);if(firstLoad){firstLoad=false;recover()}}
+$('return-edit').onclick=()=>updateMode('edit')
 site.src='/site/'+location.hash
 window.addEventListener('hashchange',()=>{if(site.contentWindow.location.hash!==location.hash)site.contentWindow.location.hash=location.hash})
 $('start').onclick=()=>updateMode('edit')

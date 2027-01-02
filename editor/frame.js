@@ -248,6 +248,9 @@ export function connect(win,ui){
    else finish()
    return
   }
+  if(!active&&ui.editing&&!selected&&ui.clipboard&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&!e.target.closest('input,textarea,select')){
+   e.preventDefault();paste(ui,d,null);return
+  }
   if(!active&&selected&&ui.editing&&!e.target.closest('input,textarea,select')){
    const cmd=e.key==='Delete'?'ゴミ箱へ移動':(e.ctrlKey||e.metaKey)&&({d:'複製',c:'コピー',v:'貼り付け'})[e.key.toLowerCase()]
    if(cmd){const b=bar.querySelector('[title="'+cmd+'"]');if(b){e.preventDefault();b.click();return}}
