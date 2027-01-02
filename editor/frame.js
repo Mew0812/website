@@ -1,5 +1,5 @@
-import {decorateNodes,panel,picker} from './design.js'
-import {blocks,choose,copy,paste,targetKey} from './blocks.js'
+import {svg,decorateNodes,panel,picker} from './design.js'
+import {blocks,choose,copy,paste,targetKey,cloneProfile} from './blocks.js'
 import {removed,discard} from './bin.js'
 import {enableDrag,settings as cardSettings} from './cards.js'
 import {bind} from './fields.js'
@@ -98,6 +98,7 @@ export function connect(win,ui){
   if(!items.length)return
   const k='order:'+key
   const ids=items.map(n=>n.dataset.slot)
+  if(key==='manualJobs')ui.originals.set(k,ids)
   base(k,ids,label+'の順序')
   const group={items,key:k,label}
   let order=ui.doc[k]||ui.originals.get(k)
@@ -244,7 +245,7 @@ export function connect(win,ui){
   }
   if(active&&e.key==='Enter'){
    e.preventDefault()
-   if(active.n.dataset.rich==='yes'&&!e.ctrlKey&&!e.metaKey)insert('\n')
+   if(active.n.dataset.rich==='yes'&&!e.ctrlKey&&!e.metaKey)insert(!e.shiftKey&&active.n.closest('.extra-body,.extra-section')?'\n\n':'\n')
    else finish()
    return
   }
@@ -344,9 +345,11 @@ export function connect(win,ui){
   selected?.removeAttribute('data-selected');selected=null;bar.hidden=gap.hidden=true
  }
  ui.$('add').onclick=()=>choose(ui,d,selected)
+ let typing
+ d.addEventListener('pointerdown',e=>{typing=active?.n?.contains(e.target)},true)
  function select(e){
   if(!ui.editing||bar.contains(e.target)||gap.contains(e.target)||e.target.closest('dialog,input,textarea,.job-controls'))return
-  if(e.type==='contextmenu'&&active?.n.contains(e.target))return
+  if(e.type==='contextmenu'&&typing)return
   clearTimeout(timeout);deselect()
   const n=e.target.closest('[data-field],[data-picture],[data-hide],[data-group]')
   if(!n)return
@@ -360,14 +363,17 @@ export function connect(win,ui){
   const item=target.closest('[data-group]')
   const editable=target.closest('[data-field],[data-picture],[data-hide]')
   const n=editable||item
-  if(!n||drag||active&&!full||n.closest('dialog')){bar.hidden=true;return}
+  if(!n||drag||active&&!full||n.closest('dialog')||!n.isConnected){bar.hidden=true;return}
   if(n===hover&&!bar.hidden&&!full)return
   bar.classList.toggle("context",!!full?.type)
   bar.replaceChildren();bar.hidden=false;hover=n
   const add=(text,title,fn)=>{
    const b=d.createElement('button');b.textContent=text;b.title=title;b.setAttribute('aria-label',title)
+   const name=({'複製':'clipboard','編集':'edit','デザイン':'controls','ゴミ箱へ移動':'close','コピー':'clipboard','アイコンを選択':'spark'})[title]
+   if(name&&win.studioPaths?.[name])b.prepend(svg(d,win.studioPaths[name]))
    b.onclick=fn;bar.append(b);return b
   }
+  bar.classList.toggle('compact',!full)
   if(item){
    const handle=add('⠿',bases.get(item).label+'を移動',()=>menu(item))
    handle.onpointerdown=e=>{
@@ -386,17 +392,19 @@ export function connect(win,ui){
    add((hidden?'◌':'◉')+' '+title,title+(hidden?'を再表示':'を非表示'),()=>ui.change(key,hidden?null:true))
   }
   eye(k,'項目')
-  const unit=n.closest('[data-added],.software-features li,.release,.profile-row')||n
+  const unit=n.dataset.picture?n:n.closest('[data-added],.software-features li,.release,.profile-row')||n
   const trashKey=unit.dataset.hide||k||item?.dataset.hide
   const duplicate=unit.matches('[data-added],.software-features li,.detail-section,.profile-row,[data-field],[data-picture]')
   if(full){
-   if(targetKey(unit))add('デザイン','デザイン調整',()=>panel(ui,unit))
+   if(n.dataset.picture)add('見た目','画像のデザイン',()=>panel(ui,n))
+   if(unit!==n&&n.dataset.field&&!n.closest('#group-contact'))add('文章を複製','文章だけを複製',()=>paste(ui,d,n,{block:{type:n.matches('strong,h3')?'heading':'body'},values:{['text:BLOCK/'+(n.matches('strong,h3')?'title':'body')]:ui.doc[n.dataset.field]||ui.originals.get(n.dataset.field)}}))
+   if(targetKey(unit)&&!n.dataset.picture)add('デザイン','デザイン調整',()=>panel(ui,unit))
    if(unit!==n&&targetKey(n))add('文字','文字のデザイン',()=>panel(ui,n))
    if(unit.querySelector(':scope > .feature-number'))add('アイコン','アイコンを選択',()=>picker(ui,unit))
    if(n.dataset.field)add('編集','文章を編集',()=>n.focus())
    if(duplicate){
-    add('複製','複製',()=>paste(ui,d,unit,copy(ui,unit)))
-    add('コピー','コピー',()=>{ui.clipboard=copy(ui,unit);ui.toast('コピーしました')})
+    add('複製','複製',()=>unit.matches('.profile-row')?cloneProfile(ui,unit):paste(ui,d,unit,copy(ui,unit)))
+    if(!unit.closest('#group-contact'))add('コピー','コピー',()=>{ui.clipboard=copy(ui,unit);ui.toast('コピーしました')})
    }
    if(ui.clipboard)add('貼付','貼り付け',()=>paste(ui,d,unit))
    add('＋','下に追加',()=>choose(ui,d,unit))
@@ -408,10 +416,17 @@ export function connect(win,ui){
   const link=n.closest('a')
   if(link&&link.hash)add('↗','ページを開く',()=>win.location.hash=link.hash)
   if(ui.doc[n.dataset.picture||n.dataset.field])add('🔒','自動生成データと比較',()=>ui.overrides())
-  if(item?.matches('.detail-section')&&item!==unit&&full){
+  const album=n.parentElement.closest('[data-added]')
+  if(full&&n.dataset.picture&&album)add('枠を削除','画像枠全体をゴミ箱へ',()=>discard(ui,targetKey(album),'画像枠','画像',n.alt))
+  if(full&&item!==unit&&item?.matches('.work-card,.category-card')&&item.dataset.hide&&!/category[/](home|about|works)$/.test(item.dataset.hide)){
+   add('全体を削除','カード全体をゴミ箱へ',()=>discard(ui,targetKey(item),ui.labels.get(item.dataset.hide),'カード',item.textContent))
+  }
+  if(full&&item?.matches('.detail-section')&&item!==unit){
+   add('節の設定','セクションのデザイン',()=>panel(ui,item))
    add('節を複製','セクションの文章を複製',()=>paste(ui,d,item,copy(ui,item)))
    add('節を削除','セクションをゴミ箱へ',()=>discard(ui,targetKey(item),item.querySelector('h2').textContent,'セクション',item.innerText))
   }
+  if(!full&&!item)bar.hidden=true
   const r=n.getBoundingClientRect()
   const host=n.closest('[data-added],.detail-section,.home-section,.software-features li')||n
   const edge=host.getBoundingClientRect()
@@ -432,7 +447,16 @@ export function connect(win,ui){
   if(!drag||Math.hypot(e.clientY-drag.start,e.clientX-drag.x)<5)return
   const {item}=drag,{items}=bases.get(item)
   item.dataset.grab=''
-  if(e.clientY<60||e.clientY>win.innerHeight-60)win.scrollBy(0,e.clientY<60?-24:24)
+  drag.velocity=e.clientY<60?-12:e.clientY>win.innerHeight-60?12:0
+  if(drag.velocity&&!drag.frame){
+   const current=drag
+   const tick=()=>{
+    if(current!==drag||!current.velocity){current.frame=null;return}
+    win.scrollBy({top:current.velocity,behavior:'instant'})
+    current.frame=win.requestAnimationFrame(tick)
+   }
+   tick()
+  }
   const next=items.find(n=>{const r=n.getBoundingClientRect();return e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right})
   if(!next||next===drag.target)return
   clearGuide()

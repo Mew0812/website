@@ -63,7 +63,7 @@ function reloadGallery(){
 }
 function refresh(old){
  if(!frame)return
- const gallery=Object.keys({...old,...doc}).some(k=>/^((bin|dead):shot[/]|add:|trash:(?!about[/])|hide:works[/]|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ const gallery=Object.keys({...old,...doc}).some(k=>/^((bin|dead):(shot|skills|works)[/]|add:|trash:(?!about[/])|hide:works[/]|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
  if(gallery)reloadGallery();else frame.draw()
 }
 function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
@@ -156,7 +156,7 @@ function summary(key,value,parent){
  if(value==null)value=originals.get(key)
  if(key.startsWith('pic:')&&value?.src){
   const img=el('img','',parent);img.src=value.src;img.alt=value.alt||''
- }else el('p',value?.text??(value===true?(key.startsWith('share:')?'表示':'非表示'):Array.isArray(value)?value.join(' → '):value??'自動生成の状態'),parent)
+ }else el('p',value?.text??(value===true?(key.startsWith('share:')?'表示':'非表示'):Array.isArray(value)?value.join(' → '):typeof value==='object'&&value?JSON.stringify(value):value??'自動生成の状態'),parent)
 }
 async function restore(next,label){
  if(!await save())return
@@ -212,7 +212,7 @@ async function historyPanel(){
 }
 function overrides(hidden){
  open(hidden?'非表示の項目':'手動編集の保護')
- const keys=Object.keys(doc).filter(k=>hidden===k.startsWith('hide:'))
+ const keys=Object.keys(doc).filter(k=>!k.startsWith('bin:')&&!k.startsWith('dead:')&&hidden===k.startsWith('hide:')&&!removed(doc,k.slice(5)))
  if(!keys.length)el('p','該当する項目はありません。')
  for(const k of keys){
   const box=el('section','')

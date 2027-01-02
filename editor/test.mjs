@@ -133,7 +133,7 @@ async function scenario(){
  await p.waitForTimeout(200)
  assert.equal(await cards.first().locator('h3').textContent(),'Block Studio')
  await f.locator('#categories').evaluate(n=>n.scrollIntoView({block:'center'}))
- await f.locator('#category-title [data-field]').hover()
+ await f.locator('#category-title [data-field]').click()
  await p.waitForTimeout(200)
  await f.locator('#studio-tools button[title*="セクションを非表示"]').click()
  await p.click('#hidden')

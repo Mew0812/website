@@ -5,7 +5,7 @@ const categories={
  '音楽・動画':'film:映像 movies:動画 play:再生',画像:'art:イラスト cube:立体',通信:'phone:スマホ broadcast:電波 globe:世界',設定:'controls:調整',その他:'skills:スキル about:人物 works:実績 apps:アプリ'
 }
 const icons=Object.entries(categories).flatMap(([group,list])=>list.split(' ').map(item=>[group,...item.split(':')]))
-function svg(d,path){
+export function svg(d,path){
  const make=name=>d.createElementNS('http://www.w3.org/2000/svg',name)
  const s=make('svg'),p=make('path')
  for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:24,height:24,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round'}))s.setAttribute(name,value)
@@ -55,8 +55,9 @@ export function decorateNodes(ui,d){
   const v=ui.doc['design:'+id]||{},props={}
   for(const [k,val] of Object.entries(v)){
    if(['backgroundColor','color','textAlign','fontWeight','objectFit'].includes(k))props[k]=val
-   if(['marginTop','marginBottom','padding','borderRadius','gap','fontSize'].includes(k))props[k]=val+'px'
+   if(['marginLeft','marginRight','marginTop','marginBottom','padding','borderRadius','gap','fontSize'].includes(k))props[k]=val+'px'
   }
+  if(v.marginLeft||v.marginRight)props.maxWidth='calc(100% - '+((v.marginLeft||0)+(v.marginRight||0))+'px)'
   if(v.end)props.backgroundImage='linear-gradient(130deg,'+(v.backgroundColor||'#ffffff')+','+v.end+')'
   if(v.shadow!=null)props.boxShadow=v.shadow?'0 6px '+v.shadow+'px #26375930':'none'
   if(v.lineHeight)props.lineHeight=v.lineHeight/10
@@ -132,5 +133,5 @@ export function panel(ui,n){
   range('項目間隔','gap',0,32,12)
  }
  palette('背景色','backgroundColor');palette('グラデーション終点','end')
- for(const [name,label] of Object.entries({padding:'内側余白',marginTop:'上余白',marginBottom:'下余白',borderRadius:'角丸',shadow:'影'}))range(label,name,0,40,0)
+ for(const [name,label] of Object.entries({padding:'内側余白',marginTop:'上余白',marginBottom:'下余白',marginLeft:'左余白',marginRight:'右余白',borderRadius:'角丸',shadow:'影'}))range(label,name,0,40,0)
 }

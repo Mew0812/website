@@ -1,3 +1,4 @@
+import {discard,removed} from './bin.js'
 const names={apps:'アプリ',software:'ソフトウェア',games:'ゲーム',art:'イラスト',movies:'動画',skills:'スキル',works:'実績',about:'プロフィール'}
 const shades=['#d4eaff','#ffdfc4','#ffdaea','#ffd8cc','#d6e4ff','#e7d9ff','#f9edb1','#cdf0e0']
 const groups=['個人開発','業務改善','自動化','制作実績','受注実績']
@@ -9,7 +10,7 @@ export function stories(ui,includeDeleted=false){
   items.push({page,id,title:'新しい'+names[page],intro:'ここに説明を入力',action:'内容を入力',tools:'使用した技術',icon:page,links:[],
    ...(page==='works'?{period:'制作時期',classification:'個人開発',result:'成果を入力'}:{})})
  }
- return items.filter(s=>includeDeleted||(!data['trash:'+s.page+'/'+s.id]&&(s.page!=='works'||!data['hide:works/'+s.id]))).map(s=>{
+ return items.filter(s=>includeDeleted||(!removed(data,s.page+'/'+s.id)&&!data['trash:'+s.page+'/'+s.id]&&(s.page!=='works'||!data['hide:works/'+s.id]))).map(s=>{
   const key=s.page+'/'+s.id
   return {...s,classification:data['class:'+key]||s.classification,links:data['links:'+key]||s.links}
  })
@@ -106,8 +107,10 @@ export function configure(ui){
     const prop=prefix+':'+k
     button(doc[prop]?off:on,()=>{change(prop,doc[prop]?null:true);ui.close()},box)
    }
-   toggle('trash','削除','復元')
-   if(doc['trash:'+k])continue
+   if(doc['dead:'+k]){box.remove();continue}
+   if(doc['trash:'+k]){toggle('trash','削除','復元');continue}
+   if(doc['bin:'+k]){toggle('bin','削除','復元');continue}
+   button('削除',()=>{discard(ui,k,title,names[id],title);ui.close()},box)
    toggle('hide','非表示','再表示')
    if(id==='works')select(box,Object.fromEntries(groups.map(g=>[g,g])),item.classification,v=>change('class:'+k,v))
    const details=el('details','',box)
@@ -129,7 +132,7 @@ export function decorate(d,ui,field,photo,group,hide){
  const page=d.location.hash.slice(2).split('/')[0]
  const entries=stories(ui)
  const visible=id=>id==='works'||!doc['hide:category/'+id]&&(id==='about'||(id==='games'&&!doc['auto:games'])||doc['always:'+id]||
-  ui.entries.some(w=>w.category===id&&!doc['hide:work/'+w.id])||entries.some(s=>s.page===id&&!doc['hide:'+id+'/'+s.id]))
+  ui.entries.some(w=>w.category===id&&!ui.removed(w.id)&&!doc['hide:work/'+w.id])||entries.some(s=>s.page===id&&!doc['hide:'+id+'/'+s.id]))
  for(const n of all('[data-theme]')){
   for(const part of ['chip','tint'])n.style.setProperty('--'+part,doc[part+':'+n.dataset.theme]||'')
  }
@@ -159,7 +162,7 @@ export function decorate(d,ui,field,photo,group,hide){
  for(const a of all('.story-link')){
   const id=a.dataset.work,w=ui.entries.find(w=>w.id===id)
   if(a.classList.contains('related-visual')){
-   a.toggleAttribute('data-gone',!!w&&(!visible(w.category)||!!doc['hide:work/'+id]))
+   a.toggleAttribute('data-gone',!!w&&(ui.removed(id)||!visible(w.category)||!!doc['hide:work/'+id]))
    continue
   }
   const k=id==='studio'?'brand':id+'/title'
@@ -176,6 +179,6 @@ export function decorate(d,ui,field,photo,group,hide){
   const image=a.querySelector('img')
   const src=doc[id==='studio'?'pic:sky':'pic:'+id+'/cover']?.src||'/site/'+(w?.cover.src||'media/studio/sky.webp')
   if(image.getAttribute('src')!==src)image.src=src
-  a.toggleAttribute('data-gone',!!w&&(!visible(w.category)||!!doc['hide:work/'+id]))
+  a.toggleAttribute('data-gone',!!w&&(ui.removed(id)||!visible(w.category)||!!doc['hide:work/'+id]))
  }
 }

@@ -1,3 +1,4 @@
+import {discard} from './bin.js'
 // No profile values are bundled with the site. Guides exist only in the editor.
 const groups=[
  ['basic','基本情報',[
@@ -51,8 +52,13 @@ function manage(ui,group){
    ui.change(prop,ui.doc[prop]?null:true)
    manage(ui,group)
   },row)
-  if(!ui.doc[removed])toggle(hidden,'非表示','再表示')
-  toggle(removed,'削除','復元')
+  if(ui.doc['dead:'+k]){row.remove();continue}
+  if(ui.doc[removed])toggle(removed,'削除','復元')
+  else if(ui.doc['bin:'+k])toggle('bin:'+k,'削除','復元')
+  else{
+   toggle(hidden,'非表示','再表示')
+   ui.button('削除',()=>{discard(ui,k,name,'プロフィール',ui.doc['text:'+k]?.text);manage(ui,group)},row)
+  }
  }
  input.focus()
 }
@@ -114,7 +120,7 @@ export function profile(d,ui,field,photo,group,hide){
   const contacts=id==='contact'
   const rows=items(doc,id,defaults).filter(([key])=>{
    const k='about/'+key
-   return !doc['trash:'+k]&&(editing||(populated(doc['text:'+k])&&!doc['hide:'+k]&&!doc['hide:text:'+k]&&(!contacts||doc['share:'+k])))
+   return !doc['dead:'+k]&&!doc['bin:'+k]&&!doc['trash:'+k]&&(editing||(populated(doc['text:'+k])&&!doc['hide:'+k]&&!doc['hide:text:'+k]&&(!contacts||doc['share:'+k])))
   })
   let box=d.getElementById('group-'+id)
   if(!rows.length&&!editing){box?.remove();continue}

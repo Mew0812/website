@@ -20,7 +20,7 @@ function validate(doc,library){
      else if(field==='objectFit')check(['contain','cover'].includes(value))
      else{
       const range=({fontWeight:[300,900],fontSize:[12,36],lineHeight:[11,24],columns:[1,3],gap:[0,32],size:[15,100],smallsize:[15,100]})[field]||
-       (['x','y','smallx','smally'].includes(field)?[0,100]:['padding','marginTop','marginBottom','borderRadius','shadow'].includes(field)&&[0,40])
+       (['x','y','smallx','smally'].includes(field)?[0,100]:['padding','marginLeft','marginRight','marginTop','marginBottom','borderRadius','shadow'].includes(field)&&[0,40])
       check(range&&Number.isInteger(value)&&value>=range[0]&&value<=range[1])
      }
     }

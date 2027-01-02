@@ -140,3 +140,11 @@ html:has(.job-modal[open]),body:has(.job-modal[open]){overflow:hidden;overscroll
 .editing .extra-block{outline:1px dashed #bfcfe3}
 .extra-block .feature-number{display:block;width:34px;color:#346bb6}
 .extra-block .added-body{white-space:pre-wrap}
+
+#studio-tools[hidden],#studio-add[hidden],#studio-tools.compact button:not(:first-child):not([title="カード調整"]){display:none!important}
+#studio-tools.compact{padding:1px;opacity:.86}
+#studio-tools button{display:inline-flex;align-items:center;justify-content:center;gap:3px}
+#studio-tools svg{width:16px;height:16px}
+.editing .feature-number{cursor:pointer}
+.editing [data-group]:hover{outline:1px dashed #98b7ed;outline-offset:1px}
+@media(max-width:540px){#studio-tools button{font-size:12px;padding:4px 6px}}

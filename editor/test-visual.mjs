@@ -2,25 +2,91 @@ import {start} from './server.mjs'
 import {chromium,webkit} from 'playwright-core'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
+import {execFileSync} from 'node:child_process'
+import sharp from 'sharp'
+const capture=process.argv.includes('--review')
+const stamp=new Date(),id=stamp.getTime(),out='review.local/runs/'+id+'-visual'
+const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
 for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]){
  process.env.STUDIO_TEST_ID=String(Date.now())
  const s=await start(true,4197)
  const b=await engine.launch(engine===chromium?{channel:'msedge'}:fs.existsSync(engine.executablePath())?{}:{executablePath:process.env.LOCALAPPDATA+'/ms-playwright/webkit-2388/Playwright.exe'})
  try{
  const p=await b.newPage({viewport:{width:1440,height:920},reducedMotion:'reduce'})
- p.setDefaultTimeout(5000)
+ p.setDefaultTimeout(10000)
  p.on('pageerror',e=>console.error(e))
  p.on('dialog',d=>d.accept())
  const f=p.frameLocator('#site'),row=f.locator('.software-features li').nth(2)
+ const frames=[]
+ const shot=async name=>{
+  if(!capture)return
+  await p.waitForTimeout(280)
+  const data=await p.screenshot({path:out+'/'+name+'.png',animations:'disabled'})
+  if(!name.startsWith('15'))frames.push(await sharp(data).resize(800,510,{fit:'contain'}).removeAlpha().raw().toBuffer())
+ }
+ if(capture){
+  fs.mkdirSync(out,{recursive:true})
+  console.log(out)
+  const db=new DatabaseSync('.studio.local/studio.sqlite',{readOnly:true})
+  const current=db.prepare('select id,doc from versions order by id desc').get()
+  db.close()
+  const doc=JSON.parse(current.doc)
+  await p.route('**/api/session',async r=>{
+   const response=await r.fetch()
+   return r.fulfill({response,json:{...await response.json(),doc}})
+  })
+  await p.goto('http://127.0.0.1:4197/')
+  await f.locator('#latest .work-card').first().waitFor()
+  await p.evaluate(()=>document.querySelector('#start').hidden=true)
+  await p.waitForTimeout(800)
+  await p.setViewportSize({width:1440,height:await f.locator('body').evaluate(n=>n.scrollHeight)})
+  await f.locator('img:visible').evaluateAll(ns=>Promise.all(ns.map(n=>n.decode())))
+  assert(!/@/.test(await f.locator('body').innerText()))
+  await shot('15b-after')
+  const baseline=process.env.STUDIO_BEFORE
+  if(baseline)fs.copyFileSync(baseline,out+'/15a-before.png')
+  fs.writeFileSync(out+'/review.md',['# 編集モード確認',id,stamp.toISOString(),commit,'編集版 '+current.id,'ホーム比較以外は検証用サンプル。公開保留。'].join('\n\n'))
+  await p.unroute('**/api/session')
+  await p.setViewportSize({width:1440,height:920})
+  await p.goto('about:blank')
+ }
  await p.goto('http://127.0.0.1:4197/#/apps/todo')
  await p.click('#start')
  await row.waitFor()
+ if(capture){
+  await shot('01-editor')
+  await p.selectOption('#width','390');await shot('13-mobile')
+  await p.selectOption('#width','0')
+  await row.evaluate(n=>n.scrollIntoView({block:'center'}))
+  await p.waitForTimeout(450)
+  await row.locator('strong').click()
+  await shot('03-menu')
+  await p.keyboard.press('Escape')
+  await row.locator('.feature-number').click({button:'right'})
+  await shot('04-context')
+  await p.keyboard.press('Escape')
+  await row.hover();await p.waitForTimeout(150)
+  const handle=f.locator('#studio-tools button').first()
+  const a=await handle.boundingBox(),dest=await f.locator('.software-features li').first().boundingBox()
+  await p.mouse.move(a.x+9,a.y+10);await p.mouse.down()
+  await p.mouse.move(dest.x+22,dest.y+20,{steps:15})
+  await shot('06-drag')
+  await p.keyboard.press('Escape');await p.mouse.up()
+  await p.evaluate(()=>studio.change('hide:todo/features/i0',true))
+  await shot('07-hidden')
+  await p.uncheck('#show-hidden')
+  await f.locator('.software-features li').first().waitFor({state:'hidden'})
+  await p.check('#show-hidden')
+  await p.click('#undo')
+ }
  const remove=async()=>{
-  await row.hover();await f.locator('#studio-tools [title="ゴミ箱へ移動"]').click()
+  await row.locator('.feature-number').click({button:'right'});await f.locator('#studio-tools [title="ゴミ箱へ移動"]').click()
   await row.waitFor({state:'hidden'})
   await p.click('#trash')
  }
  await remove()
+ await shot('08-trash')
  await p.getByRole('button',{name:'復元',exact:true}).click()
  await p.click('#close')
  await row.waitFor()
@@ -31,7 +97,9 @@ for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]
  await f.locator('.software-features').waitFor()
  await row.waitFor({state:'hidden'})
  await p.click('#start')
+ if(capture)await p.locator('#dock').screenshot({path:out+'/02-toolbar.png'})
  await p.click('#add')
+ await shot('05-add')
  await p.getByRole('button',{name:'文章',exact:true}).click()
  const text=f.locator('.extra-body p').first()
  await text.fill('試し書き')
@@ -43,23 +111,60 @@ for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]
  assert.ok(await p.evaluate(()=>studio.save()))
  const icon=f.locator('.feature-number').first()
  await icon.click()
+ await shot('11-icons')
  await p.locator('.symbol-options button').filter({hasText:'時計'}).click()
  await p.click('#close')
  await icon.click({button:'right'})
  await f.locator('[title="デザイン調整"]').click()
  await p.locator('[title="ピンク"]').first().click()
+ await shot('12-design')
  await p.click('#close')
  await text.click();await p.waitForTimeout(350);await p.keyboard.press('Control+a')
+ await shot('09-format')
  await p.click('[data-mark="s"]')
  await text.locator('s').waitFor()
  assert.ok(await p.evaluate(()=>studio.save()))
+ if(capture){
+  await f.locator('.screenshots .zoom-image img').first().click()
+  await p.locator('#panel canvas').waitFor()
+  await shot('10-image')
+  await p.click('#close');await p.click('#history')
+  await shot('14-history')
+  await p.click('#close')
+ }
  await p.selectOption('#width','320')
  await p.click('#preview')
  await p.click('#return-edit')
  await p.selectOption('#width','0')
  await p.reload()
  await f.locator('.extra-body s').first().waitFor()
+ for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
+  await p.setViewportSize({width,height:900})
+  await p.waitForTimeout(120)
+  assert(await f.locator('html').evaluate(n=>n.scrollWidth<=innerWidth+2),engine.name()+width)
+ }
  assert.ok(await p.evaluate(()=>Object.keys(studio.doc).some(k=>k.startsWith('symbol:'))))
+
+ await p.setViewportSize({width:1440,height:920})
+ await p.click('#start')
+ const first=f.locator('.software-features li').first()
+ const source=await first.locator('strong').innerText()
+ await first.locator('.feature-number').click({button:'right'})
+ await f.locator('#studio-tools [title="複製"]').click()
+ const cloned=f.locator('li[data-added] .added-title')
+ await cloned.waitFor()
+ assert.equal(await cloned.innerText(),source)
+ await cloned.fill('独立したカード')
+ await cloned.press('Enter')
+ assert.equal(await first.locator('strong').innerText(),source)
+ await p.waitForFunction(()=>document.querySelector('#status').textContent==='保存済み')
+ await p.reload()
+ await cloned.waitFor()
+ assert.equal(await cloned.innerText(),'独立したカード')
+ if(capture){
+  await sharp(Buffer.concat(frames),{raw:{width:800,height:510*frames.length,channels:3,pageHeight:510}}).gif({delay:1500,loop:0}).toFile(out+'/操作案内.gif')
+  fs.writeFileSync(out+'/READY.txt',commit+' OK '+id)
+ }
  console.log(engine.name(),'trash restore purge OK')
  }finally{await b.close();s.close()}
 }

@@ -1,6 +1,6 @@
 import {removed} from './bin.js'
 const types={heading:'見出し',sub:'小見出し',body:'文章',list:'箇条書き',numbers:'番号付きリスト',picture:'画像',gallery:'画像ギャラリー',video:'動画',link:'リンク',button:'ボタン',line:'区切り線',space:'余白',card:'アイコン付きカード',feature:'機能カード',release:'更新履歴',section:'自由記入セクション'}
-const page=d=>d.location.hash.slice(2)||'home'
+const page=d=>d.location.hash.slice(2).split('?')[0]||'home'
 const slug=()=> 'n'+crypto.randomUUID()
 export const targetKey=n=>n?.dataset.hide?.slice(5)||n?.dataset.picture||n?.dataset.field
 const anchor=n=>n?.closest('.detail-section,.home-section,.profile-group,.orders,.page-banner,.hero,.work-intro,.work-grid,.story,[data-added]')
@@ -13,6 +13,10 @@ function insert(ui,d,at,block,values={}){
  const after=ui.doc['block:'+host?.dataset.added]?.after??anchorKey(host)
  doc['block:'+id]={...block,path,after,inline:block.type==='feature'&&!!d.querySelector('.detail-section[data-slot=features] ul')}
  for(const [key,value] of Object.entries(values))doc[key.replace('BLOCK',id)]=structuredClone(value)
+ if(block.type==='feature'&&doc['block:'+id].inline){
+  const visible=d.querySelector('.detail-section[data-slot=features]')
+  if(visible?.matches('[data-bin]'))doc['block:'+id].inline=false
+ }
  if(doc['block:'+id].inline){
   const group=at?.closest('li')?.dataset.group
   if(group){
@@ -35,9 +39,22 @@ export function choose(ui,d,at){
   if(type==='release'&&!page(d).includes('/'))continue
   button(name,()=>{
    const block={type}
-   if(['link','button','video'].includes(type)){
-    const url=prompt(type==='video'?'MP4 のURL（同じサイト内）':'リンク先のURL','https://')
-    if(!safe(url)||type==='video'&&new URL(url).origin!==d.location.origin)return ui.toast('利用可能なURLを入力してください')
+   if(type==='video'){
+    ui.open('紹介動画を選択')
+    for(const w of ui.entries){
+     const src=w.introVideo?.src
+     if(typeof src==='string'&&src.endsWith('.mp4'))button(w.title,()=>insert(ui,d,at,{type,url:new URL('/site/'+src,d.location.href).href}))
+    }
+    button('同じサイトの動画URLから追加',()=>{
+     const url=prompt('このサイトで使われている MP4 のURL')
+     if(!safe(url)||new URL(url).origin!==d.location.origin||!url.endsWith('.mp4'))return ui.toast('このサイトのMP4を指定してください')
+     insert(ui,d,at,{type,url})
+    })
+    return
+   }
+   if(['link','button'].includes(type)){
+    const url=prompt('リンク先のURL','https://')
+    if(!safe(url))return ui.toast('利用可能なURLを入力してください')
     block.url=url
    }
    if(type==='release')block.date=new Date().toLocaleDateString('sv-SE')
@@ -48,17 +65,19 @@ export function choose(ui,d,at){
  if(ui.clipboard)button('コピーした項目を貼り付け',()=>paste(ui,d,at))
 }
 export function copy(ui,n){
- const item=n.closest('[data-added]')
+ const item=n.dataset.picture?null:n.closest('[data-added]')
  if(item){
   const id=item.dataset.added
   const values={}
-  for(const [key,v] of Object.entries(ui.doc))if(key.startsWith('text:'+id+'/')||key.startsWith('pic:'+id+'/')||key==='symbol:'+id||key==='design:'+id)values[key.replace(id,'BLOCK')]=v
+  for(const [key,v] of Object.entries(ui.doc))if(key.startsWith('text:'+id+'/')||key.startsWith('pic:'+id+'/')||key==='order:album/'+id||key==='symbol:'+id||key==='design:'+id)values[key.replace(id,'BLOCK')]=v
   return {block:ui.doc['block:'+id],values:structuredClone(values)}
  }
  const li=n.closest('.software-features li')
  const section=n.matches('.detail-section,.profile-row,.software-notes>div')
  const type=li?'feature':section?'section':n.dataset.picture?'picture':n.matches('h1,h2,h3')?'heading':'body'
  const values={}
+ const design=ui.doc['design:'+targetKey(n)]
+ if(design)values['design:BLOCK']=structuredClone(design)
  const take=(node,name)=>{
   if(node)values['text:BLOCK/'+name]=structuredClone(ui.doc[node.dataset.field]||{text:node.textContent,marks:[]})
  }
@@ -67,12 +86,28 @@ export function copy(ui,n){
   take(li.querySelector('summary span,:scope>div'),'body')
   take(li.querySelector('p'),'note')
   values['symbol:BLOCK']=ui.doc['symbol:'+targetKey(li)]||li.querySelector('.feature-number')?.dataset.icon||'checklist'
+ }else if(n.matches('.profile-row')){
+  take(n.querySelector('h3'),'title')
+  take(n.querySelector('p'),'body')
  }else if(section){
   take(n.querySelector('h2,h3,strong'),'title')
   values['text:BLOCK/body']={text:[...n.querySelectorAll('p,li,.software-notes>div')].filter(t=>!t.closest('[data-bin]')).map(t=>t.innerText).join('\n'),marks:[]}
  }else if(type==='picture')values['pic:BLOCK/0']=structuredClone(ui.doc[n.dataset.picture]||ui.originals.get(n.dataset.picture))
  else take(n,type==='heading'?'title':'body')
  return {block:{type},values}
+}
+export function cloneProfile(ui,row){
+ const id=slug(),section=row.closest('.profile-group').id.slice(6)
+ const from=row.dataset.slot,doc={...ui.doc}
+ doc['extra:'+section+'/'+id]=row.querySelector('h3').textContent.trim().slice(0,80)||'複製'
+ for(const prefix of ['text:','design:','design:text:']){
+  for(const suffix of ['','/label']){
+   const key=prefix+'about/'+from+suffix
+   if(doc[key])doc[prefix+'about/'+id+suffix]=structuredClone(doc[key])
+  }
+ }
+ if(doc['hide:about/'+from])doc['hide:about/'+id]=true
+ ui.record(doc,'プロフィール項目を複製')
 }
 export function paste(ui,d,n,data=ui.clipboard){
  if(data)return insert(ui,d,n,data.block,data.values)
@@ -129,11 +164,14 @@ export function blocks(d,ui,field,photo,hide,group){
    field(a,id+'/body','リンク名')
   }
   if(type==='video'&&safe(b.url)&&new URL(b.url).origin===d.location.origin){
-   const v=node('video','added-video');v.controls=true;v.preload='none';v.src=b.url
+   const v=node('video','added-video');v.controls=true;v.preload='none';if(v.src!==b.url)v.src=b.url
   }
   if(['picture','gallery'].includes(type)){
-   const keys=Object.keys(doc).filter(k=>k.startsWith('pic:'+id+'/')).sort()
-   const sig=JSON.stringify([keys.map(k=>doc[k]),ui.editing])
+   const order=doc['order:album/'+id]||[]
+   const index=k=>order.indexOf(k.split('/').pop())
+   const keys=Object.keys(doc).filter(k=>k.startsWith('pic:'+id+'/')&&!removed(doc,k)&&(ui.editing||!doc['hide:'+k]))
+    .sort((a,b)=>(index(a)<0?Infinity:index(a))-(index(b)<0?Infinity:index(b)))
+   const sig=JSON.stringify([keys,keys.map(k=>doc[k]),ui.editing])
    if(sig!==n.signature){
     n.replaceChildren();n.signature=sig
     if(!ui.editing&&keys.length){
@@ -141,9 +179,17 @@ export function blocks(d,ui,field,photo,hide,group){
      gallery.images=keys.map(k=>({...doc[k],src:new URL(doc[k].src,d.location.href).href}))
      n.append(gallery)
     }else if(ui.editing){
-     for(const k of keys){const img=d.createElement('img');n.append(img);photo(img,k.slice(4),'画像',doc[k].src)}
+     for(const k of keys){const img=d.createElement('img');img.dataset.slot=k.split('/').pop();n.append(img)}
      if(!keys.length||type==='gallery')node('button','add-photo','＋ 画像を追加').onclick=()=>ui.image('pic:'+id+'/'+(keys.length?slug():'0'))
     }
+   }
+   if(ui.editing){
+    const images=[...n.querySelectorAll(':scope > img')]
+    for(const img of images){
+     const k=id+'/'+img.dataset.slot
+     photo(img,k,'画像',doc['pic:'+k].src)
+    }
+    group(images,'album/'+id,'画像')
    }
    n.hidden=!ui.editing&&!keys.length
   }

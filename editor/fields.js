@@ -104,8 +104,9 @@ export function bind(d,ui,field,photo,group,hide){
   for(const card of cards)if(ui.removed(card.dataset.slot))card.setAttribute('data-gone','')
   if(container.closest('#latest')){
    const visible=all(':scope > .work-card:not([data-gone])',container)
-   for(const card of visible.slice(6))card.setAttribute('data-gone','')
-   container.closest('#latest').toggleAttribute('data-gone',!visible.length)
+   const displayed=visible.filter(c=>ui.showHidden||!c.hasAttribute('data-dim'))
+   for(const card of displayed.slice(6))card.setAttribute('data-gone','')
+   container.closest('#latest').toggleAttribute('data-gone',!displayed.length)
   }
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
@@ -113,6 +114,8 @@ export function bind(d,ui,field,photo,group,hide){
  group(all('.job[data-slot]'),'manualJobs','受注実績')
  decorate(d,ui,field,photo,group,hide)
  if(!work)return
+ const detail=one('main .detail')||one('main.detail')
+ if(detail)detail.toggleAttribute('data-gone',ui.removed(id)||(!ui.editing||!ui.showHidden)&&(!!ui.doc['hide:work/'+id]||!!ui.doc['hide:category/'+page]))
  const head=one('.detail-heading')
  for(const [i,n] of all('.detail-heading time').entries())field(n,id+'/time'+i,'日付')
  text('h1',id+'/title',work.title+' 作品名',false,head)
