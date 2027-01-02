@@ -1,3 +1,4 @@
+import {decorateNodes,panel,picker} from './design.js'
 import {blocks,choose,copy,paste,targetKey} from './blocks.js'
 import {removed,discard} from './bin.js'
 import {enableDrag,settings as cardSettings} from './cards.js'
@@ -11,8 +12,10 @@ function paint(n,value,editing){
   const a=edges[i-1],b=edges[i]
   let child=d.createTextNode(text.slice(a,b))
   for(const m of marks.filter(m=>m.a<=a&&m.b>=b)){
-   const tag=['b','i','u'].includes(m.kind)?m.kind:m.kind==='link'&&!editing&&!n.closest('a')?'a':'span'
+   const tag=['b','i','u','s'].includes(m.kind)?m.kind:m.kind==='link'&&!editing&&!n.closest('a')?'a':'span'
    const t=d.createElement(tag)
+   if(m.kind==='mark'&&colors.test(m.value))t.style.backgroundColor=m.value
+   if(m.kind==='size')t.style.fontSize=m.value+'em'
    if(m.kind==='color'&&colors.test(m.value))t.style.color=m.value
    if(m.kind==='link'&&/^https?:\/\//i.test(m.value)){
     t.style.textDecoration='underline'
@@ -121,6 +124,7 @@ export function connect(win,ui){
   d.documentElement.classList.toggle('hide-dim',!ui.showHidden)
   bind(d,ui,field,photo,group,hide)
   blocks(d,ui,field,photo,hide,group)
+  decorateNodes(ui,d)
   deselect()
   for(const n of d.querySelectorAll('[data-hide]')){
    const key=n.dataset.hide.slice(5)
@@ -252,7 +256,7 @@ export function connect(win,ui){
  },true)
  d.addEventListener('selectionchange',()=>{
   const sel=win.getSelection()
-  if(!active||sel.isCollapsed||!sel.rangeCount||active.n.dataset.rich!=='yes'||!active.n.contains(sel.anchorNode)||!active.n.contains(sel.focusNode)){
+  if(!active||sel.isCollapsed||!sel.rangeCount||!active.n.contains(sel.anchorNode)||!active.n.contains(sel.focusNode)){
    format.hidden=true;return
   }
   const r=sel.getRangeAt(0),prefix=d.createRange()
@@ -262,7 +266,7 @@ export function connect(win,ui){
   const rect=r.getBoundingClientRect(),offset=ui.$('site').getBoundingClientRect()
   format.hidden=false
   format.style.left=Math.max(2,Math.min(innerWidth-format.offsetWidth-2,offset.left+rect.left))+'px'
-  format.style.top=Math.max(3,rect.top-56)+'px'
+  format.style.top=Math.max(3,rect.top-format.offsetHeight-6)+'px'
  })
  format.onmousedown=e=>e.preventDefault()
  format.onclick=e=>{
@@ -271,12 +275,21 @@ export function connect(win,ui){
   const {key,a,b,n}=selection
   const kind=button.dataset.mark
   let value=button.value
+  if(kind==='align'){
+   const id='design:'+targetKey(n)
+   finish();ui.change(id,{...ui.doc[id],textAlign:value});return
+  }
+  if(kind==='list'){
+   if(n.dataset.rich!=='yes')return ui.toast('複数行の文章を選択してください')
+   const text=n.textContent.slice(a,b).split('\n').map((line,i)=>(value==='ol'?(i+1)+'. ':'・')+line).join('\n')
+   insert(text);finish();return
+  }
   if(kind==='link'){
    value=prompt('リンク先（https:// または http://）','https://')
    if(!value||!/^https?:\/\//i.test(value)||!URL.canParse(value))return ui.toast('有効なURLを入力してください')
   }
   const prev=ui.doc[key]||ui.originals.get(key)
-  const toggle=prev.marks.some(m=>m.kind===kind&&m.a<=a&&m.b>=b)&&['b','u','i'].includes(kind)
+  const toggle=prev.marks.some(m=>m.kind===kind&&m.a<=a&&m.b>=b)&&['b','u','i','s','mark'].includes(kind)
   const marks=prev.marks.flatMap(m=>{
    if(m.b<=a||m.a>=b||kind!=='clear'&&m.kind!==(kind==='unlink'?'link':kind))return [m]
    return [...(m.a<a?[{...m,b:a}]:[]),...(m.b>b?[{...m,a:b}]:[])]
@@ -287,6 +300,8 @@ export function connect(win,ui){
  }
  d.addEventListener('click',e=>{
   if(!ui.editing||bar.contains(e.target))return
+  const icon=e.target.closest('.feature-number')
+  if(icon){e.preventDefault();e.stopPropagation();picker(ui,icon.parentElement);return}
   const n=e.target.closest('[data-field],[data-picture]')
   if(e.altKey&&n?.closest('a')?.hash){
    e.preventDefault();e.stopPropagation();finish();win.location.hash=n.closest('a').hash;return
@@ -372,6 +387,9 @@ export function connect(win,ui){
   const trashKey=unit.dataset.hide||k||item?.dataset.hide
   const duplicate=unit.matches('[data-added],.software-features li,.detail-section,.profile-row,[data-field],[data-picture]')
   if(full){
+   if(targetKey(unit))add('デザイン','デザイン調整',()=>panel(ui,unit))
+   if(unit!==n&&targetKey(n))add('文字','文字のデザイン',()=>panel(ui,n))
+   if(unit.querySelector(':scope > .feature-number'))add('アイコン','アイコンを選択',()=>picker(ui,unit))
    if(n.dataset.field)add('編集','文章を編集',()=>n.focus())
    if(duplicate){
     add('複製','複製',()=>paste(ui,d,unit,copy(ui,unit)))

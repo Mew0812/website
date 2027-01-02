@@ -50,3 +50,13 @@ button:focus-visible,select:focus-visible{outline:3px solid #617ee2}
 #body .layer-control{display:grid;grid-template-columns:65px minmax(0,1fr) 80px;gap:6px;align-items:center;margin:8px 0}
 #body .layer-control input{width:100%;padding:2px}
 .block-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.symbol-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.symbol-options svg{display:block;margin:4px auto}
+.symbol-options button[aria-pressed=true]{background:#d7f5ef;outline:2px solid #219984}
+.design-control{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f5f8ff;padding:10px;margin:9px 0;border-radius:14px}
+.design-control strong{flex:auto;min-width:58%}
+.design-control input[type=color]{width:44px;padding:1px}
+.design-control input:not([type=color]){max-width:76%}
+.design-control div button{width:27px;height:27px;min-height:0;border:1px solid #cdd5e5;padding:0;margin:3px}
+#format{max-width:min(98vw,510px);max-height:42dvh;overflow:auto}
+@media(max-width:650px){#panel{top:auto;bottom:0;right:0;width:100%;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}}

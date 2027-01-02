@@ -41,6 +41,18 @@ for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]
  await f.locator('.extra-body').nth(1).waitFor()
  assert.equal(await f.locator('.extra-body').nth(1).innerText(),'試し書き')
  assert.ok(await p.evaluate(()=>studio.save()))
+ const icon=f.locator('.feature-number').first()
+ await icon.click()
+ await p.locator('.symbol-options button').filter({hasText:'時計'}).click()
+ await p.click('#close')
+ await icon.click({button:'right'})
+ await f.locator('[title="デザイン調整"]').click()
+ await p.locator('[title="ピンク"]').first().click()
+ await p.click('#close')
+ await text.selectText()
+ await p.click('[data-mark="s"]')
+ await text.locator('s').waitFor()
+ assert.ok(await p.evaluate(()=>studio.save()))
  console.log(engine.name(),'trash restore purge OK')
  }finally{await b.close();s.close()}
 }

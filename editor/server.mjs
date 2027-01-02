@@ -34,7 +34,7 @@ export async function start(test=false,testPort=4191){
  const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8')).filter(item=>item.page!=='works')
  const store=await storage(dir,entries)
  const files=new Map()
- for(const name of ['index.html','bin.js','blocks.js','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
+ for(const name of ['index.html','bin.js','blocks.js','design.js','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  files.set('/jobs.js',fs.readFileSync(path.join(import.meta.dirname,'jobs.js')))
@@ -42,6 +42,7 @@ export async function start(test=false,testPort=4191){
  const result=await build({configFile:false,base:'/site/',publicDir:false,logLevel:'error',
   build:{write:false},define:{'import.meta.env.VITE_INLINE_EDITOR':'true',__PORTFOLIO__:JSON.stringify(entries),'import.meta.env.VITE_INCLUDE_SAMPLES':'false'},
   plugins:[{name:'inline-gallery',enforce:'pre',transform(code,id){
+   if(id.endsWith('/components/Icon.tsx'))return code.replace('export function FeatureIcon',';(window as any).studioPaths=paths; export function FeatureIcon')
    if(id.endsWith('/src/components/ImageViewer.tsx'))return code.replace('{thumbnails && multiple && <div className="shot-strip">','{!compact && multiple && <div data-extra={!thumbnails} className="shot-strip">')
    if(id.endsWith('/src/data/catalog.ts'))return code
     .replace(/export const stories: Story\[\] = .*/, 'export const stories: Story[] = (window.parent as any).studio.stories()')

@@ -13,6 +13,18 @@ function validate(doc,library){
  for(const [k,v] of Object.entries(doc)){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
+   case 'design':
+    for(const [field,value] of Object.entries(v)){
+     if(['color','icon','backgroundColor','accent','end'].includes(field))check(/^#[a-f0-9]{6}$/i.test(value))
+     else if(field==='textAlign')check(['left','center','right'].includes(value))
+     else if(field==='objectFit')check(['contain','cover'].includes(value))
+     else{
+      const range=({fontWeight:[300,900],fontSize:[12,36],lineHeight:[11,24],columns:[1,3],gap:[0,32],size:[15,100],smallsize:[15,100]})[field]||
+       (['x','y','smallx','smally'].includes(field)?[0,100]:['padding','marginTop','marginBottom','borderRadius','shadow'].includes(field)&&[0,40])
+      check(range&&Number.isInteger(value)&&value>=range[0]&&value<=range[1])
+     }
+    }
+    break
    case 'symbol':check(/^[a-zA-Z0-9-]{1,60}$/.test(v));break
    case 'block':
     check(/^block:n[0-9a-f-]{36}$/.test(k)&&validKey(v.path)&&(!v.after||validKey(v.after)))
@@ -51,9 +63,10 @@ function validate(doc,library){
     check(typeof v.text==='string'&&v.text.length<=30000&&Array.isArray(v.marks))
     for(const m of v.marks){
      check(Number.isInteger(m.a)&&Number.isInteger(m.b)&&m.a>=0&&m.b>m.a&&m.b<=v.text.length)
-     check(['b','i','u','color','link'].includes(m.kind))
+     check(['b','i','u','color','link','s','mark','size'].includes(m.kind))
      if(m.kind==='link')check(typeof m.value==='string'&&/^https?:\/\//i.test(m.value)&&URL.canParse(m.value))
-     if(m.kind==='color')check(/^#[a-f0-9]{6}$/i.test(m.value))
+     if(m.kind==='size')check(['0.85','1','1.15','1.35','1.6'].includes(m.value))
+     if(m.kind==='color'||m.kind==='mark')check(/^#[a-f0-9]{6}$/i.test(m.value))
     }
     break
    default:check(false)
