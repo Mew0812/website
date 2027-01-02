@@ -1,3 +1,4 @@
+import {removed,discard} from './bin.js'
 import {enableDrag,settings as cardSettings} from './cards.js'
 import {bind} from './fields.js'
 const colors=/^#[0-9a-f]{6}$/i
@@ -116,7 +117,17 @@ export function connect(win,ui){
   if(!d.querySelector('main'))return
   bar.hidden=true;hover=null
   d.documentElement.classList.toggle('editing',ui.editing)
+  d.documentElement.classList.toggle('hide-dim',!ui.showHidden)
   bind(d,ui,field,photo,group,hide)
+  for(const n of d.querySelectorAll('[data-hide]')){
+   const key=n.dataset.hide.slice(5)
+   n.toggleAttribute('data-bin',removed(ui.doc,key)||key.startsWith('category/')&&removed(ui.doc,key.split('/').slice(0,2).join('/')))
+  }
+  for(const n of d.querySelectorAll('.category-card,.site-nav a,.footer-inner nav a'))n.toggleAttribute('data-bin',removed(ui.doc,'category/'+n.hash.slice(2)))
+  for(const n of d.querySelectorAll('.detail-section')) {
+   const rows=[...n.querySelectorAll('.release,.software-features li,.software-notes>div')]
+   n.toggleAttribute('data-empty-section',!!rows.length&&rows.every(r=>r.matches('[data-bin],[data-gone],.hide-dim [data-dim]')))
+  }
   for(const el of d.querySelectorAll('.work-copy p,.detail-heading>p,.shot-caption')){
    if(ui.doc[el.dataset.field])continue
    const key=el.dataset.field?.slice(5).split('/')[0]
@@ -329,6 +340,8 @@ export function connect(win,ui){
    add((hidden?'◌':'◉')+' '+title,title+(hidden?'を再表示':'を非表示'),()=>ui.change(key,hidden?null:true))
   }
   eye(k,'項目')
+  const trashKey=item?.dataset.hide||k
+  if(trashKey&&!/category\/(home|about|works)$/.test(trashKey))add('削除','ゴミ箱へ移動',()=>discard(ui,trashKey.slice(5),ui.labels.get(trashKey)||'項目',item?bases.get(item).label:'項目',(item||n).textContent))
   if(item&&item.dataset.hide!==k)eye(item.dataset.hide,bases.get(item).label.includes('セクション')?'セクション':bases.get(item).label.slice(0,5))
   const outer=item?.parentElement.closest('[data-group]')
   if(outer)add('↕','親セクションを移動',()=>menu(outer))

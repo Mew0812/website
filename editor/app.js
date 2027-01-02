@@ -1,3 +1,4 @@
+import {removed,recycle} from './bin.js'
 import {configure,stories} from './sections.js'
 import {api} from './api.js'
 import {connect} from './frame.js'
@@ -9,6 +10,11 @@ const initial=await api('session')
 let {revision,doc,library,entries}=initial
 let mode='view',frame,timer,saving,conflict=false,dirty=false,meta={},notice,activeGroup
 const undo=[],redo=[],originals=new Map(),labels=new Map()
+const showKey='show-hidden-'+location.port
+const keepDead=next=>{
+ for(const k in doc)if(k.startsWith('dead:')){next[k]=true;delete next['bin:'+k.slice(5)]}
+ return next
+}
 const namespace=()=>site.contentWindow.location.hash.slice(2)||'ホーム'
 function el(tag,text,parent=body){
  const n=document.createElement(tag)
@@ -55,10 +61,11 @@ function reloadGallery(){
 }
 function refresh(old){
  if(!frame)return
- const gallery=Object.keys({...old,...doc}).some(k=>/^(add:|trash:(?!about[/])|hide:works[/]|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
+ const gallery=Object.keys({...old,...doc}).some(k=>/^((bin|dead):shot[/]|add:|trash:(?!about[/])|hide:works[/]|class:|links:|order:shots\/|hide:shot\/)/.test(k)&&JSON.stringify(old[k])!==JSON.stringify(doc[k]))
  if(gallery)reloadGallery();else frame.draw()
 }
 function record(next,label,group=crypto.randomUUID(),quiet=false,restore=false,page=namespace()){
+ keepDead(next)
  const old=doc
  if(JSON.stringify(old)===JSON.stringify(next))return
  if(activeGroup!==group){undo.push(old);if(undo.length>150)undo.shift()}
@@ -112,7 +119,7 @@ function step(back){
  if(!stack.length)return
  const old=doc
  ;(back?redo:undo).push(old)
- doc=stack.pop();activeGroup=null
+ doc=keepDead(stack.pop());activeGroup=null
  queue({label:back?'元に戻す':'やり直す',page:namespace(),group:crypto.randomUUID()})
  refresh(old)
 }
@@ -268,7 +275,8 @@ async function commitForm(base,next,label){
  refresh(base)
 }
 const ui=window.studio={
- commitForm,
+ commitForm,removed:id=>removed(doc,'work/'+id)||removed(doc,'category/'+entries.find(w=>w.id===id)?.category),
+ get showHidden(){return localStorage.getItem(showKey)!=='off'},
  overrides:()=>overrides(false),$,el,open,close,button,toast,save,keys,entries,originals,labels,change,record,
  get doc(){return doc},get editing(){return mode==='edit'},
  get library(){return library},set library(value){library=value},
@@ -281,7 +289,7 @@ const ui=window.studio={
    const order=doc['order:shots/'+w.id]||[]
    const key=i=>i.src.split('/').pop()
    const rank=i=>order.includes(key(i))?order.indexOf(key(i)):1e6
-   w.screenshots=w.screenshots.filter(i=>mode==='edit'||!doc['hide:shot/'+w.id+'/'+key(i)]).sort((a,b)=>rank(a)-rank(b))
+   w.screenshots=w.screenshots.filter(i=>!removed(doc,'shot/'+w.id+'/'+key(i))&&(ui.editing&&ui.showHidden||!doc['hide:shot/'+w.id+'/'+key(i)])).sort((a,b)=>rank(a)-rank(b))
   }
   return works
  }
@@ -301,6 +309,12 @@ $('save').onclick=()=>{frame.finish();save()}
 $('history').onclick=historyPanel
 $('sections').onclick=()=>configure(ui)
 $('settings').onclick=settings
+$('trash').onclick=()=>recycle(ui)
+$('show-hidden').checked=ui.showHidden
+$('show-hidden').onchange=e=>{
+ localStorage.setItem(showKey,e.target.checked?'on':'off')
+ if(Object.keys(doc).some(k=>k.startsWith('hide:shot/')))reloadGallery();else frame.draw()
+}
 $('hidden').onclick=()=>overrides(true)
 $('close').onclick=close
 document.addEventListener('paste',e=>{if(!panel.hidden&&body.onpaste&&!body.contains(e.target))body.onpaste(e)})

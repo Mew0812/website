@@ -125,3 +125,5 @@ html:has(.job-modal[open]),body:has(.job-modal[open]){overflow:hidden;overscroll
  .job-form footer{margin-top:3px}
 }
 @media(max-width:380px){.job-thumbs{grid-template-columns:1fr}}
+
+[data-bin],[data-empty-section],.hide-dim [data-dim]{display:none!important}

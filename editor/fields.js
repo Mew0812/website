@@ -101,6 +101,7 @@ export function bind(d,ui,field,photo,group,hide){
    else photo(one('img',n),k+'/cover',w.title+' サムネイル')
   }
   if(!container.matches('.related-visual'))group(cards,'cards/'+(work?'related/'+id:page&&page!=='home'?page:'home'),'作品')
+  for(const card of cards)if(ui.removed(card.dataset.slot))card.setAttribute('data-gone','')
   if(container.closest('#latest')){
    const visible=all(':scope > .work-card:not([data-gone])',container)
    for(const card of visible.slice(6))card.setAttribute('data-gone','')
@@ -135,6 +136,7 @@ export function bind(d,ui,field,photo,group,hide){
   const k=id+'/'+n.dataset.slot
   field(h,'common/'+page+'/'+n.dataset.slot,'共通見出し '+h.textContent)
   const items=all(':scope > ul > li,:scope > .software-notes > div',n)
+  if(n.dataset.slot==='features')items.forEach((item,i)=>item.dataset.slot??=work.featureKeys?.[i]||'i'+i)
   ordered(items,k,h.textContent)
   for(const item of items){
    const name=k+'/'+item.dataset.slot
@@ -149,7 +151,7 @@ export function bind(d,ui,field,photo,group,hide){
   if(n.dataset.slot==='history'){
    const records=all('.release,:scope > p',n)
    records.forEach((r,i)=>{
-    const key=k+'/'+(one('strong',r)?.textContent||one('time',r)?.dateTime+'-'+i)
+    const key=k+'/'+(one('strong',r)?.textContent||work.historyKeys?.[i]||one('time',r)?.dateTime+'-'+i)
     if(one('p',r))text('p',key,'更新内容',true,r)
     else mixed(r,key,'更新内容')
     hide(r,key,'更新履歴 '+(i+1))

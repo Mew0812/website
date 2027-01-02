@@ -13,6 +13,8 @@ function validate(doc,library){
  for(const [k,v] of Object.entries(doc)){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
+   case 'bin':check(['name','page','kind','preview','time'].every(field=>typeof v[field]==='string'&&v[field].length<=600));break
+   case 'dead':check(v===true);break
    case 'layout':{
     const [,part,raw]=k.split('/')
     const name=raw.replace(/^small(?=dx$|dy$|zoom$|tilt$)/,'')
@@ -102,7 +104,10 @@ export async function storage(dir,catalog){
   check([page,label,group].every(s=>typeof s==='string'&&s.length<=400))
   const old=last.get()
   if(revision!==old.id)fail(409,'別のタブで更新されました')
-  const before=JSON.parse(old.doc),json=JSON.stringify(doc)
+  const before=JSON.parse(old.doc)
+  for(const key of Object.keys(doc))if(key.startsWith('dead:'))check(before[key]||before['bin:'+key.slice(5)])
+  for(const key of Object.keys(before))if(key.startsWith('dead:')){doc[key]=true;delete doc['bin:'+key.slice(5)]}
+  const json=JSON.stringify(doc)
   const keys=[...new Set([...Object.keys(doc),...Object.keys(before)])].filter(k=>JSON.stringify(doc[k])!==JSON.stringify(before[k]))
   const snapshot=(row,reason)=>{
    const file=path.join(backups,stamp().replaceAll(':','-')+'-'+randomUUID()+'.json')

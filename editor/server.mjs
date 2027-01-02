@@ -1,5 +1,5 @@
 import http from 'node:http'
-import {randomBytes} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import {build} from 'vite'
@@ -21,10 +21,20 @@ export async function start(test=false,testPort=4191){
  const token=randomBytes(32).toString('hex')
  const dir=path.resolve(test?'review.local/test-editor-'+(process.env.STUDIO_TEST_ID?.match(/^\d+$/)?.[0]||'manual'):'.studio.local')
  const {entries,assets}=collect('macro-studio')
+ const identity=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'identity.json'),'utf8'))
+ const stable=s=>createHash('sha256').update(s).digest('hex').slice(0,20)
+ for(const w of entries){
+  const old=identity[w.id]
+  w.featureKeys=w.features?.map((text,i)=>{
+   const name=text.split('｜')[0],index=old?.features?.indexOf(name)??-1
+   return w.featureIds?.[i]??(index>=0?'i'+index:'f'+stable(name))
+  })
+  w.historyKeys=w.history?.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>h.id||old?.history?.find(v=>v.date===h.date&&v.text===h.text)?.key||'h'+stable(h.date+h.text))
+ }
  const stories=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'stories.json'),'utf8')).filter(item=>item.page!=='works')
  const store=await storage(dir,entries)
  const files=new Map()
- for(const name of ['index.html','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
+ for(const name of ['index.html','bin.js','ui.css','app.js','frame.js','sections.js','profile.js','cards.js','fields.js','images.js','api.js','frame.css']){
   files.set('/'+name,fs.readFileSync(path.join(import.meta.dirname,name)))
  }
  files.set('/jobs.js',fs.readFileSync(path.join(import.meta.dirname,'jobs.js')))
