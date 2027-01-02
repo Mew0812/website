@@ -1,9 +1,9 @@
 export const removed=(doc,key)=>!!(doc['bin:'+key]||doc['dead:'+key])
-export function discard(ui,key,name,kind,preview=''){
+export function discard(ui,key,name,kind,preview='',parent){
  if(!key||removed(ui.doc,key))return
  const important=/^(work|category)\//.test(key)
  if(important&&!confirm('「'+name+'」全体をゴミ箱に移動しますか？ 所属作品や元ファイルは削除しません。'))return
- ui.change('bin:'+key,{name:name.slice(0,100),kind,page:ui.$('site').contentWindow.location.hash||'#/',time:new Date().toISOString(),preview:preview.slice(0,180)})
+ ui.change('bin:'+key,{parent,name:name.slice(0,100),kind,page:ui.$('site').contentWindow.location.hash||'#/',time:new Date().toISOString(),preview:preview.slice(0,180)})
 }
 export function recycle(ui){
  const {el,button,doc}=ui

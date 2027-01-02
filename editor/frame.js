@@ -1,3 +1,4 @@
+import {blocks,choose,copy,paste,targetKey} from './blocks.js'
 import {removed,discard} from './bin.js'
 import {enableDrag,settings as cardSettings} from './cards.js'
 import {bind} from './fields.js'
@@ -119,6 +120,8 @@ export function connect(win,ui){
   d.documentElement.classList.toggle('editing',ui.editing)
   d.documentElement.classList.toggle('hide-dim',!ui.showHidden)
   bind(d,ui,field,photo,group,hide)
+  blocks(d,ui,field,photo,hide,group)
+  deselect()
   for(const n of d.querySelectorAll('[data-hide]')){
    const key=n.dataset.hide.slice(5)
    n.toggleAttribute('data-bin',removed(ui.doc,key)||key.startsWith('category/')&&removed(ui.doc,key.split('/').slice(0,2).join('/')))
@@ -228,6 +231,7 @@ export function connect(win,ui){
    return
   }
   if(composing||e.isComposing||e.keyCode===229)return
+  if(e.key==='Escape'){drop({type:'cancel'});deselect()}
   if(active&&e.key==='Escape'){
    e.preventDefault()
    const {key,old,group,n}=active
@@ -239,6 +243,10 @@ export function connect(win,ui){
    if(active.n.dataset.rich==='yes'&&!e.ctrlKey&&!e.metaKey)insert('\n')
    else finish()
    return
+  }
+  if(!active&&selected&&ui.editing&&!e.target.closest('input,textarea,select')){
+   const cmd=e.key==='Delete'?'ゴミ箱へ移動':(e.ctrlKey||e.metaKey)&&({d:'複製',c:'コピー',v:'貼り付け'})[e.key.toLowerCase()]
+   if(cmd){const b=bar.querySelector('[title="'+cmd+'"]');if(b){e.preventDefault();b.click();return}}
   }
   ui.keys(e)
  },true)
@@ -307,16 +315,36 @@ export function connect(win,ui){
  function menu(n){
   const {items,label}=bases.get(n),i=items.indexOf(n)
   ui.open(label+'を移動')
-  for(const [title,j] of [['⇤ 先頭',0],['↑ 上へ',i-1],['↓ 下へ',i+1],['⇥ 末尾',items.length-1]]){
+  for(const [title,j] of [['⇤ 先頭',0],['↑ 上へ',i-1],['← 左へ',i-1],['→ 右へ',i+1],['↓ 下へ',i+1],['⇥ 末尾',items.length-1]]){
    ui.button(title,()=>{move(n,j);ui.close()}).disabled=j===i||j<0||j>=items.length
   }
  }
- function tools(target){
+ let selected
+ const gap=d.createElement('button')
+ gap.id='studio-add';gap.hidden=true;gap.textContent='＋';gap.title='この下に追加';d.body.append(gap)
+ function deselect(){
+  selected?.removeAttribute('data-selected');selected=null;bar.hidden=gap.hidden=true
+ }
+ ui.$('add').onclick=()=>choose(ui,d,selected)
+ function select(e){
+  if(!ui.editing||bar.contains(e.target)||gap.contains(e.target)||e.target.closest('dialog,input,textarea,.job-controls'))return
+  if(e.type==='contextmenu'&&active?.n.contains(e.target))return
+  clearTimeout(timeout);deselect()
+  const n=e.target.closest('[data-field],[data-picture],[data-hide],[data-group]')
+  if(!n)return
+  if(e.type==='contextmenu')e.preventDefault()
+  selected=n;n.dataset.selected=''
+  tools(n,e.type==='contextmenu'?e:true)
+ }
+ d.addEventListener('click',select,true)
+ d.addEventListener('contextmenu',select)
+ function tools(target,full=false){
   const item=target.closest('[data-group]')
   const editable=target.closest('[data-field],[data-picture],[data-hide]')
   const n=editable||item
-  if(!n||drag||active||n.closest('dialog')){bar.hidden=true;return}
-  if(n===hover&&!bar.hidden)return
+  if(!n||drag||active&&!full||n.closest('dialog')){bar.hidden=true;return}
+  if(n===hover&&!bar.hidden&&!full)return
+  bar.classList.toggle("context",!!full?.type)
   bar.replaceChildren();bar.hidden=false;hover=n
   const add=(text,title,fn)=>{
    const b=d.createElement('button');b.textContent=text;b.title=title;b.setAttribute('aria-label',title)
@@ -340,25 +368,45 @@ export function connect(win,ui){
    add((hidden?'◌':'◉')+' '+title,title+(hidden?'を再表示':'を非表示'),()=>ui.change(key,hidden?null:true))
   }
   eye(k,'項目')
-  const trashKey=item?.dataset.hide||k
-  if(trashKey&&!/category\/(home|about|works)$/.test(trashKey))add('削除','ゴミ箱へ移動',()=>discard(ui,trashKey.slice(5),ui.labels.get(trashKey)||'項目',item?bases.get(item).label:'項目',(item||n).textContent))
+  const unit=n.closest('[data-added],.software-features li,.release,.profile-row')||n
+  const trashKey=unit.dataset.hide||k||item?.dataset.hide
+  const duplicate=unit.matches('[data-added],.software-features li,.detail-section,.profile-row,[data-field],[data-picture]')
+  if(full){
+   if(n.dataset.field)add('編集','文章を編集',()=>n.focus())
+   if(duplicate){
+    add('複製','複製',()=>paste(ui,d,unit,copy(ui,unit)))
+    add('コピー','コピー',()=>{ui.clipboard=copy(ui,unit);ui.toast('コピーしました')})
+   }
+   if(ui.clipboard)add('貼付','貼り付け',()=>paste(ui,d,unit))
+   add('＋','下に追加',()=>choose(ui,d,unit))
+  }
+  if(trashKey&&!/category\/(home|about|works)$/.test(trashKey))add('削除','ゴミ箱へ移動',()=>discard(ui,trashKey.slice(5),ui.labels.get(trashKey)||'項目',item?bases.get(item).label:'項目',unit.textContent,unit.parentElement.closest('[data-hide]')?.dataset.hide.slice(5)))
   if(item&&item.dataset.hide!==k)eye(item.dataset.hide,bases.get(item).label.includes('セクション')?'セクション':bases.get(item).label.slice(0,5))
   const outer=item?.parentElement.closest('[data-group]')
   if(outer)add('↕','親セクションを移動',()=>menu(outer))
   const link=n.closest('a')
   if(link&&link.hash)add('↗','ページを開く',()=>win.location.hash=link.hash)
   if(ui.doc[n.dataset.picture||n.dataset.field])add('🔒','自動生成データと比較',()=>ui.overrides())
+  if(item?.matches('.detail-section')&&item!==unit&&full){
+   add('節を複製','セクションの文章を複製',()=>paste(ui,d,item,copy(ui,item)))
+   add('節を削除','セクションをゴミ箱へ',()=>discard(ui,targetKey(item),item.querySelector('h2').textContent,'セクション',item.innerText))
+  }
   const r=n.getBoundingClientRect()
+  const host=n.closest('[data-added],.detail-section,.home-section,.software-features li')||n
+  const edge=host.getBoundingClientRect()
+  gap.hidden=false;gap.style.left=Math.max(0,Math.min(win.innerWidth-34,edge.left+edge.width/2-16))+'px'
+  gap.style.top=edge.bottom-14+'px';gap.onclick=()=>choose(ui,d,host)
   bar.style.top=Math.max(0,r.top>42?r.top-bar.offsetHeight+2:r.bottom)+'px'
-  bar.style.left=Math.max(0,Math.min(r.left,win.innerWidth-bar.offsetWidth))+'px'
+  bar.style.left=Math.max(0,Math.min(full.clientX??r.left,win.innerWidth-bar.offsetWidth))+'px'
+  bar.style.top=Math.max(0,Math.min(full.clientY??parseFloat(bar.style.top),win.innerHeight-bar.offsetHeight-6))+'px'
  }
  d.addEventListener('pointerover',e=>{
   if(!ui.editing||drag)return
   clearTimeout(timeout)
-  if(bar.contains(e.target))return
+  if(bar.contains(e.target)||e.target===gap||selected&&!bar.hidden)return
   timeout=setTimeout(()=>tools(e.target),85)
  })
- win.addEventListener('scroll',()=>{if(!drag)bar.hidden=true;format.hidden=true})
+ win.addEventListener('scroll',()=>{if(!drag)bar.hidden=gap.hidden=true;format.hidden=true})
  d.addEventListener('pointermove',e=>{
   if(!drag||Math.hypot(e.clientY-drag.start,e.clientX-drag.x)<5)return
   const {item}=drag,{items}=bases.get(item)

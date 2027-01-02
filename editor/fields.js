@@ -110,6 +110,7 @@ export function bind(d,ui,field,photo,group,hide){
  }
  for(const n of all('.empty p,.empty h1,.empty a'))field(n,'empty/'+n.tagName,'案内文',true)
  jobs(d,ui,field)
+ group(all('.job[data-slot]'),'manualJobs','受注実績')
  decorate(d,ui,field,photo,group,hide)
  if(!work)return
  const head=one('.detail-heading')
@@ -139,6 +140,7 @@ export function bind(d,ui,field,photo,group,hide){
   if(n.dataset.slot==='features')items.forEach((item,i)=>item.dataset.slot??=work.featureKeys?.[i]||'i'+i)
   ordered(items,k,h.textContent)
   for(const item of items){
+   if(item.dataset.added)continue
    const name=k+'/'+item.dataset.slot
    if(!item.children.length||item.dataset.field)field(item,name,h.textContent,true)
    else{

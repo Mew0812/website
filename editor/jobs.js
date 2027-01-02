@@ -1,3 +1,4 @@
+import {removed,discard} from './bin.js'
 import {api} from './api.js'
 import {displayDate} from './date.js'
 
@@ -278,7 +279,7 @@ export function jobs(d,ui,field,root=d.getElementById('jobs')){
  if(!root)return
  const {doc,editing}=ui
  if(root.contains(d.activeElement)&&d.activeElement.isContentEditable)return
- const signature=JSON.stringify([editing,doc])
+ const signature=JSON.stringify([editing,ui.showHidden,doc])
  if(root.rendered===signature)return
  root.rendered=signature
  root.replaceChildren()
@@ -298,8 +299,9 @@ export function jobs(d,ui,field,root=d.getElementById('jobs')){
   const key='job/'+id
   const read=name=>value(doc,id,name)
   const shown=doc['share:'+key]
-  if(!editing&&(!shown||!read('title').trim()))return
+  if(removed(doc,key)||editing&&!ui.showHidden&&!shown||!editing&&(!shown||!read('title').trim()))return
   const card=node(root,'article','','job')
+  card.dataset.slot=id
   const inline=(tag,name)=>{
    const n=node(card,tag)
    n.dataset.guide=fields[name]
@@ -346,10 +348,7 @@ export function jobs(d,ui,field,root=d.getElementById('jobs')){
   })
   button(bar,'削除',()=>{
    if(!confirm('この実績を削除しますか？ 履歴から復元できます。'))return
-   const next={...doc,'order:jobs':ids(doc).filter(v=>v!==id)}
-   if(doc['order:manualJobs'])next['order:manualJobs']=order.filter(v=>v!==id)
-   for(const k of Object.keys(next))if(k.endsWith(':'+key)||k.includes(':'+key+'/'))delete next[k]
-   ui.record(next,'受注実績の削除')
+   discard(ui,key,read('title'),'受注実績',read('request'))
   })
  })
 }

@@ -30,6 +30,17 @@ for(const engine of process.argv.includes('--both')?[chromium,webkit]:[chromium]
  await p.reload()
  await f.locator('.software-features').waitFor()
  await row.waitFor({state:'hidden'})
+ await p.click('#start')
+ await p.click('#add')
+ await p.getByRole('button',{name:'文章',exact:true}).click()
+ const text=f.locator('.extra-body p').first()
+ await text.fill('試し書き')
+ await text.click({button:'right'})
+ await text.click()
+ await f.locator('#studio-tools [title="複製"]').click()
+ await f.locator('.extra-body').nth(1).waitFor()
+ assert.equal(await f.locator('.extra-body').nth(1).innerText(),'試し書き')
+ assert.ok(await p.evaluate(()=>studio.save()))
  console.log(engine.name(),'trash restore purge OK')
  }finally{await b.close();s.close()}
 }

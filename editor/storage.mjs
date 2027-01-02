@@ -13,6 +13,13 @@ function validate(doc,library){
  for(const [k,v] of Object.entries(doc)){
   check(validKey(k)&&v!=null)
   switch(k.split(':')[0]){
+   case 'symbol':check(/^[a-zA-Z0-9-]{1,60}$/.test(v));break
+   case 'block':
+    check(/^block:n[0-9a-f-]{36}$/.test(k)&&validKey(v.path)&&(!v.after||validKey(v.after)))
+    check('heading sub body list numbers picture gallery video link button line space card feature release section'.split(' ').includes(v.type))
+    if(v.url)check(typeof v.url==='string'&&/^https?:[/][/]/i.test(v.url)&&URL.canParse(v.url))
+    if(v.type==='release')check(/^\d{4}-\d{2}-\d{2}$/.test(v.date))
+    break
    case 'bin':check(['name','page','kind','preview','time'].every(field=>typeof v[field]==='string'&&v[field].length<=600));break
    case 'dead':check(v===true);break
    case 'layout':{
